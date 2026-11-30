@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { AdminLayout } from '@/components/admin-layout';
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/lib/database.types';
-import { Plus, Edit2, Power, X, Loader2 } from 'lucide-react';
+import { Plus, Edit2, Power, X, Loader2, Search, ChevronRight, ChevronLeft, RefreshCw, Package as PackageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Package = Database['public']['Tables']['packages']['Row'] & { games: { name: string } | null };
@@ -18,6 +18,18 @@ export default function AdminPackages() {
   const [games, setGames] = useState<Game[]>([]);
   const [filterGameId, setFilterGameId] = useState<string>('all');
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 12;
+  const filteredPackages = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return packages;
+    return packages.filter(pkg => [pkg.name, pkg.amount, pkg.games?.name || '', pkg.description || '', String(pkg.price)].some(value => String(value).toLowerCase().includes(term)));
+  }, [packages, searchTerm]);
+  const pageCount = Math.max(1, Math.ceil(filteredPackages.length / PAGE_SIZE));
+  const visiblePackages = filteredPackages.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const activeCount = packages.filter(pkg => pkg.active).length;
+  const inactiveCount = packages.length - activeCount;
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -57,6 +69,8 @@ export default function AdminPackages() {
   useEffect(() => {
     fetchData();
   }, [filterGameId]);
+
+  useEffect(() => { setPage(1); }, [filterGameId, searchTerm]);
 
   const openModal = (pkg?: Package) => {
     if (pkg) {
@@ -151,9 +165,9 @@ export default function AdminPackages() {
 
   return (
     <AdminLayout>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6" dir="rtl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h1 className="text-3xl font-bold text-white">{t('admin.packages.title')}</h1>
+          <div><p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • CATALOG MANAGEMENT</p><h1 className="text-2xl font-black text-white md:text-3xl">إدارة الباقات والكتالوج</h1><p className="mt-2 text-sm text-slate-400">تحكم في الباقات والأسعار والحالة دون حذف سجل الطلبات السابقة.</p></div>
           
           <div className="flex items-center gap-4">
             <select 
@@ -161,7 +175,7 @@ export default function AdminPackages() {
               onChange={(e) => setFilterGameId(e.target.value)}
               className="bg-card border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-primary"
             >
-              <option value="all">All Games</option>
+              <option value="all">كل الألعاب</option>
               {games.map(g => (
                 <option key={g.id} value={g.id.toString()}>{g.name}</option>
               ))}
@@ -177,24 +191,27 @@ export default function AdminPackages() {
           </div>
         </div>
 
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-white/10 bg-[#11111b] p-4"><PackageIcon className="mb-2 h-5 w-5 text-violet-300"/><p className="text-xs text-slate-400">الباقات ضمن التصفية</p><p className="mt-1 text-2xl font-black text-white">{loading ? '—' : packages.length}</p></div><div className="rounded-2xl border border-emerald-500/20 bg-[#11111b] p-4"><p className="text-xs text-slate-400">باقات نشطة</p><p className="mt-1 text-2xl font-black text-emerald-300">{loading ? '—' : activeCount}</p></div><div className="rounded-2xl border border-amber-500/20 bg-[#11111b] p-4"><p className="text-xs text-slate-400">باقات متوقفة</p><p className="mt-1 text-2xl font-black text-amber-300">{loading ? '—' : inactiveCount}</p></div></section>
+
         <div className="bg-card border border-white/10 rounded-2xl overflow-hidden shadow-xl">
+          <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold text-white">قائمة الباقات</h2><p className="mt-1 text-xs text-slate-500">{filteredPackages.length} نتيجة</p></div><div className="flex items-center gap-2"><label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 sm:w-72"><Search className="h-4 w-4 shrink-0 text-slate-500"/><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="ابحث عن لعبة أو باقة..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-600"/></label><button onClick={() => fetchData()} disabled={loading} aria-label="تحديث الباقات" className="rounded-xl border border-white/10 p-2.5 text-slate-300 hover:bg-white/5 disabled:opacity-40"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}/></button></div></div>
           {loading ? (
             <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-secondary" /></div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
+              <table className="w-full min-w-[700px] text-sm text-right">
                 <thead className="bg-white/5 text-muted-foreground uppercase text-xs">
                   <tr>
-                    <th className="px-6 py-4">Game</th>
-                    <th className="px-6 py-4">Package Name</th>
-                    <th className="px-6 py-4">Amount</th>
-                    <th className="px-6 py-4">Price</th>
-                    <th className="px-6 py-4">Status</th>
+                    <th className="px-6 py-4">اللعبة</th>
+                    <th className="px-6 py-4">اسم الباقة</th>
+                    <th className="px-6 py-4">الكمية</th>
+                    <th className="px-6 py-4">السعر</th>
+                    <th className="px-6 py-4">الحالة</th>
                     <th className="px-6 py-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
-                  {packages.map((pkg) => (
+                  {visiblePackages.map((pkg) => (
                     <tr key={pkg.id} className="hover:bg-white/[0.02]">
                       <td className="px-6 py-4 font-medium text-white">{pkg.games?.name}</td>
                       <td className="px-6 py-4">
@@ -205,7 +222,7 @@ export default function AdminPackages() {
                       <td className="px-6 py-4 font-bold text-white">{pkg.price} {pkg.currency}</td>
                       <td className="px-6 py-4">
                         <span className={`px-2 py-1 rounded text-xs font-medium ${pkg.active ? 'bg-green-500/20 text-green-500' : 'bg-white/10 text-white/50'}`}>
-                          {pkg.active ? 'Active' : 'Inactive'}
+                          {pkg.active ? 'نشطة' : 'متوقفة'}
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -220,13 +237,14 @@ export default function AdminPackages() {
                       </td>
                     </tr>
                   ))}
-                  {packages.length === 0 && (
-                    <tr><td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">No packages found.</td></tr>
+                  {filteredPackages.length === 0 && (
+                    <tr><td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">لا توجد باقات مطابقة.</td></tr>
                   )}
                 </tbody>
               </table>
             </div>
           )}
+          {!loading && <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3"><span className="text-xs text-slate-500">{filteredPackages.length.toLocaleString('fr-FR')} باقة</span><div className="flex items-center gap-2"><button aria-label="الصفحة السابقة" disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronRight className="h-4 w-4"/></button><span className="min-w-20 text-center text-xs text-slate-400">صفحة {page} من {pageCount}</span><button aria-label="الصفحة التالية" disabled={page >= pageCount} onClick={() => setPage(value => Math.min(pageCount, value + 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronLeft className="h-4 w-4"/></button></div></div>}
         </div>
       </div>
 
