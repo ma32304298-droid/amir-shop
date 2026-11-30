@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { subDays, startOfDay, format } from 'date-fns';
+import { ar } from 'date-fns/locale';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { AdminLayout } from '@/components/admin-layout';
 import { supabase } from '@/lib/supabase';
 import {
-  ShoppingCart, Clock3, CheckCircle2, Gamepad2, Package,
+  ShoppingCart, Clock3, CheckCircle2, Gamepad2, Package, Users,
   Banknote, ArrowUpLeft, RefreshCw, AlertCircle,
 } from 'lucide-react';
 import {
@@ -167,6 +168,7 @@ export default function AdminDashboard() {
                 { href: '/admin/games', title: 'إدارة الألعاب', detail: 'تفعيل الألعاب وتحديث بياناتها', icon: Gamepad2 },
                 { href: '/admin/packages', title: 'إدارة الباقات', detail: 'تعديل الباقات والأسعار المعتمدة', icon: Package },
                 { href: '/admin/payments', title: 'طرق الدفع', detail: 'إدارة وسائل وحسابات الاستلام', icon: Banknote },
+                { href: '/admin/customers', title: 'إدارة العملاء', detail: 'راجع سجل العملاء وملخص الطلبات', icon: Users },
               ].map(({ href, title, detail, icon: Icon }) => (
                 <Link key={href} href={href} className="group flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition hover:border-violet-400/30 hover:bg-violet-500/[0.05]">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300"><Icon className="h-5 w-5" /></span>
