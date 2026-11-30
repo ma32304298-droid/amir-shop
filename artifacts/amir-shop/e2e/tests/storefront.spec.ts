@@ -1,20 +1,26 @@
 import { test, expect } from '@playwright/test';
 
 const games = [
-  { id: 1, name: 'PUBG Mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 2, name: 'Free Fire', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 3, name: 'eFootball', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 4, name: 'FC Mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 1, name: 'PUBG Mobile', slug: 'pubg-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 2, name: 'Free Fire', slug: 'free-fire', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 3, name: 'eFootball', slug: 'efootball', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 4, name: 'FC Mobile', slug: 'fc-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
 ];
 
 test.beforeEach(async ({ page }) => {
   // Keep browser tests deterministic and never read or write the production database.
   await page.route('**/rest/v1/games*', async (route) => {
+    const url = new URL(route.request().url());
+    const idFilter = url.searchParams.get('id');
+    const payload = idFilter === 'eq.1' ? games[0] : games;
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(games),
+      body: JSON.stringify(payload),
     });
+  });
+  await page.route('**/rest/v1/packages*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
 });
 
@@ -51,4 +57,13 @@ test('language control switches the document direction and language', async ({ p
   await expect.poll(() => page.locator('html').getAttribute('lang')).toBe('en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
+});
+
+
+test('game page stays non-purchasable when no verified MRU packages exist', async ({ page }) => {
+  await page.goto('/games/1');
+
+  await expect(page.getByRole('heading', { name: 'PUBG Mobile' })).toBeVisible();
+  await expect(page.getByText(/لا توجد باقات مفعّلة بسعر معتمد بالأوقية الجديدة/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /اشتر الآن|Buy now/ })).toHaveCount(0);
 });
