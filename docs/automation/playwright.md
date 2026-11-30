@@ -5,6 +5,7 @@
 - Mocked game catalog renders all four supported games.
 - Mobile menu navigates to the account page.
 - Language control switches the document language/direction.
+- Game detail shows a safe empty state with no purchase links when no verified MRU packages are active.
 
 Tests intercept Supabase REST calls and use fixture data. They never access the production Supabase project or submit real orders.
 
