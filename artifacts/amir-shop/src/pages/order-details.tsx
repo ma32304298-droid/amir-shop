@@ -27,6 +27,7 @@ type ProofRecord = {
 
 const statusText: Record<string, string> = {
   pending: 'بانتظار مراجعة الطلب وإثبات الدفع',
+  paid: 'تم تأكيد الدفع',
   processing: 'الطلب قيد التنفيذ',
   completed: 'تم تنفيذ الطلب',
   cancelled: 'تم إلغاء الطلب',
@@ -93,10 +94,11 @@ export default function OrderDetails() {
   const terminal = order?.status === 'cancelled' || order?.status === 'rejected';
   const steps = [
     { key: 'pending', label: 'تم استلام الطلب', description: 'وصل طلبك إلى المتجر.' },
+    { key: 'paid', label: 'تم تأكيد الدفع', description: 'تمت مراجعة إثبات التحويل وقبوله.' },
     { key: 'processing', label: 'قيد التنفيذ', description: 'يجري العمل على تنفيذ طلبك.' },
     { key: 'completed', label: 'مكتمل', description: 'تم تنفيذ طلبك.' },
   ];
-  const activeStep = order?.status === 'completed' ? 2 : order?.status === 'processing' ? 1 : 0;
+  const activeStep = order?.status === 'completed' ? 3 : order?.status === 'processing' ? 2 : order?.status === 'paid' ? 1 : 0;
 
   return (
     <main dir="rtl" className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
@@ -123,7 +125,7 @@ export default function OrderDetails() {
           <section className="mb-5 rounded-2xl border border-white/10 bg-card p-5 sm:p-7">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div><p className="text-sm text-muted-foreground">حالة الطلب الحالية</p><p className="mt-1 text-lg font-bold text-white">{statusText[order.status] || order.status}</p></div>
-              <span className={`rounded-xl border px-3 py-2 text-sm font-bold ${order.status === 'completed' ? 'border-green-500/20 bg-green-500/10 text-green-300' : terminal ? 'border-red-500/20 bg-red-500/10 text-red-300' : order.status === 'processing' ? 'border-blue-500/20 bg-blue-500/10 text-blue-300' : 'border-amber-500/20 bg-amber-500/10 text-amber-200'}`}>{statusText[order.status] || order.status}</span>
+              <span className={`rounded-xl border px-3 py-2 text-sm font-bold ${order.status === 'completed' ? 'border-green-500/20 bg-green-500/10 text-green-300' : terminal ? 'border-red-500/20 bg-red-500/10 text-red-300' : order.status === 'processing' || order.status === 'paid' ? 'border-blue-500/20 bg-blue-500/10 text-blue-300' : 'border-amber-500/20 bg-amber-500/10 text-amber-200'}`}>{statusText[order.status] || order.status}</span>
             </div>
             {terminal ? (
               <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-200"><XCircle className="mb-2 h-5 w-5" />هذا الطلب في حالة نهائية. إذا كنت تحتاج توضيحًا، تواصل مع دعم المتجر واذكر رقم الطلب.</div>
