@@ -38,7 +38,7 @@ export default function AdminDashboard() {
           supabase.from('games').select('*', { count: 'exact', head: true }),
           supabase.from('packages').select('*', { count: 'exact', head: true }),
           supabase.from('orders')
-            .select('id, currency, status, created_at, user_id, whatsapp, games(name), packages(name, amount)')
+            .select('id, currency, status, created_at, customer_identifier, whatsapp, total_amount, games(name), packages(name, amount)')
             .order('created_at', { ascending: false })
             .limit(5)
         ]);
@@ -112,9 +112,9 @@ export default function AdminDashboard() {
                 {recentOrders.map((order) => (
                   <tr key={order.id} className="hover:bg-white/[0.02]">
                     <td className="px-6 py-4 font-mono text-white/70">#{order.id}</td>
-                    <td className="px-6 py-4 font-mono text-xs text-white/80">{order.user_id}</td>
+                    <td className="px-6 py-4 font-mono text-xs text-white/80">{order.customer_identifier}</td>
                     <td className="px-6 py-4">{order.games?.name}</td>
-                    <td className="px-6 py-4 text-secondary font-mono text-xs">{order.packages?.amount} {order.packages?.name}</td>
+                    <td className="px-6 py-4 text-secondary font-mono text-xs">{order.packages?.amount} {order.packages?.name} — {order.total_amount} {order.currency}</td>
                     <td className="px-6 py-4 text-muted-foreground">{format(new Date(order.created_at), 'MMM dd, HH:mm')}</td>
                     <td className="px-6 py-4 text-right">
                        <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
