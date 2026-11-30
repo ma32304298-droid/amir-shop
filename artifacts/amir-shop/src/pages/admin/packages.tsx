@@ -66,7 +66,7 @@ export default function AdminPackages() {
         name: pkg.name,
         amount: pkg.amount,
         price: pkg.price ?? 0,
-        currency: pkg.currency || 'MRU',
+        currency: 'MRU',
         description: pkg.description || '',
         active: pkg.active ?? true,
       });
@@ -93,6 +93,8 @@ export default function AdminPackages() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.game_id) { toast.error('اختر اللعبة'); return; }
+    if (!Number.isInteger(formData.price) || formData.price <= 0) { toast.error('أدخل سعرًا صحيحًا موجبًا بالأوقية الجديدة (MRU)'); return; }
+    if (!Number.isInteger(formData.price) || formData.price <= 0) { toast.error('أدخل سعرًا صحيحًا موجبًا بالأوقية الجديدة (MRU)'); return; }
     
     setSubmitting(true);
     const payload = {
@@ -100,7 +102,8 @@ export default function AdminPackages() {
       name: formData.name,
       amount: formData.amount,
       price: formData.price,
-      currency: formData.currency,
+      currency: 'MRU',
+      product_type: 'currency',
       description: formData.description || null,
       active: formData.active,
     };
@@ -253,11 +256,11 @@ export default function AdminPackages() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1 text-white/80">{t('admin.packages.price')}</label>
-                  <input type="number" step="0.01" required value={formData.price} onChange={e => setFormData({...formData, price: parseFloat(e.target.value)})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
+                  <input type="number" min="1" step="1" required value={formData.price} onChange={e => setFormData({...formData, price: parseFloat(e.target.value)})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1 text-white/80">{t('admin.packages.currency')}</label>
-                  <input required value={formData.currency} onChange={e => setFormData({...formData, currency: e.target.value})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
+                  <div className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-cyan-300 font-bold">MRU — الأوقية الجديدة فقط</div>
                 </div>
               </div>
 
