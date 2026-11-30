@@ -31,7 +31,7 @@ This plan translates the useful product and engineering patterns from the review
 - [ ] Improve customer order tracking and clear status history using existing order data.
 
 ### Phase 3 — Admin operations
-- [ ] Upgrade order tables with search, date/status filters, pagination and safe detail views.
+- [x] Upgrade order tables with searchable order/player/WhatsApp/game/package matching, status summaries, pagination and refresh; preserve existing proof-review and status-update controls. Date-range filtering remains a follow-up.
 - [ ] Add customer lookup/support views using only authorized data.
 - [ ] Add coupon/discount support only after server-side validation and immutable order-price snapshots are designed.
 - [ ] Add operational audit events for privileged changes; never expose private proof URLs publicly.
@@ -43,8 +43,16 @@ This plan translates the useful product and engineering patterns from the review
 - [ ] Keep payment automation and the Android notification companion deferred; launch payments remain manual until a trustworthy official integration is approved.
 
 ### Current follow-up implementation
+- Added game management search, active/inactive summaries, refresh and pagination; replaced destructive game deletion with soft deactivation so historical order references remain intact.
+- Fixed the Arabic chart locale import and added a dashboard shortcut to customer management.
 - Extended the existing orders page with searchable order/player/WhatsApp/game/package matching, status summaries, pagination, and refresh; existing proof review and status-update controls remain in place.
-- Extended the existing package catalog with game filtering, search, active/inactive summaries, pagination, and refresh; the existing USD-to-MRU calculation (fixed 1 USD = 50 MRU) and soft-deactivation behavior are unchanged.\n- Added `artifacts/amir-shop/src/pages/admin/customers.tsx` as a native React/Wouter/Supabase page rather than importing a separate dashboard framework.\n- Registered `/admin/customers` and added it to the existing responsive admin navigation.\n- Customer summaries are derived only from existing orders; no customer table, migration, write operation, coupon balance, or new personal-data collection was introduced.\n- This feature branch is based on `feature/catalog-pricing-and-products`; review it together with PR #2's pending base changes before merge.\n\n## Non-negotiable compatibility and safety rules
+- Extended the existing package catalog with game filtering, search, active/inactive summaries, pagination, and refresh; the existing USD-to-MRU calculation (fixed 1 USD = 50 MRU) and soft-deactivation behavior are unchanged.
+- Added `artifacts/amir-shop/src/pages/admin/customers.tsx` as a native React/Wouter/Supabase page rather than importing a separate dashboard framework.
+- Registered `/admin/customers` and added it to the existing responsive admin navigation.
+- Customer summaries are derived only from existing orders; no customer table, migration, write operation, coupon balance, or new personal-data collection was introduced.
+- This feature branch is based on `feature/catalog-pricing-and-products`; review it together with PR #2's pending base changes before merge.
+
+## Non-negotiable compatibility and safety rules
 
 - Keep the current React 18 + Vite + TypeScript + Tailwind architecture.
 - Keep Arabic RTL and mobile-first behavior; do not replace the storefront with a different framework.
