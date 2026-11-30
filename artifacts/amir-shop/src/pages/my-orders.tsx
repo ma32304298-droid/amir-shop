@@ -19,6 +19,7 @@ type Order = {
 const PAGE_SIZE = 10;
 const statusLabels: Record<string, string> = {
   pending: 'قيد المراجعة',
+  paid: 'تم تأكيد الدفع',
   processing: 'قيد التنفيذ',
   completed: 'مكتمل',
   cancelled: 'ملغي',
@@ -27,7 +28,7 @@ const statusLabels: Record<string, string> = {
 
 const statusClass = (status: string) => {
   if (status === 'completed') return 'border-green-500/20 bg-green-500/10 text-green-400';
-  if (status === 'processing') return 'border-blue-500/20 bg-blue-500/10 text-blue-400';
+  if (status === 'processing' || status === 'paid') return 'border-blue-500/20 bg-blue-500/10 text-blue-400';
   if (status === 'cancelled' || status === 'rejected') return 'border-red-500/20 bg-red-500/10 text-red-400';
   return 'border-amber-500/20 bg-amber-500/10 text-amber-400';
 };
@@ -97,7 +98,7 @@ export default function MyOrders() {
   const pageCount = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
   const visibleOrders = filteredOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const completedCount = orders.filter(order => order.status === 'completed').length;
-  const pendingCount = orders.filter(order => order.status === 'pending' || order.status === 'processing').length;
+  const pendingCount = orders.filter(order => order.status === 'pending' || order.status === 'paid' || order.status === 'processing').length;
 
   return (
     <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-10" dir="rtl">
@@ -148,6 +149,7 @@ export default function MyOrders() {
               <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="تصفية حسب حالة الطلب" className="rounded-xl border border-white/10 bg-[#11111b] px-3 py-2.5 text-sm text-white">
                 <option value="all">كل الحالات</option>
                 <option value="pending">قيد المراجعة</option>
+                <option value="paid">تم تأكيد الدفع</option>
                 <option value="processing">قيد التنفيذ</option>
                 <option value="completed">مكتمل</option>
                 <option value="cancelled">ملغي</option>
