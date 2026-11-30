@@ -25,20 +25,18 @@ Implement only after merchant onboarding and written API documentation are avail
 - Reconcile provider settlement reports against local orders.
 - Treat browser redirects as UX only; the verified webhook/reconciliation is authoritative.
 
-## Optional Android SMS companion (not yet implemented)
-This is a later fallback only if the owner has a dedicated Android phone receiving bank transaction alerts and accepts the privacy/permission trade-off.
-- Use a small owner-operated companion app/service, not an SMS-reading permission in the public storefront.
-- Obtain explicit device-owner permission and comply with Android distribution/permissions rules.
-- Parse only explicitly configured bank transaction notification formats; do not upload the full inbox.
-- Send a minimal signed event to a server endpoint over HTTPS.
-- Match the receiving account, exact amount, currency, reference, and a narrow time window.
-- Enforce one-time event consumption and duplicate protection.
-- Keep ambiguous alerts pending for manual review; SMS is not treated as a bank API or absolute proof.
-- Never ask for bank login credentials, PINs, OTPs, SIM access, or remote-control access.
+## Optional SMS-assisted verification using the owner's existing Android phone
+The owner has one Android phone that can receive ordinary bank/payment SMS alerts. A second phone is not required for the initial workflow.
+- **Phase 1 (launch-safe):** no app or SMS permissions. The owner reads the bank SMS on the existing phone and manually compares it with the pending order and proof in the admin panel. The order remains pending until the owner confirms the actual incoming transfer.
+- **Phase 2 (optional companion):** only after the bank's sender IDs and exact alert formats are documented, evaluate a small owner-operated Android companion on that same phone. It must be opt-in, foreground/user-visible where practical, and transmit only the minimum parsed transaction fields over HTTPS—not the inbox or message body wholesale.
+- Android/HyperOS may delay or restrict background execution; therefore SMS forwarding must never be the only verification route or promise uninterrupted 24/7 delivery.
+- Accept an SMS event only when sender/format, receiving account, exact amount, currency, transaction reference, and timestamp all match an eligible pending order. Enforce replay protection and unique event IDs.
+- SMS is a notification, not a bank API or cryptographic settlement proof. Unclear, incomplete, duplicate, or unmatched alerts stay pending for manual review.
+- Never request bank passwords, PINs, OTPs, SIM-management access, accessibility control, or remote-control access.
 
 ## Non-goals for launch
 - No paid gateway account or subscription.
 - No production API keys.
-- No SMS inbox access.
+- No SMS inbox access or companion app in the launch build.
 - No automatic fulfillment before settlement verification.
 - No changes to the live Supabase schema or payment bucket until migrations are reviewed and safely tested.
