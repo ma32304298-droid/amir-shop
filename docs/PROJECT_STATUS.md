@@ -45,3 +45,12 @@ Last updated: 2026-11-30
 - Security review found one Supabase linter warning: the one-time `public.bootstrap_first_admin(text)` function is SECURITY DEFINER and executable by authenticated users. Its token/one-admin guards are intentional for bootstrap, but the warning must be reviewed and the bootstrap endpoint disabled or further constrained after the first administrator is established.
 - Checkout currently accepts the client-submitted `total_amount` under the insert policy. Before real sales, enforce price calculation and package/game validation in the database or a trusted server-side checkout function; client-side validation alone is not a security boundary.
 - No live schema or customer data was changed during this audit.
+
+
+## Follow-up security migration — 2026-11-30
+- Added `artifacts/amir-shop/supabase/migrations/20261130170000_secure_order_price_snapshot.sql` to the feature branch.
+- The migration adds invoker-rights database triggers that derive order totals from the active package's whole-number MRU price, validate that the game/package relationship is active, and preserve the commercial snapshot during later order updates.
+- Payment-proof inserts derive their amount and pending status from the owned pending order instead of trusting browser-submitted values.
+- The migration is committed to the pull-request branch only. It has NOT been applied to the live Supabase database.
+- Before application, validate it against a disposable/staging database with tests for forged totals, inactive packages/games, mismatched game/package IDs, cross-user order IDs, proof amount tampering, and normal admin status updates.
+- Real checkout remains blocked until this migration is reviewed/applied, real payment receiving accounts are configured, and the first administrator bootstrap is completed.
