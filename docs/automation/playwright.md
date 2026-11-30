@@ -22,5 +22,5 @@ npm test
 
 The test package is isolated from the PNPM workspace lockfile. CI uses Ubuntu 24.04 for the pinned Playwright version.
 
-## Run CI manually
-Open GitHub Actions → **CI** → **Run workflow**, select branch `feature/catalog-pricing-and-products`, then run. The workflow executes the build/typecheck, n8n template validation, and browser tests; the Playwright report is uploaded as an artifact when available.
+## Run CI
+While PR #2 is open, new commits on the PR branch trigger the CI workflow automatically. Manual **Run workflow** is available only after the `workflow_dispatch` event is present on the repository's default branch. After that, select branch `feature/catalog-pricing-and-products`; the workflow runs build/typecheck, n8n template validation, and browser tests, then uploads the Playwright report.
