@@ -42,7 +42,7 @@ This plan translates the useful product and engineering patterns from the review
 - [ ] Review and constrain the one-time first-admin bootstrap function after owner-controlled setup.
 - [ ] Keep payment automation and the Android notification companion deferred; launch payments remain manual until a trustworthy official integration is approved.
 
-## Non-negotiable compatibility and safety rules
+### Current follow-up implementation\n- Added `artifacts/amir-shop/src/pages/admin/customers.tsx` as a native React/Wouter/Supabase page rather than importing a separate dashboard framework.\n- Registered `/admin/customers` and added it to the existing responsive admin navigation.\n- Customer summaries are derived only from existing orders; no customer table, migration, write operation, coupon balance, or new personal-data collection was introduced.\n- This feature branch is based on `feature/catalog-pricing-and-products`; review it together with PR #2's pending base changes before merge.\n\n## Non-negotiable compatibility and safety rules
 
 - Keep the current React 18 + Vite + TypeScript + Tailwind architecture.
 - Keep Arabic RTL and mobile-first behavior; do not replace the storefront with a different framework.
