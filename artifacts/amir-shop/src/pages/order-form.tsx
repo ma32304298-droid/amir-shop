@@ -58,7 +58,7 @@ export default function OrderForm() {
     e.preventDefault();
     if (!game || !pkg) return;
     if (!currentUser) { toast.error('سجّل دخولك أولًا لإكمال الطلب'); return; }
-    if (pkg.currency !== 'MRU' || !Number.isFinite(pkg.price) || pkg.price <= 0) { toast.error('السعر غير متوفر حاليًا بالأوقية الجديدة. تواصل مع المتجر.'); return; }
+    if (pkg.currency !== 'MRU' || typeof pkg.price !== 'number' || !Number.isFinite(pkg.price) || pkg.price <= 0) { toast.error('السعر غير متوفر حاليًا بالأوقية الجديدة. تواصل مع المتجر.'); return; }
     if (!paymentMethodId) { toast.error('اختر طريقة الدفع'); return; }
     if (!proofFile) {
       toast.error('Please attach your payment proof before placing the order.');
