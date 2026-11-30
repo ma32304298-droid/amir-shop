@@ -79,7 +79,6 @@ export default function OrderForm() {
         game_id: game.id,
         package_id: pkg.id,
         quantity: 1,
-        total_amount: pkg.price,
         whatsapp: whatsapp.trim() || null,
         notes: combinedNotes,
         currency: 'MRU',
@@ -94,7 +93,6 @@ export default function OrderForm() {
       const { error: proofError } = await supabase.from('payment_proofs').insert({
         order_id: newOrderId,
         payment_method_id: Number(paymentMethodId),
-        amount: pkg.price,
         proof_url: filePath,
         status: 'pending',
       });
