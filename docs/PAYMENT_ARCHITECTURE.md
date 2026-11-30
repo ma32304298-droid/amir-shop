@@ -25,18 +25,22 @@ Implement only after merchant onboarding and written API documentation are avail
 - Reconcile provider settlement reports against local orders.
 - Treat browser redirects as UX only; the verified webhook/reconciliation is authoritative.
 
-## Optional SMS-assisted verification using the owner's existing Android phone
-The owner has one Android phone that can receive ordinary bank/payment SMS alerts. A second phone is not required for the initial workflow.
-- **Phase 1 (launch-safe):** no app or SMS permissions. The owner reads the bank SMS on the existing phone and manually compares it with the pending order and proof in the admin panel. The order remains pending until the owner confirms the actual incoming transfer.
-- **Phase 2 (optional companion):** only after the bank's sender IDs and exact alert formats are documented, evaluate a small owner-operated Android companion on that same phone. It must be opt-in, foreground/user-visible where practical, and transmit only the minimum parsed transaction fields over HTTPS—not the inbox or message body wholesale.
-- Android/HyperOS may delay or restrict background execution; therefore SMS forwarding must never be the only verification route or promise uninterrupted 24/7 delivery.
-- Accept an SMS event only when sender/format, receiving account, exact amount, currency, transaction reference, and timestamp all match an eligible pending order. Enforce replay protection and unique event IDs.
-- SMS is a notification, not a bank API or cryptographic settlement proof. Unclear, incomplete, duplicate, or unmatched alerts stay pending for manual review.
-- Never request bank passwords, PINs, OTPs, SIM-management access, accessibility control, or remote-control access.
+## Optional Android banking-app notification companion (not SMS)
+The owner has one Android phone. Bank/payment transfer alerts arrive as notifications from banking apps, not as SMS messages. Therefore, do not build an SMS reader or request SMS permissions.
+- **Phase 1 (launch-safe):** the owner checks the banking-app notification and manually compares the transfer with the pending order and proof in the admin panel. The order remains pending until the owner confirms the incoming transfer.
+- **Phase 2 (optional companion):** evaluate an owner-operated Android app using Android NotificationListenerService to observe notifications from explicitly selected banking apps, after the owner manually grants Notification Access in Android settings.
+- The companion must filter by exact approved package names and parse only the notification fields actually exposed by the bank app (title, text, timestamp, and available transaction reference). It must not read SMS, scrape app screens, intercept network traffic, request Accessibility Service, or ask for bank credentials/PIN/OTP.
+- Notification access is broad Android permission: explain clearly that the companion could technically see other app notifications if not strictly filtered. Prefer on-device filtering and transmit only minimal parsed transaction fields over HTTPS; never upload the full notification feed or unrelated notification content.
+- Feasibility depends on whether each banking app actually includes amount, currency, transaction reference, and receiving-account context in its notification. Some apps may hide details, truncate text, group alerts, or send generic notifications. If required fields are missing, keep the order pending for manual verification; do not infer a successful payment.
+- Android/HyperOS may delay, suppress, or stop background processing. Do not promise uninterrupted 24/7 detection.
+- Match app package/sender, receiving account where available, exact amount, currency, transaction reference, and timestamp against one eligible pending order. Enforce replay protection and unique event IDs.
+- A notification is only an alert, not a bank API or cryptographic proof of settlement. Never auto-fulfill solely from a notification. Keep ambiguous, duplicate, unmatched, or incomplete alerts pending for manual review.
+- Before implementation, identify the exact banking apps and inspect examples of their notification text with sensitive details redacted. Build only if the notifications expose enough reliable fields.
 
 ## Non-goals for launch
 - No paid gateway account or subscription.
 - No production API keys.
-- No SMS inbox access or companion app in the launch build.
+- No SMS permissions or SMS-reading feature.
+- No notification companion in the launch build.
 - No automatic fulfillment before settlement verification.
 - No changes to the live Supabase schema or payment bucket until migrations are reviewed and safely tested.
