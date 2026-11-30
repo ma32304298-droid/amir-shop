@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_bootstrap_tokens: {
+        Row: {
+          created_at: string
+          token_hash: string
+          used: boolean
+        }
+        Insert: {
+          created_at?: string
+          token_hash: string
+          used?: boolean
+        }
+        Update: {
+          created_at?: string
+          token_hash?: string
+          used?: boolean
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           currency: string
@@ -459,6 +477,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bootstrap_first_admin: { Args: { p_token: string }; Returns: boolean }
       calculate_package_price: { Args: { package_id: number }; Returns: number }
     }
     Enums: {
