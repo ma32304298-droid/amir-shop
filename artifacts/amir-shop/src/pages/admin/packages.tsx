@@ -62,7 +62,7 @@ export default function AdminPackages() {
     if (pkg) {
       setEditingId(pkg.id);
       setFormData({
-        game_id: pkg.game_id,
+        game_id: pkg.game_id ?? 0,
         name: pkg.name,
         amount: pkg.amount,
         price: pkg.price ?? 0,
