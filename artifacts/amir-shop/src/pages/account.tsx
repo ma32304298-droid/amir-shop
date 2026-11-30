@@ -118,7 +118,7 @@ export default function AccountPage() {
     }
   };
 
-  if (signedInEmail && !recoveryMode) {
+  if (signedInEmail && !recoveryMode && mode !== 'reset') {
     return (
       <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 py-12">
         <div className="rounded-3xl border border-white/10 bg-card p-7 shadow-2xl">
