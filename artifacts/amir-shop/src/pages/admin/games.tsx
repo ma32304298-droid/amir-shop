@@ -133,7 +133,7 @@ export default function AdminGames() {
                       <td className="px-6 py-4">
                         <div className="w-12 h-12 rounded overflow-hidden bg-white/5 flex items-center justify-center">
                           {game.image ? (
-                            <img src={game.image.startsWith("http") ? game.image : `${import.meta.env.BASE_URL}${game.image.replace(/^\\//, "")}`} alt="" loading="lazy" className="w-full h-full object-cover" />
+                            <img src={game.image.startsWith("http") ? game.image : `${import.meta.env.BASE_URL}${(game.image.startsWith('/') ? game.image.slice(1) : game.image)}`} alt="" loading="lazy" className="w-full h-full object-cover" />
                           ) : (
                             <ImageIcon className="w-6 h-6 text-white/20" />
                           )}
