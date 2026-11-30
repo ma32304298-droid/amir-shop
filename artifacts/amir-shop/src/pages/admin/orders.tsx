@@ -42,18 +42,21 @@ export default function AdminOrders() {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      let query = supabase
-        .from('orders')
-        .select(`*, games(name), packages(name, amount, price)`)
-        .order('created_at', { ascending: false });
-        
-      if (filterStatus !== 'all') {
-        query = query.eq('status', filterStatus);
+      const collected: Order[] = [];
+      const batchSize = 1000;
+      for (let offset = 0; offset < 5000; offset += batchSize) {
+        let query = supabase
+          .from('orders')
+          .select(`*, games(name), packages(name, amount, price)`)
+          .order('created_at', { ascending: false });
+        if (filterStatus !== 'all') query = query.eq('status', filterStatus);
+        const { data, error } = await query.range(offset, offset + batchSize - 1);
+        if (error) throw error;
+        const batch = (data || []) as Order[];
+        collected.push(...batch);
+        if (batch.length < batchSize) break;
       }
-      
-      const { data, error } = await query;
-      if (error) throw error;
-      if (data) setOrders(data);
+      setOrders(collected);
     } catch (err: any) {
       toast.error(err.message);
     } finally {
@@ -138,7 +141,7 @@ export default function AdminOrders() {
     <AdminLayout>
       <div className="flex flex-col gap-6" dir="rtl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div><p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • ORDER OPERATIONS</p><h1 className="text-2xl font-black text-white md:text-3xl">إدارة الطلبات</h1><p className="mt-2 text-sm text-slate-400">راجع الطلبات، إثباتات الدفع، وحالة التنفيذ من مكان واحد.</p></div>
+          <div><p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • ORDER OPERATIONS</p><h1 className="text-2xl font-black text-white md:text-3xl">إدارة الطلبات</h1><p className="mt-2 text-sm text-slate-400">راجع أحدث 5,000 طلب كحد أقصى، وإثباتات الدفع، وحالة التنفيذ من مكان واحد.</p></div>
           
           <div className="flex flex-wrap items-center gap-2 bg-card border border-white/10 rounded-lg p-1">
             {['all', 'pending', 'processing', 'completed', 'cancelled'].map(status => (
