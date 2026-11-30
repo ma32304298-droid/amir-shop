@@ -39,9 +39,20 @@ jobs:
       - name: Install isolated Playwright test runner
         working-directory: artifacts/amir-shop/e2e
         run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - name: Validate inactive n8n workflow template
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:workflow
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
       - name: Run storefront browser tests
         working-directory: artifacts/amir-shop/e2e
         run: npm test
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amir-shop-playwright-report
+          path: artifacts/amir-shop/e2e/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
