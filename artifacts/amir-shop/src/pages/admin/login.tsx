@@ -56,6 +56,7 @@ export default function AdminLogin() {
             {busy && <Loader2 className="w-4 h-4 animate-spin" />}Sign in
           </button>
         </form>
+        <a href="/admin/bootstrap" className="block text-center mt-4 text-sm text-primary hover:underline">First-time admin setup</a>
       </motion.div>
     </div>
   );
