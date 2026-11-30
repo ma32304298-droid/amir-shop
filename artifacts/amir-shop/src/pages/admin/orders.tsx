@@ -7,7 +7,23 @@ import { Loader2, X, Save, ImageIcon, ExternalLink, CheckCircle2, XCircle, Clock
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 
-type Order = any;
+type Order = {
+  id: number;
+  user_id: string;
+  game_id: number;
+  package_id: number;
+  customer_identifier: string | null;
+  whatsapp: string | null;
+  currency: string;
+  total_amount: number;
+  quantity: number;
+  status: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  games?: { name: string } | null;
+  packages?: { name: string; amount: string | null; price: number | null } | null;
+};
 type PaymentProof = { id: number; order_id: number; proof_url: string; signed_url?: string; status: string; created_at: string };
 
 const orderStatusLabels: Record<string, string> = { pending: 'قيد مراجعة الدفع', paid: 'تم تأكيد الدفع', processing: 'قيد التنفيذ', completed: 'مكتمل', cancelled: 'ملغي', rejected: 'مرفوض' };
