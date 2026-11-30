@@ -59,3 +59,7 @@ Last verified: 2026-11-30 (UTC)
 - Official-source research for Mauritania is documented in `docs/catalog-research-baseline.md`.
 - Midasbuy Senegal/Cameroon and EA Morocco prices are not valid Mauritania prices; Garena and Konami confirm regional price variation.
 - No MRU SKUs or prices are verified, so no package records were created or enabled.
+
+## E2E test correction
+- The first browser run installed Chromium and passed language switching; two tests exposed strict-mode locator ambiguity (duplicate header/footer text/links), not application failures.
+- Test locators were narrowed on commit `551e1dd3`; the rerun is pending.
