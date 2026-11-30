@@ -15,6 +15,7 @@ import AdminOrders from '@/pages/admin/orders';
 import NotFound from '@/pages/not-found';
 import AccountPage from '@/pages/account';
 import AdminPayments from '@/pages/admin/payments';
+import AdminBootstrap from '@/pages/admin/bootstrap';
 import '@/lib/i18n';
 
 const queryClient = new QueryClient();
@@ -31,6 +32,7 @@ function MainRouter() {
         
         {/* Admin Routes - should be in an admin shell but we'll use the main one or standard pages */}
         <Route path="/admin" component={AdminLogin} />
+        <Route path="/admin/bootstrap" component={AdminBootstrap} />
         <Route path="/admin/dashboard" component={AdminDashboard} />
         <Route path="/admin/games" component={AdminGames} />
         <Route path="/admin/packages" component={AdminPackages} />
