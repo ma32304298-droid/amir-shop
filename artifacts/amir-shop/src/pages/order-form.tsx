@@ -25,6 +25,7 @@ export default function OrderForm() {
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<number | null>(null);
+  const [pendingProofPath, setPendingProofPath] = useState<string | null>(null);
 
   // Proof upload fields
   const [proofFile, setProofFile] = useState<File | null>(null);
@@ -100,34 +101,47 @@ export default function OrderForm() {
 
     setSubmitting(true);
     try {
-      const combinedNotes = notes.trim() || null;
-      const { data: orderData, error: orderError } = await supabase.from('orders').insert({
-        user_id: currentUser.id,
-        customer_identifier: userId.trim(),
-        game_id: game.id,
-        package_id: pkg.id,
-        quantity: 1,
-        whatsapp: whatsapp.trim() || null,
-        notes: combinedNotes,
-        currency: 'MRU',
-        status: 'pending',
-      }).select('id').single();
-      if (orderError) throw orderError;
-      const newOrderId = orderData.id;
-      const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'png';
-      const filePath = `${currentUser.id}/${newOrderId}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error: uploadError } = await supabase.storage.from('payment-proofs').upload(filePath, proofFile, { upsert: false, contentType: proofFile.type });
-      if (uploadError) throw uploadError;
-      const { error: proofError } = await supabase.from('payment_proofs').insert({
-        order_id: newOrderId,
-        payment_method_id: Number(paymentMethodId),
-        // Required by the generated Insert type; the database trigger replaces this with the order snapshot.
-        amount: 0,
-        proof_url: filePath,
-        status: 'pending',
-      });
-      if (proofError) throw proofError;
-      setOrderId(newOrderId);
+      let activeOrderId = orderId;
+      if (!activeOrderId) {
+        const combinedNotes = notes.trim() || null;
+        const { data: orderData, error: orderError } = await supabase.from('orders').insert({
+          user_id: currentUser.id,
+          customer_identifier: userId.trim(),
+          game_id: game.id,
+          package_id: pkg.id,
+          quantity: 1,
+          whatsapp: whatsapp.trim() || null,
+          notes: combinedNotes,
+          currency: 'MRU',
+          status: 'pending',
+        }).select('id').single();
+        if (orderError) throw orderError;
+        activeOrderId = orderData.id;
+        setOrderId(activeOrderId);
+      }
+
+      let filePath = pendingProofPath;
+      if (!filePath) {
+        const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'png';
+        filePath = `${currentUser.id}/${activeOrderId}/${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = await supabase.storage.from('payment-proofs').upload(filePath, proofFile, { upsert: false, contentType: proofFile.type });
+        if (uploadError) throw uploadError;
+        setPendingProofPath(filePath);
+      }
+
+      const { data: existingProof, error: existingProofError } = await supabase
+        .from('payment_proofs').select('id').eq('order_id', activeOrderId).eq('proof_url', filePath).maybeSingle();
+      if (existingProofError) throw existingProofError;
+      if (!existingProof) {
+        const { error: proofError } = await supabase.from('payment_proofs').insert({
+          order_id: activeOrderId,
+          payment_method_id: Number(paymentMethodId),
+          amount: 0,
+          proof_url: filePath,
+          status: 'pending',
+        });
+        if (proofError) throw proofError;
+      }
       setProofUploaded(true);
       toast.success(t('order.success'));
     } catch (err: any) {
@@ -331,6 +345,20 @@ export default function OrderForm() {
             </motion.div>
           )}
 
+          {orderId && !proofUploaded && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+              className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-6 text-center">
+              <AlertCircle className="mx-auto mb-3 h-8 w-8 text-amber-300" />
+              <h2 className="text-lg font-bold text-white">تم حفظ الطلب رقم #{orderId}، لكن إرسال إثبات الدفع لم يكتمل</h2>
+              <p className="mt-2 text-sm leading-7 text-amber-100/80">لا تنشئ طلبًا جديدًا. اضغط إعادة المحاولة لإكمال رفع الإثبات وربطه بنفس الطلب.</p>
+              <button type="button" onClick={() => void handleSubmit({ preventDefault: () => {} } as React.FormEvent)}
+                disabled={submitting || !proofFile || !currentUser}
+                className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-white disabled:opacity-50">
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} إعادة المحاولة
+              </button>
+            </motion.div>
+          )}
+
           {/* ── Step 2: Final confirmation ── */}
           {orderId && proofUploaded && (
             <motion.div
@@ -351,13 +379,13 @@ export default function OrderForm() {
                   href="/orders"
                   className="px-6 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary/90 transition-colors glow-primary"
                 >
-                  Track My Orders
+                  متابعة طلباتي
                 </Link>
                 <Link
                   href="/"
                   className="px-6 py-3 rounded-xl bg-white/5 border border-white/10 text-white font-semibold hover:bg-white/10 transition-colors"
                 >
-                  Back to Home
+                  العودة للمتجر
                 </Link>
               </div>
             </motion.div>
