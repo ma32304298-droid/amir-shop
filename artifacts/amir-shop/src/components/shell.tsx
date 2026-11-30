@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'wouter';
-import { Gamepad2, Menu, X, User, CircleUserRound } from 'lucide-react';
+import { Gamepad2, Menu, X, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function Shell({ children }: { children: React.ReactNode }) {
