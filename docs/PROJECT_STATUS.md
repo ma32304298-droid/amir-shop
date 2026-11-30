@@ -54,3 +54,8 @@ Last verified: 2026-11-30 (UTC)
 - Browser tests did not run because Chromium install on `ubuntu-latest` failed: Playwright 1.56.1 does not support the runner's Ubuntu 26.04. The E2E job has been pinned to Ubuntu 24.04 and manual dispatch is enabled. A fresh run is pending.
 - PR #3's earlier CI failed on an implicit-any TypeScript error in admin orders. The error was fixed on its branch by replacing the `any` order model with an explicit type; the updated branch needs a fresh CI run.
 - PR #3 is currently reported non-mergeable after PR #2's base branch advanced. Update/synchronize the stacked branch after PR #2 review; do not merge either PR yet.
+
+## Catalog verification follow-up
+- Official-source research for Mauritania is documented in `docs/catalog-research-baseline.md`.
+- Midasbuy Senegal/Cameroon and EA Morocco prices are not valid Mauritania prices; Garena and Konami confirm regional price variation.
+- No MRU SKUs or prices are verified, so no package records were created or enabled.
