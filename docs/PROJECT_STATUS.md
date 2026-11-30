@@ -48,3 +48,9 @@ Last verified: 2026-11-30 (UTC)
 5. Wait for CI build/typecheck and browser tests to pass; review any failures.
 6. Configure Resend verified sender domain before publishing/sending templates.
 7. Deploy n8n to an owner-controlled host, set credentials, and wire a server-side signed webhook with idempotency before activation.
+
+## Latest validation checkpoint
+- Build/typecheck passed on the E2E-integration commit `7741591e`; the n8n template validator also passed.
+- Browser tests did not run because Chromium install on `ubuntu-latest` failed: Playwright 1.56.1 does not support the runner's Ubuntu 26.04. The E2E job has been pinned to Ubuntu 24.04 and manual dispatch is enabled. A fresh run is pending.
+- PR #3's earlier CI failed on an implicit-any TypeScript error in admin orders. The error was fixed on its branch by replacing the `any` order model with an explicit type; the updated branch needs a fresh CI run.
+- PR #3 is currently reported non-mergeable after PR #2's base branch advanced. Update/synchronize the stacked branch after PR #2 review; do not merge either PR yet.
