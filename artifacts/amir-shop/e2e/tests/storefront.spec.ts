@@ -1,0 +1,54 @@
+import { test, expect } from '@playwright/test';
+
+const games = [
+  { id: 1, name: 'PUBG Mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 2, name: 'Free Fire', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 3, name: 'eFootball', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 4, name: 'FC Mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+];
+
+test.beforeEach(async ({ page }) => {
+  // Keep browser tests deterministic and never read or write the production database.
+  await page.route('**/rest/v1/games*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(games),
+    });
+  });
+});
+
+test('Arabic storefront loads and renders the mocked game catalog', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page).toHaveTitle(/أمير شوب/);
+  await expect(page.getByRole('heading', { name: /اشحن عالمك/ })).toBeVisible();
+  await expect(page.getByText('متجر أمير الرقمي الموريتاني')).toBeVisible();
+  await expect(page.getByText('PUBG Mobile', { exact: true })).toBeVisible();
+  await expect(page.getByText('Free Fire', { exact: true })).toBeVisible();
+  await expect(page.getByText('eFootball', { exact: true })).toBeVisible();
+  await expect(page.getByText('FC Mobile', { exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+});
+
+test('mobile navigation opens and reaches the customer account page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  await expect(page.getByRole('link', { name: 'طلباتي' })).toBeVisible();
+  await page.getByRole('link', { name: 'حسابي' }).first().click();
+
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByRole('heading', { name: 'حسابك في أمير شوب' })).toBeVisible();
+});
+
+test('language control switches the document direction and language', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /العربية/ }).click();
+
+  await expect.poll(() => page.locator('html').getAttribute('lang')).toBe('en');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.getByRole('heading', { name: /Top up your favorite games/ })).toBeVisible();
+});
