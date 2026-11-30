@@ -26,7 +26,6 @@ jobs:
 
   storefront-e2e:
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.56.1-noble
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +43,9 @@ jobs:
       - name: Validate inactive n8n workflow template
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:workflow
+      - name: Install Chromium
+        working-directory: artifacts/amir-shop/e2e
+        run: npx playwright install --with-deps chromium
       - name: Run storefront browser tests
         working-directory: artifacts/amir-shop/e2e
         run: npm test
