@@ -28,7 +28,7 @@ export default function AdminPackages() {
     name: '',
     amount: '',
     price: 0,
-    currency: 'USD',
+    currency: 'MRU',
     description: '',
     active: true,
   });
@@ -65,8 +65,8 @@ export default function AdminPackages() {
         game_id: pkg.game_id,
         name: pkg.name,
         amount: pkg.amount,
-        price: pkg.price,
-        currency: pkg.currency,
+        price: pkg.price ?? 0,
+        currency: pkg.currency || 'MRU',
         description: pkg.description || '',
         active: pkg.active,
       });
