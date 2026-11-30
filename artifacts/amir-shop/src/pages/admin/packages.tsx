@@ -65,7 +65,7 @@ export default function AdminPackages() {
         game_id: pkg.game_id ?? 0,
         name: pkg.name,
         amount: pkg.amount,
-        price: pkg.price ?? 0,
+        price: pkg.price ? pkg.price / 50 : 0,
         currency: 'MRU',
         description: pkg.description || '',
         active: pkg.active ?? true,
@@ -93,14 +93,15 @@ export default function AdminPackages() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.game_id) { toast.error('اختر اللعبة'); return; }
-    if (!Number.isInteger(formData.price) || formData.price <= 0) { toast.error('أدخل سعرًا صحيحًا موجبًا بالأوقية الجديدة (MRU)'); return; }
+    if (!Number.isFinite(formData.price) || formData.price <= 0) { toast.error('أدخل سعر الباقة بالدولار بشكل صحيح'); return; }
+    const priceMru = Math.ceil(formData.price * 50);
     
     setSubmitting(true);
     const payload = {
       game_id: formData.game_id,
       name: formData.name,
       amount: formData.amount,
-      price: formData.price,
+      price: priceMru,
       currency: 'MRU',
       product_type: 'currency',
       description: formData.description || null,
@@ -264,8 +265,9 @@ export default function AdminPackages() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1 text-white/80">{t('admin.packages.price')}</label>
-                  <input type="number" min="1" step="1" required value={formData.price} onChange={e => setFormData({...formData, price: parseFloat(e.target.value)})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
+                  <label className="block text-sm font-medium mb-1 text-white/80">سعر الباقة بالدولار</label>
+                  <input type="number" min="0.01" step="0.01" required value={formData.price} onChange={e => setFormData({...formData, price: parseFloat(e.target.value)})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
+                  <p className="mt-1 text-xs text-cyan-300">1 USD = 50 MRU — السعر المحفوظ: {Number.isFinite(formData.price) && formData.price > 0 ? `${Math.ceil(formData.price * 50).toLocaleString('fr-FR')} MRU` : '—'}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1 text-white/80">{t('admin.packages.currency')}</label>
