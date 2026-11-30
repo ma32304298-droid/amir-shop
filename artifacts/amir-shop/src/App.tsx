@@ -7,6 +7,7 @@ import Home from '@/pages/home';
 import GameDetail from '@/pages/game-detail';
 import OrderForm from '@/pages/order-form';
 import MyOrders from '@/pages/my-orders';
+import OrderDetails from '@/pages/order-details';
 import AdminLogin from '@/pages/admin/login';
 import AdminDashboard from '@/pages/admin/dashboard';
 import AdminGames from '@/pages/admin/games';
@@ -26,6 +27,7 @@ function MainRouter() {
     <Shell>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/orders/:id" component={OrderDetails} />
         <Route path="/orders" component={MyOrders} />
         <Route path="/account" component={AccountPage} />
         <Route path="/games/:id" component={GameDetail} />
