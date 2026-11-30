@@ -50,5 +50,5 @@ test('language control switches the document direction and language', async ({ p
 
   await expect.poll(() => page.locator('html').getAttribute('lang')).toBe('en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.getByRole('heading', { name: /Top up your favorite games/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
 });
