@@ -29,6 +29,10 @@ export default function OrderForm() {
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState<string | null>(null);
   const [proofUploaded, setProofUploaded] = useState(false);
+  const [paymentMethods, setPaymentMethods] = useState<Array<{id:number; name:string; code:string}>>([]);
+  const [paymentMethodId, setPaymentMethodId] = useState('');
+  const [accounts, setAccounts] = useState<Array<{payment_method_id:number|null; account_name:string; account_number:string|null; qr_image:string|null}>>([]);
+  const [currentUser, setCurrentUser] = useState<{id:string}|null>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -36,7 +40,13 @@ export default function OrderForm() {
     async function loadData() {
       if (!gameId || !packageId) return;
       const { data: gData } = await supabase.from('games').select('*').eq('id', parseInt(gameId)).single();
-      const { data: pData } = await supabase.from('packages').select('*').eq('id', parseInt(packageId)).single();
+      const { data: pData } = await supabase.from('packages').select('*').eq('id', parseInt(packageId)).eq('active', true).single();
+      const { data: { user } } = await supabase.auth.getUser();
+      setCurrentUser(user ? { id: user.id } : null);
+      const { data: methods } = await supabase.from('payment_methods').select('id,name,code').eq('active', true).order('name');
+      const { data: paymentAccounts } = await supabase.from('payment_accounts').select('payment_method_id,account_name,account_number,qr_image').eq('is_active', true);
+      if (methods) { setPaymentMethods(methods); if (methods.length) setPaymentMethodId(String(methods[0].id)); }
+      if (paymentAccounts) setAccounts(paymentAccounts);
       if (gData) setGame(gData);
       if (pData) setPkg(pData);
       setLoading(false);
@@ -47,63 +57,44 @@ export default function OrderForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!game || !pkg) return;
+    if (!currentUser) { toast.error('سجّل دخولك أولًا لإكمال الطلب'); return; }
+    if (pkg.currency !== 'MRU' || !Number.isFinite(pkg.price) || pkg.price <= 0) { toast.error('السعر غير متوفر حاليًا بالأوقية الجديدة. تواصل مع المتجر.'); return; }
+    if (!paymentMethodId) { toast.error('اختر طريقة الدفع'); return; }
     if (!proofFile) {
       toast.error('Please attach your payment proof before placing the order.');
       return;
     }
 
+
     setSubmitting(true);
     try {
-      // ── STEP 1: Upload payment proof to Storage ──────────────────────────
-      const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const filePath = `orders/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('payment-proofs')
-        .upload(filePath, proofFile, { upsert: true, contentType: proofFile.type });
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('payment-proofs')
-        .getPublicUrl(filePath);
-
-      // ── STEP 2: Insert order (only valid schema columns) ─────────────────
-      const combinedNotes = [
-        `Player ID: ${userId.trim()}`,
-        notes.trim() ? notes.trim() : null,
-      ].filter(Boolean).join('\n');
-
-      const { data: orderData, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          user_id: userId.trim(),
-          game_id: game.id,
-          package_id: pkg.id,
-          whatsapp: whatsapp.trim() || null,
-          notes: combinedNotes,
-          currency: pkg.currency,
-          status: 'pending',
-        })
-        .select('id')
-        .single();
-
+      const combinedNotes = notes.trim() || null;
+      const { data: orderData, error: orderError } = await supabase.from('orders').insert({
+        user_id: currentUser.id,
+        customer_identifier: userId.trim(),
+        game_id: game.id,
+        package_id: pkg.id,
+        quantity: 1,
+        total_amount: pkg.price,
+        whatsapp: whatsapp.trim() || null,
+        notes: combinedNotes,
+        currency: 'MRU',
+        status: 'pending',
+      }).select('id').single();
       if (orderError) throw orderError;
-
       const newOrderId = orderData.id;
-
-      // ── STEP 3: Insert payment proof record linked to the new order ───────
-      const { error: proofError } = await supabase
-        .from('payment_proofs')
-        .insert({
-          order_id: newOrderId,
-          proof_url: publicUrl,
-          status: 'pending',
-        });
-
+      const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'png';
+      const filePath = `${currentUser.id}/${newOrderId}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from('payment-proofs').upload(filePath, proofFile, { upsert: false, contentType: proofFile.type });
+      if (uploadError) throw uploadError;
+      const { error: proofError } = await supabase.from('payment_proofs').insert({
+        order_id: newOrderId,
+        payment_method_id: Number(paymentMethodId),
+        amount: pkg.price,
+        proof_url: filePath,
+        status: 'pending',
+      });
       if (proofError) throw proofError;
-
-      // All three steps succeeded — advance to confirmation screen
       setOrderId(newOrderId);
       setProofUploaded(true);
       toast.success(t('order.success'));
@@ -115,8 +106,8 @@ export default function OrderForm() {
   };
 
   const handleFileSelect = (file: File) => {
-    if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      toast.error('Please select an image file (JPG, PNG, GIF, WebP)');
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      toast.error('اختر صورة JPG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت');
       return;
     }
     setProofFile(file);
@@ -167,7 +158,7 @@ export default function OrderForm() {
             </div>
             <div className="pt-4 border-t border-white/10 flex justify-between items-center text-lg">
               <span className="text-muted-foreground">{t('order.total')}</span>
-              <span className="font-black text-secondary">{pkg.price.toFixed(2)} {pkg.currency}</span>
+              <span className="font-black text-secondary">{pkg.currency === 'MRU' && pkg.price > 0 ? `${pkg.price.toLocaleString('fr-FR')} MRU` : 'السعر غير متوفر بالأوقية'}</span>
             </div>
           </div>
         </div>
@@ -183,6 +174,8 @@ export default function OrderForm() {
               className="p-6 sm:p-8 rounded-2xl bg-card border border-white/10 shadow-2xl"
             >
               <h2 className="text-2xl font-bold mb-8 text-white">{t('order.title')}</h2>
+              {!currentUser && <div className="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm">يجب تسجيل الدخول أولًا لإتمام الطلب. <Link href="/account" className="underline font-bold">تسجيل الدخول أو إنشاء حساب</Link></div>}
+              {pkg.currency !== 'MRU' && <div className="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm">هذه الباقة لا تحتوي سعرًا معتمدًا بالأوقية الجديدة، لذلك لن نستقبل طلبًا بسعر غير واضح.</div>
               <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="userId" className="text-sm font-medium text-white/80">{t('order.playerId')} *</label>
@@ -226,6 +219,14 @@ export default function OrderForm() {
                   <p>Please make sure your Player ID is correct. We cannot refund orders delivered to wrong IDs.</p>
                 </div>
 
+                {/* Payment method selector */}
+                <div className="flex flex-col gap-2">
+                  <label className="text-sm font-medium text-white/80">طريقة الدفع *</label>
+                  <select value={paymentMethodId} onChange={e=>setPaymentMethodId(e.target.value)} required className="w-full rounded-xl bg-background border border-white/10 px-4 py-3 text-white">
+                    {paymentMethods.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
+                  </select>
+                  {accounts.filter(a=>a.payment_method_id===Number(paymentMethodId)).map((a,i)=><div key={i} className="p-3 rounded-xl bg-secondary/10 border border-secondary/20 text-sm text-secondary"><p className="font-semibold">{a.account_name}</p>{a.account_number && <p className="font-mono mt-1">{a.account_number}</p>}{a.qr_image && <img src={a.qr_image} alt="QR الدفع" loading="lazy" className="mt-2 max-h-36 object-contain"/>}</div>)}
+                </div>
                 {/* ── Payment proof upload ── */}
                 <div className="flex flex-col gap-2 mt-2">
                   <label className="text-sm font-medium text-white/80">
@@ -284,7 +285,7 @@ export default function OrderForm() {
 
                 <button
                   type="submit"
-                  disabled={submitting || !proofFile}
+                  disabled={submitting || !proofFile || !currentUser || pkg.currency !== 'MRU' || !paymentMethodId}
                   className="w-full mt-4 py-4 rounded-xl bg-primary text-white font-bold text-lg hover:bg-primary/90 transition-all glow-primary flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? (
