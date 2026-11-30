@@ -85,7 +85,7 @@ export default function GameDetail() {
           >
             <div className="aspect-[4/3] w-full relative">
               {game.image ? (
-                <img src={game.image.startsWith('http') ? game.image : `${import.meta.env.BASE_URL}${game.image.replace(/^\\//, '')}`} alt={game.name} loading="lazy" decoding="async" className="w-full h-full object-cover" onError={e => { e.currentTarget.src = `${import.meta.env.BASE_URL}catalog/game-memberships.svg`; }} />
+                <img src={game.image.startsWith('http') ? game.image : `${import.meta.env.BASE_URL}${(game.image.startsWith('/') ? game.image.slice(1) : game.image)}`} alt={game.name} loading="lazy" decoding="async" className="w-full h-full object-cover" onError={e => { e.currentTarget.src = `${import.meta.env.BASE_URL}catalog/game-memberships.svg`; }} />
               ) : (
                 <div className="w-full h-full bg-muted" />
               )}
