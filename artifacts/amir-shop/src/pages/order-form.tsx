@@ -159,7 +159,7 @@ export default function OrderForm() {
             </div>
             <div className="pt-4 border-t border-white/10 flex justify-between items-center text-lg">
               <span className="text-muted-foreground">{t('order.total')}</span>
-              <span className="font-black text-secondary">{pkg.currency === 'MRU' && pkg.price > 0 ? `${pkg.price.toLocaleString('fr-FR')} MRU` : 'السعر غير متوفر بالأوقية'}</span>
+              <span className="font-black text-secondary">{pkg.currency === 'MRU' && typeof pkg.price === 'number' && pkg.price > 0 ? `${pkg.price.toLocaleString('fr-FR')} MRU` : 'السعر غير متوفر بالأوقية'}</span>
             </div>
           </div>
         </div>
