@@ -55,3 +55,12 @@ Last updated: 2026-11-30
 - The order form no longer sends `total_amount` or payment-proof `amount`; the database trigger remains authoritative even if a modified client submits those fields.
 - Before application, validate it against a disposable/staging database with tests for forged totals, inactive packages/games, mismatched game/package IDs, cross-user order IDs, proof amount tampering, and normal admin status updates.
 - Real checkout remains blocked until this migration is reviewed/applied, real payment receiving accounts are configured, and the first administrator bootstrap is completed.
+
+
+## Payment-proof privacy hardening — 2026-11-30
+- Added `20261130173000_private_payment_proofs_and_method_validation.sql` on the feature branch.
+- The migration changes the `payment-proofs` storage bucket from public to private, caps uploads at 5 MiB, and restricts MIME types to JPEG, PNG, and WebP.
+- This matches the admin order screen, which already uses short-lived signed URLs to display proof images. Existing object bytes are not deleted or rewritten.
+- A database trigger now rejects proof submissions unless the selected payment method is active and has an active receiving account.
+- These changes are committed to the PR branch only; they have NOT been applied to production. The live bucket remains as previously configured until a reviewed migration is applied.
+- Production audit confirmed the current payment-proofs bucket is public with no size or MIME restrictions. Treat this as a launch blocker until the migration is applied and verified.
