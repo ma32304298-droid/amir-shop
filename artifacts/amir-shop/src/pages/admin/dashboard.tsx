@@ -150,7 +150,7 @@ export default function AdminDashboard() {
                     <CartesianGrid stroke="rgba(255,255,255,.07)" vertical={false} />
                     <XAxis dataKey="day" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} width={42} />
-                    <Tooltip contentStyle={{ background: '#11111b', border: '1px solid rgba(255,255,255,.12)', borderRadius: 12, color: '#fff' }} formatter={(value: number) => [money(value), 'المبيعات']} />
+                    <Tooltip contentStyle={{ background: '#11111b', border: '1px solid rgba(255,255,255,.12)', borderRadius: 12, color: '#fff' }} formatter={(value) => [money(Number(value || 0)), 'المبيعات']} />
                     <Area type="monotone" dataKey="revenue" stroke="#a78bfa" strokeWidth={2.5} fill="url(#salesFill)" />
                   </AreaChart>
                 </ResponsiveContainer>
