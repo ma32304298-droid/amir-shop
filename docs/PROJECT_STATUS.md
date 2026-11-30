@@ -33,3 +33,7 @@ Last updated: 2026-11-30
 - GitHub Actions workflow build-and-typecheck succeeded on commit 7e46dd62925cacd90f44126fbe56019f9f58a90f.
 - The latest commit (ba0af3ba86a20caad55da40655b5f05f69620957) is running the same workflow; confirm it passes before merge.
 - Pull request #2 is a draft and has not been merged or deployed.
+
+## Latest follow-up — 2026-11-30
+- Admin package management now retires packages by setting `active=false` and can reactivate them. The UI no longer issues destructive DELETE requests for package rows, preserving historical order references.
+- Validation for this follow-up is running in GitHub Actions (`build-and-typecheck`) on commit `c5e8e463403adc6daf0c3c7817b5e31619f866fc`; do not treat it as passed until the check completes successfully.
