@@ -39,14 +39,17 @@ export default function OrderForm() {
   useEffect(() => {
     async function loadData() {
       if (!gameId || !packageId) return;
-      const { data: gData } = await supabase.from('games').select('*').eq('id', parseInt(gameId)).single();
-      const { data: pData } = await supabase.from('packages').select('*').eq('id', parseInt(packageId)).eq('active', true).single();
+      const { data: gData } = await supabase.from('games').select('*').eq('id', parseInt(gameId)).eq('active', true).single();
+      const { data: pData } = await supabase.from('packages').select('*').eq('id', parseInt(packageId)).eq('game_id', parseInt(gameId)).eq('active', true).eq('currency', 'MRU').gt('price', 0).single();
       const { data: { user } } = await supabase.auth.getUser();
       setCurrentUser(user ? { id: user.id } : null);
       const { data: methods } = await supabase.from('payment_methods').select('id,name,code').eq('active', true).order('name');
       const { data: paymentAccounts } = await supabase.from('payment_accounts').select('payment_method_id,account_name,account_number,qr_image').eq('is_active', true);
-      if (methods) { setPaymentMethods(methods); if (methods.length) setPaymentMethodId(String(methods[0].id)); }
       if (paymentAccounts) setAccounts(paymentAccounts);
+      const configuredMethodIds = new Set((paymentAccounts || []).map(a => a.payment_method_id).filter((id): id is number => typeof id === 'number'));
+      const availableMethods = (methods || []).filter(m => configuredMethodIds.has(m.id));
+      setPaymentMethods(availableMethods);
+      if (availableMethods.length) setPaymentMethodId(String(availableMethods[0].id));
       if (gData) setGame(gData);
       if (pData) setPkg(pData);
       setLoading(false);
@@ -62,7 +65,7 @@ export default function OrderForm() {
     if (!paymentMethodId) { toast.error('اختر طريقة الدفع'); return; }
     if (!accounts.some(a => a.payment_method_id === Number(paymentMethodId))) { toast.error('طريقة الدفع هذه غير مجهزة بحساب استقبال حاليًا'); return; }
     if (!proofFile) {
-      toast.error('Please attach your payment proof before placing the order.');
+      toast.error('أرفق صورة إثبات التحويل قبل إرسال الطلب.');
       return;
     }
 
@@ -150,7 +153,7 @@ export default function OrderForm() {
             <h3 className="font-bold text-lg mb-6 border-b border-white/10 pb-4">{t('order.package')}</h3>
             <div className="flex items-center gap-4 mb-6">
               <div className="w-16 h-16 rounded-lg overflow-hidden bg-muted flex-shrink-0">
-                {game.image && <img src={game.image} alt="Game" className="w-full h-full object-cover" />}
+                {game.image && <img src={game.image.startsWith('http') ? game.image : `${import.meta.env.BASE_URL}${game.image.startsWith('/') ? game.image.slice(1) : game.image}`} alt={game.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />}
               </div>
               <div>
                 <div className="text-sm text-muted-foreground">{game.name}</div>
@@ -278,7 +281,7 @@ export default function OrderForm() {
                           <ImageIcon className="w-7 h-7" />
                         </div>
                         <p className="text-sm text-white/60 mb-1">{t('order.uploadProofDrag')}</p>
-                        <p className="text-xs text-muted-foreground">JPG, PNG, GIF, WebP</p>
+                        <p className="text-xs text-muted-foreground">JPG, PNG أو WebP — حتى 5 MB</p>
                       </div>
                     )}
                   </div>
