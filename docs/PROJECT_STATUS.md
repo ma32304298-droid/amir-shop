@@ -31,7 +31,7 @@ Last updated: 2026-11-30
 
 ## Validation
 - GitHub Actions workflow build-and-typecheck succeeded on commit 7e46dd62925cacd90f44126fbe56019f9f58a90f.
-- The latest commit (ba0af3ba86a20caad55da40655b5f05f69620957) is running the same workflow; confirm it passes before merge.
+- The latest checkout-security commits `77bd2ff1...`, `91c9e0de...`, and `0a75fe9d...` have no reported GitHub Actions workflow run or status checks yet; do not claim the latest branch passes CI.
 - Pull request #2 is a draft and has not been merged or deployed.
 
 ## Latest follow-up — 2026-11-30
@@ -52,5 +52,6 @@ Last updated: 2026-11-30
 - The migration adds invoker-rights database triggers that derive order totals from the active package's whole-number MRU price, validate that the game/package relationship is active, and preserve the commercial snapshot during later order updates.
 - Payment-proof inserts derive their amount and pending status from the owned pending order instead of trusting browser-submitted values.
 - The migration is committed to the pull-request branch only. It has NOT been applied to the live Supabase database.
+- The order form no longer sends `total_amount` or payment-proof `amount`; the database trigger remains authoritative even if a modified client submits those fields.
 - Before application, validate it against a disposable/staging database with tests for forged totals, inactive packages/games, mismatched game/package IDs, cross-user order IDs, proof amount tampering, and normal admin status updates.
 - Real checkout remains blocked until this migration is reviewed/applied, real payment receiving accounts are configured, and the first administrator bootstrap is completed.
