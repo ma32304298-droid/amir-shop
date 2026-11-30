@@ -36,7 +36,7 @@ Last verified: 2026-11-30 (UTC)
 - Manual proof review updates pending order status to paid/rejected through a database trigger. Fulfillment remains manual.
 
 ## Email and automation integrations
-- Resend connector is connected, but no sending domain and no templates existed at audit time. Transactional template drafts are being created without sender configuration or publication.
+- Resend connector is connected, but no sending domain is configured. Three transactional templates (order received, payment proof received, status update) now exist as drafts without a sender; none are published or sent.
 - n8n is not connected or hosted. An importable, inactive admin-alert workflow and setup guide are included. It requires a backend-only authenticated webhook, n8n credentials, admin email and verified sender; it does not approve or fulfill payments.
 - Playwright is installed only in the isolated E2E runner folder during CI to avoid modifying the PNPM lockfile; test environment uses mocked Supabase responses and never touches production.
 
