@@ -12,7 +12,6 @@ type Order = {
   total_amount: number;
   status: string;
   created_at: string;
-  whatsapp: string | null;
   games: { name: string } | null;
   packages: { name: string; amount: string } | null;
 };
@@ -61,7 +60,7 @@ export default function MyOrders() {
       for (let offset = 0; offset < 5000; offset += batchSize) {
         const { data, error: queryError } = await supabase
           .from('orders')
-          .select('id,customer_identifier,currency,total_amount,status,created_at,whatsapp,games(name),packages(name,amount)')
+          .select('id,customer_identifier,currency,total_amount,status,created_at,games(name),packages(name,amount)')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .range(offset, offset + batchSize - 1);
