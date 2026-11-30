@@ -23,3 +23,20 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
+      - name: Smoke test SPA deep links
+        shell: bash
+        run: |
+          cd artifacts/amir-shop
+          pnpm run serve -- --port 4173 > /tmp/amir-shop-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/ -o /tmp/amir-shop-home.html; then break; fi
+            sleep 1
+          done
+          grep -q 'id="root"' /tmp/amir-shop-home.html
+          for route in /account /orders /admin /games/1 /order/1/1 /orders/1; do
+            curl -fsS "http://127.0.0.1:4173$route" -o /tmp/amir-shop-route.html
+            grep -q 'id="root"' /tmp/amir-shop-route.html
+            echo "PASS $route"
+          done
