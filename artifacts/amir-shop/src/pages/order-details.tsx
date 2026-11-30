@@ -10,6 +10,7 @@ type OrderDetailsRecord = {
   customer_identifier: string;
   currency: string;
   total_amount: number;
+  quantity: number;
   status: string;
   created_at: string;
   updated_at: string;
@@ -59,7 +60,7 @@ export default function OrderDetails() {
       // Always scope the lookup by both order ID and authenticated owner.
       const { data, error: orderError } = await supabase
         .from('orders')
-        .select('id,user_id,customer_identifier,currency,total_amount,status,created_at,updated_at,games(name),packages(name,amount)')
+        .select('id,user_id,customer_identifier,currency,total_amount,quantity,status,created_at,updated_at,games(name),packages(name,amount)')
         .eq('id', parsedId)
         .eq('user_id', user.id)
         .maybeSingle();
@@ -148,7 +149,7 @@ export default function OrderDetails() {
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">اللعبة / الخدمة</dt><dd className="text-left text-white">{order.games?.name || '—'}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">الباقة</dt><dd className="text-left text-white">{order.packages ? `${order.packages.amount} ${order.packages.name}` : '—'}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">معرّف اللاعب</dt><dd className="font-mono text-white">{order.customer_identifier}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">الكمية</dt><dd className="text-white">1</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">الكمية</dt><dd className="text-white">{order.quantity}</dd></div>
                 <div className="flex justify-between gap-3 border-t border-white/10 pt-3"><dt className="font-bold text-white">الإجمالي</dt><dd className="font-black text-cyan-200">{money(order.total_amount, order.currency)}</dd></div>
               </dl>
             </div>
