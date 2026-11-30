@@ -11,7 +11,7 @@ Last updated: 2026-11-30
 - Public navigation no longer exposes the admin route.
 - Admin game list uses Arabic labels and can preview bundled local artwork.
 - Checkout verifies that the game is active, the selected package belongs to that game, and the package is active with a positive MRU price. Only payment methods with an active receiving account are selectable.
-- Package administration accepts whole-number MRU prices only.
+- Package administration accepts the source price in USD and calculates the stored whole-number MRU amount using the fixed owner-approved rate of 1 USD = 50 MRU (rounded up to the next whole MRU).
 - Payment method records exist for Bankily, Masrivi, Sedad, and Binance.
 
 ## Production blockers
@@ -23,7 +23,7 @@ Last updated: 2026-11-30
 
 ## Safety invariants
 - Customer prices are MRU only; do not expose USD or the exchange-rate rule in the storefront.
-- Pricing baseline: ceil(official USD price * 50) MRU, without silently adding a margin.
+- Pricing baseline: official USD package price × fixed rate 50 MRU/USD, rounded up to the next whole MRU; no silent margin or floating exchange-rate lookup.
 - Historical order totals must remain immutable when catalog prices or the exchange rate change.
 - Never invent payment account numbers, product SKUs, regional availability, or prices.
 - Never treat a payment screenshot as proof of settlement without manual review.
@@ -31,7 +31,7 @@ Last updated: 2026-11-30
 
 ## Validation
 - GitHub Actions workflow build-and-typecheck succeeded on commit 7e46dd62925cacd90f44126fbe56019f9f58a90f.
-- The latest checkout-security commits `77bd2ff1...`, `91c9e0de...`, and `0a75fe9d...` have no reported GitHub Actions workflow run or status checks yet; do not claim the latest branch passes CI.
+- Latest CI run 46472888337 failed during TypeScript checking because the payment-proof insert omitted the generated required amount field. The database trigger remains authoritative and overwrites the submitted placeholder amount. A fix is now being committed; rerun CI before claiming success.
 - Pull request #2 is a draft and has not been merged or deployed.
 
 ## Latest follow-up — 2026-11-30
@@ -64,3 +64,12 @@ Last updated: 2026-11-30
 - A database trigger now rejects proof submissions unless the selected payment method is active and has an active receiving account.
 - These changes are committed to the PR branch only; they have NOT been applied to production. The live bucket remains as previously configured until a reviewed migration is applied.
 - Production audit confirmed the current payment-proofs bucket is public with no size or MIME restrictions. Treat this as a launch blocker until the migration is applied and verified.
+
+
+## Payment architecture — launch-safe phased approach
+- Launch phase uses manual Bankily, Masrivi, Sedad, and Binance transfer instructions with a private proof upload and owner/admin review. No payment provider subscription or transaction fees are required for this phase.
+- Checkout/payment UI is kept provider-neutral so a future official gateway can be added behind a server-side adapter without changing the order model or trusting browser redirects.
+- Future API gateway phase requires merchant onboarding, documented production API access, signed webhook verification, amount/currency/order-reference matching, idempotency, replay protection, and server-side reconciliation. No provider credentials belong in the browser.
+- Optional SMS-assisted verification is a later owner-operated companion service only if the owner has a dedicated Android phone and the bank apps send reliable transaction notifications. It must be opt-in, process only narrowly scoped transaction alerts, store minimal data, match exact amount/reference/account/time, prevent duplicate event use, and never mark an order paid from an untrusted or ambiguous SMS. It must not request bank passwords, PINs, OTPs, or remote-control permissions.
+- The SMS companion is not implemented or enabled yet; Android SMS permissions and distribution constraints require a separate review. No SMS inbox access or phone-side agent is assumed.
+- Until a trustworthy bank API or independently verified transaction feed exists, all payments remain pending until manual settlement review. A screenshot or client-side success page is not settlement confirmation.
