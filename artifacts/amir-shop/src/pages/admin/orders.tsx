@@ -10,6 +10,8 @@ import { format } from 'date-fns';
 type Order = any;
 type PaymentProof = { id: number; order_id: number; proof_url: string; signed_url?: string; status: string; created_at: string };
 
+const orderStatusLabels: Record<string, string> = { pending: 'قيد مراجعة الدفع', paid: 'تم تأكيد الدفع', processing: 'قيد التنفيذ', completed: 'مكتمل', cancelled: 'ملغي', rejected: 'مرفوض' };
+
 export default function AdminOrders() {
   const { t } = useTranslation();
   useAdminAuth();
@@ -27,7 +29,7 @@ export default function AdminOrders() {
   }, [orders, searchTerm]);
   const pageCount = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
   const visibleOrders = filteredOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const orderCounts = useMemo(() => ({ total: orders.length, pending: orders.filter(order => order.status === 'pending').length, processing: orders.filter(order => order.status === 'processing').length, completed: orders.filter(order => order.status === 'completed').length }), [orders]);
+  const orderCounts = useMemo(() => ({ total: orders.length, pending: orders.filter(order => order.status === 'pending').length, paid: orders.filter(order => order.status === 'paid').length, processing: orders.filter(order => order.status === 'processing').length, completed: orders.filter(order => order.status === 'completed').length }), [orders]);
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -109,7 +111,10 @@ export default function AdminOrders() {
         .eq('id', proofId);
       if (error) throw error;
       setOrderProofs(prev => prev.map(p => p.id === proofId ? { ...p, status: newStatus } : p));
-      toast.success('Proof status updated');
+      const resultingOrderStatus = newStatus === 'approved' ? 'paid' : newStatus === 'rejected' ? 'rejected' : null;
+      if (resultingOrderStatus && selectedOrder) setSelectedOrder(prev => prev ? { ...prev, status: resultingOrderStatus } : prev);
+      toast.success(newStatus === 'approved' ? 'تم اعتماد إثبات الدفع' : newStatus === 'rejected' ? 'تم رفض إثبات الدفع' : 'تم تحديث إثبات الدفع');
+      await fetchOrders();
     } catch (err: any) {
       toast.error(err.message);
     } finally {
@@ -144,7 +149,7 @@ export default function AdminOrders() {
           <div><p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • ORDER OPERATIONS</p><h1 className="text-2xl font-black text-white md:text-3xl">إدارة الطلبات</h1><p className="mt-2 text-sm text-slate-400">راجع أحدث 5,000 طلب كحد أقصى، وإثباتات الدفع، وحالة التنفيذ من مكان واحد.</p></div>
           
           <div className="flex flex-wrap items-center gap-2 bg-card border border-white/10 rounded-lg p-1">
-            {['all', 'pending', 'processing', 'completed', 'cancelled'].map(status => (
+            {['all', 'pending', 'paid', 'processing', 'completed', 'rejected', 'cancelled'].map(status => (
               <button
                 key={status}
                 onClick={() => setFilterStatus(status)}
@@ -154,13 +159,13 @@ export default function AdminOrders() {
                     : 'text-muted-foreground hover:text-white hover:bg-white/5'
                 }`}
               >
-                {status === 'all' ? 'الكل' : status === 'pending' ? 'قيد الانتظار' : status === 'processing' ? 'قيد التنفيذ' : status === 'completed' ? 'مكتمل' : 'ملغي'}
+                {status === 'all' ? 'الكل' : orderStatusLabels[status]}
               </button>
             ))}
           </div>
         </div>
 
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[{label:'كل الطلبات',value:orderCounts.total,style:'text-white'},{label:'قيد الانتظار',value:orderCounts.pending,style:'text-amber-300'},{label:'قيد التنفيذ',value:orderCounts.processing,style:'text-cyan-300'},{label:'مكتملة',value:orderCounts.completed,style:'text-emerald-300'}].map(card => <div key={card.label} className="rounded-2xl border border-white/10 bg-[#11111b] p-4"><p className="text-xs text-slate-400">{card.label}</p><p className={`mt-2 text-2xl font-black ${card.style}`}>{loading ? '—' : card.value}</p></div>)}</section>
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{[{label:'كل الطلبات',value:orderCounts.total,style:'text-white'},{label:'بانتظار الدفع',value:orderCounts.pending,style:'text-amber-300'},{label:'مدفوعة',value:orderCounts.paid,style:'text-violet-300'},{label:'قيد التنفيذ',value:orderCounts.processing,style:'text-cyan-300'},{label:'مكتملة',value:orderCounts.completed,style:'text-emerald-300'}].map(card => <div key={card.label} className="rounded-2xl border border-white/10 bg-[#11111b] p-4"><p className="text-xs text-slate-400">{card.label}</p><p className={`mt-2 text-2xl font-black ${card.style}`}>{loading ? '—' : card.value}</p></div>)}</section>
 
         <div className="bg-card border border-white/10 rounded-2xl overflow-hidden shadow-xl">
           <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold text-white">سجل الطلبات</h2><p className="mt-1 text-xs text-slate-500">{filteredOrders.length} طلب مطابق</p></div><div className="flex items-center gap-2"><label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 sm:w-72"><Search className="h-4 w-4 shrink-0 text-slate-500"/><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="ابحث برقم الطلب أو اللاعب..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-600"/></label><button onClick={() => fetchOrders()} disabled={loading} aria-label="تحديث الطلبات" className="rounded-xl border border-white/10 p-2.5 text-slate-300 hover:bg-white/5 disabled:opacity-40"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}/></button></div></div>
@@ -200,7 +205,8 @@ export default function AdminOrders() {
                         <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
                           order.status === 'pending' ? 'bg-amber-500/20 text-amber-500' :
                           order.status === 'completed' ? 'bg-green-500/20 text-green-500' :
-                          order.status === 'cancelled' ? 'bg-red-500/20 text-red-500' :
+                          order.status === 'cancelled' || order.status === 'rejected' ? 'bg-red-500/20 text-red-500' :
+                          order.status === 'paid' ? 'bg-violet-500/20 text-violet-300' :
                           'bg-blue-500/20 text-blue-500'
                         }`}>
                           {order.status}
@@ -328,10 +334,12 @@ export default function AdminOrders() {
                   onChange={e => setUpdateStatus(e.target.value)}
                   className="w-full bg-background border border-white/10 rounded-lg px-4 py-3 text-white outline-none focus:border-primary"
                 >
-                  <option value="pending">Pending</option>
-                  <option value="processing">Processing</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
+                  <option value="pending">بانتظار مراجعة الدفع</option>
+                  <option value="paid">تم تأكيد الدفع</option>
+                  <option value="processing">قيد التنفيذ</option>
+                  <option value="completed">مكتمل</option>
+                  <option value="rejected">مرفوض</option>
+                  <option value="cancelled">ملغي</option>
                 </select>
 
                 <label className="text-sm font-medium text-white/80 mt-2">{t('admin.orders.notes')}</label>
