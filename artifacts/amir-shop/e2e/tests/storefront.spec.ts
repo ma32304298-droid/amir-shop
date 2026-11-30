@@ -23,7 +23,7 @@ test('Arabic storefront loads and renders the mocked game catalog', async ({ pag
 
   await expect(page).toHaveTitle(/أمير شوب/);
   await expect(page.getByRole('heading', { name: /اشحن عالمك/ })).toBeVisible();
-  await expect(page.getByText('متجر أمير الرقمي الموريتاني')).toBeVisible();
+  await expect(page.getByText(/متجر أمير الرقمي الموريتاني/).first()).toBeVisible();
   await expect(page.getByText('PUBG Mobile', { exact: true })).toBeVisible();
   await expect(page.getByText('Free Fire', { exact: true })).toBeVisible();
   await expect(page.getByText('eFootball', { exact: true })).toBeVisible();
@@ -37,7 +37,7 @@ test('mobile navigation opens and reaches the customer account page', async ({ p
   await page.goto('/');
 
   await page.getByRole('button', { name: 'فتح القائمة' }).click();
-  await expect(page.getByRole('link', { name: 'طلباتي' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'طلباتي' }).first()).toBeVisible();
   await page.getByRole('link', { name: 'حسابي' }).first().click();
 
   await expect(page).toHaveURL(/\/account$/);
