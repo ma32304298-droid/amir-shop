@@ -94,7 +94,6 @@ export default function AdminPackages() {
     e.preventDefault();
     if (!formData.game_id) { toast.error('اختر اللعبة'); return; }
     if (!Number.isInteger(formData.price) || formData.price <= 0) { toast.error('أدخل سعرًا صحيحًا موجبًا بالأوقية الجديدة (MRU)'); return; }
-    if (!Number.isInteger(formData.price) || formData.price <= 0) { toast.error('أدخل سعرًا صحيحًا موجبًا بالأوقية الجديدة (MRU)'); return; }
     
     setSubmitting(true);
     const payload = {
