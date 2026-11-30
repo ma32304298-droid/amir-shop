@@ -15,6 +15,7 @@ import AdminOrders from '@/pages/admin/orders';
 import NotFound from '@/pages/not-found';
 import AccountPage from '@/pages/account';
 import AdminPayments from '@/pages/admin/payments';
+import AdminCustomers from '@/pages/admin/customers';
 import AdminBootstrap from '@/pages/admin/bootstrap';
 import '@/lib/i18n';
 
@@ -38,6 +39,7 @@ function MainRouter() {
         <Route path="/admin/packages" component={AdminPackages} />
         <Route path="/admin/orders" component={AdminOrders} />
         <Route path="/admin/payments" component={AdminPayments} />
+        <Route path="/admin/customers" component={AdminCustomers} />
         
         <Route component={NotFound} />
       </Switch>
