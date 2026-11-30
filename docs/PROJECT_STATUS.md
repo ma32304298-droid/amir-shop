@@ -62,7 +62,7 @@ Last updated: 2026-11-30
 - The migration changes the `payment-proofs` storage bucket from public to private, caps uploads at 5 MiB, and restricts MIME types to JPEG, PNG, and WebP.
 - This matches the admin order screen, which already uses short-lived signed URLs to display proof images. Existing object bytes are not deleted or rewritten.
 - A database trigger now rejects proof submissions unless the selected payment method is active and has an active receiving account.
-- These changes are committed to the PR branch only; they have NOT been applied to production. The live bucket remains as previously configured until a reviewed migration is applied.
+- Applied to the connected Supabase project on 2026-11-30 (migration history version `20261130194542`). The live bucket is now private, limited to 5 MiB, and accepts JPEG/PNG/WebP only. Existing object contents were preserved.
 - Production audit confirmed the current payment-proofs bucket is public with no size or MIME restrictions. Treat this as a launch blocker until the migration is applied and verified.
 
 
@@ -73,3 +73,11 @@ Last updated: 2026-11-30
 - Optional SMS-assisted verification is a later owner-operated companion service only if the owner has a dedicated Android phone and the bank apps send reliable transaction notifications. It must be opt-in, process only narrowly scoped transaction alerts, store minimal data, match exact amount/reference/account/time, prevent duplicate event use, and never mark an order paid from an untrusted or ambiguous SMS. It must not request bank passwords, PINs, OTPs, or remote-control permissions.
 - The SMS companion is not implemented or enabled yet; Android SMS permissions and distribution constraints require a separate review. No SMS inbox access or phone-side agent is assumed.
 - Until a trustworthy bank API or independently verified transaction feed exists, all payments remain pending until manual settlement review. A screenshot or client-side success page is not settlement confirmation.
+
+
+## Live follow-up — order review and RLS hardening (2026-11-30)
+- Applied migration `20261130195021_sync_order_status_after_payment_proof_review`: approving a payment proof moves a pending order to `paid`; rejecting a proof moves a pending order to `rejected`. The proof review and order transition are one database transaction.
+- Applied migration `20261130195253_private_admin_helper_and_rls_performance`: administrator checks now use a non-exposed `private.is_admin()` helper, eliminating recursive self-queries from administrator policies; redundant authenticated read policies were removed and payment-method foreign-key indexes were added.
+- Supabase security advisor now reports only the intentional one-time `public.bootstrap_first_admin(text)` SECURITY DEFINER warning plus informational locked-down tables (`admin_bootstrap_tokens`, `audit_logs`). Do not revoke bootstrap execution until the first administrator is established; afterward, revoke it.
+- Live data audit: 5 game rows, 0 active packages, 0 active payment accounts, 0 orders, and 0 administrator profiles. Checkout is intentionally unavailable until the owner adds verified MRU packages, real receiving accounts, and completes first-admin bootstrap.
+- No existing order, customer, or proof rows were deleted or rewritten.
