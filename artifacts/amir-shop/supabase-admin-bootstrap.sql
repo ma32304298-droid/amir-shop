@@ -21,8 +21,8 @@ begin
   end if;
   if p_token is null or length(p_token) < 40 then raise exception 'Invalid bootstrap token'; end if;
   v_hash := encode(extensions.digest(p_token,'sha256'),'hex');
-  update public.admin_bootstrap_tokens set used=true where token_hash=v_hash and used=false;
-  if not found then raise exception 'Invalid or already used bootstrap token'; end if;
+  update public.admin_bootstrap_tokens set used=true where token_hash=v_hash and used=false and created_at > now() - interval '24 hours';
+  if not found then raise exception 'Invalid, expired, or already used bootstrap token'; end if;
   insert into public.profiles(user_id,is_admin,role) values(v_uid,true,'admin')
   on conflict(user_id) do update set is_admin=true,role='admin',updated_at=now();
   return true;
