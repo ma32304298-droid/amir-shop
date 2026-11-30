@@ -17,6 +17,7 @@ export default function OrderForm() {
   const [game, setGame] = useState<Game | null>(null);
   const [pkg, setPkg] = useState<Package | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   // Order form fields
   const [userId, setUserId] = useState('');
@@ -37,30 +38,57 @@ export default function OrderForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    let alive = true;
     async function loadData() {
-      if (!gameId || !packageId) return;
-      const { data: gData } = await supabase.from('games').select('*').eq('id', parseInt(gameId)).eq('active', true).single();
-      const { data: pData } = await supabase.from('packages').select('*').eq('id', parseInt(packageId)).eq('game_id', parseInt(gameId)).eq('active', true).eq('currency', 'MRU').gt('price', 0).single();
-      const { data: { user } } = await supabase.auth.getUser();
-      setCurrentUser(user ? { id: user.id } : null);
-      const { data: methods } = await supabase.from('payment_methods').select('id,name,code').eq('active', true).order('name');
-      const { data: paymentAccounts } = await supabase.from('payment_accounts').select('payment_method_id,account_name,account_number,qr_image').eq('is_active', true);
-      if (paymentAccounts) setAccounts(paymentAccounts);
-      const configuredMethodIds = new Set((paymentAccounts || []).map(a => a.payment_method_id).filter((id): id is number => typeof id === 'number'));
-      const availableMethods = (methods || []).filter(m => configuredMethodIds.has(m.id));
-      setPaymentMethods(availableMethods);
-      if (availableMethods.length) setPaymentMethodId(String(availableMethods[0].id));
-      if (gData) setGame(gData);
-      if (pData) setPkg(pData);
-      setLoading(false);
+      if (!gameId || !packageId) {
+        setLoadError('رابط الباقة غير صالح.');
+        setLoading(false);
+        return;
+      }
+      try {
+        const gameNumber = Number(gameId);
+        const packageNumber = Number(packageId);
+        if (!Number.isSafeInteger(gameNumber) || !Number.isSafeInteger(packageNumber) || gameNumber <= 0 || packageNumber <= 0) {
+          throw new Error('رابط اللعبة أو الباقة غير صالح.');
+        }
+        const [gameResult, packageResult, userResult, methodsResult, accountsResult] = await Promise.all([
+          supabase.from('games').select('*').eq('id', gameNumber).eq('active', true).maybeSingle(),
+          supabase.from('packages').select('*').eq('id', packageNumber).eq('game_id', gameNumber).eq('active', true).eq('currency', 'MRU').gt('price', 0).maybeSingle(),
+          supabase.auth.getUser(),
+          supabase.from('payment_methods').select('id,name,code').eq('active', true).order('name'),
+          supabase.from('payment_accounts').select('payment_method_id,account_name,account_number,qr_image').eq('is_active', true),
+        ]);
+        if (gameResult.error) throw gameResult.error;
+        if (packageResult.error) throw packageResult.error;
+        if (userResult.error) throw userResult.error;
+        if (methodsResult.error) throw methodsResult.error;
+        if (accountsResult.error) throw accountsResult.error;
+        if (!alive) return;
+        setCurrentUser(userResult.data.user ? { id: userResult.data.user.id } : null);
+        const paymentAccounts = accountsResult.data || [];
+        setAccounts(paymentAccounts);
+        const configuredIds = new Set(paymentAccounts.map(account => account.payment_method_id).filter((id): id is number => typeof id === 'number'));
+        const availableMethods = (methodsResult.data || []).filter(method => configuredIds.has(method.id));
+        setPaymentMethods(availableMethods);
+        if (availableMethods.length) setPaymentMethodId(String(availableMethods[0].id));
+        setGame(gameResult.data);
+        setPkg(packageResult.data);
+      } catch (error) {
+        console.error('Could not load checkout data:', error);
+        if (alive) setLoadError('تعذر تحميل بيانات الطلب. تحقق من الاتصال ثم حاول مرة أخرى.');
+      } finally {
+        if (alive) setLoading(false);
+      }
     }
-    loadData();
+    void loadData();
+    return () => { alive = false; };
   }, [gameId, packageId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!game || !pkg) return;
     if (!currentUser) { toast.error('سجّل دخولك أولًا لإكمال الطلب'); return; }
+    if (!userId.trim()) { toast.error('أدخل معرّف اللاعب بشكل صحيح.'); return; }
     if (pkg.currency !== 'MRU' || typeof pkg.price !== 'number' || !Number.isFinite(pkg.price) || pkg.price <= 0) { toast.error('السعر غير متوفر حاليًا بالأوقية الجديدة. تواصل مع المتجر.'); return; }
     if (!paymentMethodId) { toast.error('اختر طريقة الدفع'); return; }
     if (!accounts.some(a => a.payment_method_id === Number(paymentMethodId))) { toast.error('طريقة الدفع هذه غير مجهزة بحساب استقبال حاليًا'); return; }
@@ -133,7 +161,7 @@ export default function OrderForm() {
       <Loader2 className="w-8 h-8 animate-spin text-primary" />
     </div>
   );
-  if (!game || !pkg) return <div className="p-8 text-center">Invalid request</div>;
+  if (loadError || !game || !pkg) return <div dir="rtl" className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-16 text-center"><AlertCircle className="mb-4 h-10 w-10 text-amber-300" /><h2 className="text-xl font-bold text-white">{loadError ? 'تعذر فتح صفحة الطلب' : 'هذه الباقة غير متاحة حاليًا'}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{loadError || 'قد تكون الباقة غير معتمدة أو تم إيقافها مؤقتًا. لن نعرض سعرًا غير مؤكد.'}</p><Link href="/" className="mt-6 rounded-xl bg-primary px-5 py-3 font-bold text-white">العودة إلى المتجر</Link></div>;
 
   return (
     <div className="flex-1 w-full max-w-4xl mx-auto px-4 py-8">
@@ -179,7 +207,8 @@ export default function OrderForm() {
             >
               <h2 className="text-2xl font-bold mb-8 text-white">{t('order.title')}</h2>
               {!currentUser && <div className="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm">يجب تسجيل الدخول أولًا لإتمام الطلب. <Link href="/account" className="underline font-bold">تسجيل الدخول أو إنشاء حساب</Link></div>}
-              {pkg.currency !== 'MRU' && <div className="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm">هذه الباقة لا تحتوي سعرًا معتمدًا بالأوقية الجديدة، لذلك لن نستقبل طلبًا بسعر غير واضح.</div>}
+              {(pkg.currency !== 'MRU' || typeof pkg.price !== 'number' || pkg.price <= 0) && <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">هذه الباقة لا تحتوي سعرًا معتمدًا بالأوقية الجديدة، لذلك لن نستقبل طلبًا بسعر غير واضح.</div>}
+              {paymentMethods.length === 0 && <div role="status" className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-6 text-amber-100">الدفع غير متاح مؤقتًا: لم يضف المتجر حساب استقبال مفعّلًا بعد. لن يتم إنشاء طلب أو طلب تحويل منك حتى تجهيز وسيلة الدفع.</div>}
               <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="userId" className="text-sm font-medium text-white/80">{t('order.playerId')} *</label>
@@ -195,32 +224,32 @@ export default function OrderForm() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="whatsapp" className="text-sm font-medium text-white/80">WhatsApp Number</label>
+                  <label htmlFor="whatsapp" className="text-sm font-medium text-white/80">رقم واتساب (اختياري)</label>
                   <input
                     id="whatsapp"
                     type="tel"
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
-                    placeholder="+1234567890"
+                    placeholder="مثال: 222..."
                     className="w-full bg-background border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-white/20"
                   />
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="notes" className="text-sm font-medium text-white/80">Notes (optional)</label>
+                  <label htmlFor="notes" className="text-sm font-medium text-white/80">ملاحظات إضافية (اختياري)</label>
                   <textarea
                     id="notes"
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Any additional information..."
+                    placeholder="أي تفاصيل تساعد في تنفيذ الطلب..."
                     className="w-full bg-background border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-white/20 resize-none"
                   />
                 </div>
 
                 <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/20 flex gap-3 text-sm text-secondary/90 mt-4">
                   <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                  <p>Please make sure your Player ID is correct. We cannot refund orders delivered to wrong IDs.</p>
+                  <p>تأكد من صحة معرّف اللاعب قبل الإرسال. لا يمكن استرجاع الطلب إذا تم شحنه إلى معرّف خاطئ.</p>
                 </div>
 
                 {/* Payment method selector */}
@@ -254,7 +283,7 @@ export default function OrderForm() {
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       className="sr-only"
                       onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
                     />
