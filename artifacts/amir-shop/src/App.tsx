@@ -13,6 +13,7 @@ import AdminGames from '@/pages/admin/games';
 import AdminPackages from '@/pages/admin/packages';
 import AdminOrders from '@/pages/admin/orders';
 import NotFound from '@/pages/not-found';
+import AccountPage from '@/pages/account';
 import '@/lib/i18n';
 
 const queryClient = new QueryClient();
@@ -23,6 +24,7 @@ function MainRouter() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/orders" component={MyOrders} />
+        <Route path="/account" component={AccountPage} />
         <Route path="/games/:id" component={GameDetail} />
         <Route path="/order/:gameId/:packageId" component={OrderForm} />
         
