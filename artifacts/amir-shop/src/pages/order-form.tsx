@@ -176,7 +176,7 @@ export default function OrderForm() {
             >
               <h2 className="text-2xl font-bold mb-8 text-white">{t('order.title')}</h2>
               {!currentUser && <div className="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm">يجب تسجيل الدخول أولًا لإتمام الطلب. <Link href="/account" className="underline font-bold">تسجيل الدخول أو إنشاء حساب</Link></div>}
-              {pkg.currency !== 'MRU' && <div className="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm">هذه الباقة لا تحتوي سعرًا معتمدًا بالأوقية الجديدة، لذلك لن نستقبل طلبًا بسعر غير واضح.</div>
+              {pkg.currency !== 'MRU' && <div className="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm">هذه الباقة لا تحتوي سعرًا معتمدًا بالأوقية الجديدة، لذلك لن نستقبل طلبًا بسعر غير واضح.</div>}
               <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="userId" className="text-sm font-medium text-white/80">{t('order.playerId')} *</label>
