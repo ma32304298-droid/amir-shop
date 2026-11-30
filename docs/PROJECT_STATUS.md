@@ -44,22 +44,19 @@ Last verified: 2026-11-30 (UTC)
 1. Configure the first administrator through the owner-controlled bootstrap flow; then revoke/disable the bootstrap RPC grant/token.
 2. Configure real receiving account details and enable only payment methods that have an active account.
 3. Verify official regional SKUs/prices and add approved packages; no catalog/package is currently available for purchase.
-4. Review and merge PR #2, then PR #3; do not merge or deploy automatically.
-5. Wait for CI build/typecheck and browser tests to pass; review any failures.
+4. Review PR #2 and PR #3 together; PR #3 needs its base branch synchronized after PR #2 advances.
+5. CI build/typecheck and E2E are green on the tested PR #2 commit; confirm the latest docs/workflow-only head checks before merge.
 6. Configure Resend verified sender domain before publishing/sending templates.
 7. Deploy n8n to an owner-controlled host, set credentials, and wire a server-side signed webhook with idempotency before activation.
 
 ## Latest validation checkpoint
-- Build/typecheck passed on the E2E-integration commit `7741591e`; the n8n template validator also passed.
-- Browser tests did not run because Chromium install on `ubuntu-latest` failed: Playwright 1.56.1 does not support the runner's Ubuntu 26.04. The E2E job has been pinned to Ubuntu 24.04 and manual dispatch is enabled. A fresh run is pending.
-- PR #3's earlier CI failed on an implicit-any TypeScript error in admin orders. The error was fixed on its branch by replacing the `any` order model with an explicit type; the updated branch needs a fresh CI run.
-- PR #3 is currently reported non-mergeable after PR #2's base branch advanced. Update/synchronize the stacked branch after PR #2 review; do not merge either PR yet.
+- CI run 46540826949 on commit `551e1dd3` passed: build/typecheck, n8n template validation, Chromium installation, and all three Playwright browser tests.
+- The earlier E2E failure was only strict-mode locator ambiguity; the locators were corrected and the rerun is green.
+- The latest branch head `2c2445ed` restores the same CI configuration that was tested green. A fresh check on that latest head is pending.
+- PR #3's earlier CI failed on an implicit-any TypeScript error in admin orders. The explicit Order type fix is committed on that branch, but it has no fresh CI run.
+- PR #3's mergeability remains unresolved because its base advanced. Synchronize the stacked branch after PR #2 review; do not merge either PR yet.
 
 ## Catalog verification follow-up
 - Official-source research for Mauritania is documented in `docs/catalog-research-baseline.md`.
 - Midasbuy Senegal/Cameroon and EA Morocco prices are not valid Mauritania prices; Garena and Konami confirm regional price variation.
 - No MRU SKUs or prices are verified, so no package records were created or enabled.
-
-## E2E test correction
-- The first browser run installed Chromium and passed language switching; two tests exposed strict-mode locator ambiguity (duplicate header/footer text/links), not application failures.
-- Test locators were narrowed on commit `551e1dd3`; the rerun is pending.
