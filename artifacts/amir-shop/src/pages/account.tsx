@@ -55,6 +55,7 @@ export default function AccountPage() {
           {mode==='login'?'دخول':'إنشاء حساب'}
         </button>
       </form>
+      <Link href="/admin/bootstrap" className="block text-center mt-4 text-sm text-primary hover:underline">إعداد المشرف الأول (مرة واحدة)</Link>
       <Link href="/" className="block text-center mt-5 text-sm text-muted-foreground hover:text-primary">العودة للمتجر</Link>
     </div>
   </div>;
