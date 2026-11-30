@@ -93,6 +93,8 @@ export default function OrderForm() {
       const { error: proofError } = await supabase.from('payment_proofs').insert({
         order_id: newOrderId,
         payment_method_id: Number(paymentMethodId),
+        // Required by the generated Insert type; the database trigger replaces this with the order snapshot.
+        amount: 0,
         proof_url: filePath,
         status: 'pending',
       });
