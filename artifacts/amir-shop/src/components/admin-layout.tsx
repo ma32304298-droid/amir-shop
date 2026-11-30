@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { LayoutDashboard, Gamepad2, PackageSearch, ShoppingCart, LogOut, CreditCard } from 'lucide-react';
+import { LayoutDashboard, Gamepad2, PackageSearch, ShoppingCart, LogOut, CreditCard, Users } from 'lucide-react';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
@@ -14,6 +14,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { href: '/admin/packages', label: t('admin.nav.packages'), icon: PackageSearch },
     { href: '/admin/orders', label: t('admin.nav.orders'), icon: ShoppingCart },
     { href: '/admin/payments', label: 'الدفع', icon: CreditCard },
+    { href: '/admin/customers', label: 'العملاء', icon: Users },
   ];
 
   return (
