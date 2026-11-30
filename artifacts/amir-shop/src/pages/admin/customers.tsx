@@ -6,6 +6,7 @@ import { Search, RefreshCw, Users, ShoppingBag, Banknote, Phone, CalendarDays, C
 
 type OrderCustomerRow = {
   id: number;
+  user_id: string;
   customer_identifier: string | null;
   whatsapp: string | null;
   created_at: string;
@@ -40,13 +41,20 @@ export default function AdminCustomers() {
     setLoading(true);
     setError('');
     try {
-      const { data, error: queryError } = await supabase
-        .from('orders')
-        .select('id,customer_identifier,whatsapp,created_at,total_amount,currency,status')
-        .order('created_at', { ascending: false })
-        .limit(5000);
-      if (queryError) throw queryError;
-      setRows((data || []) as OrderCustomerRow[]);
+      const collected: OrderCustomerRow[] = [];
+      const batchSize = 1000;
+      for (let offset = 0; offset < 5000; offset += batchSize) {
+        const { data, error: queryError } = await supabase
+          .from('orders')
+          .select('id,user_id,customer_identifier,whatsapp,created_at,total_amount,currency,status')
+          .order('created_at', { ascending: false })
+          .range(offset, offset + batchSize - 1);
+        if (queryError) throw queryError;
+        const batch = (data || []) as OrderCustomerRow[];
+        collected.push(...batch);
+        if (batch.length < batchSize) break;
+      }
+      setRows(collected);
     } catch (cause) {
       console.error('Customer workspace load failed:', cause);
       setError('تعذر تحميل بيانات العملاء. تحقق من صلاحيات المشرف والاتصال ثم أعد المحاولة.');
@@ -62,7 +70,7 @@ export default function AdminCustomers() {
     for (const row of rows) {
       const identifier = row.customer_identifier?.trim() || '';
       const whatsapp = row.whatsapp?.trim() || '';
-      const key = identifier ? `id:${identifier.toLowerCase()}` : whatsapp ? `wa:${whatsapp}` : `order:${row.id}`;
+      const key = row.user_id ? `user:${row.user_id}` : whatsapp ? `wa:${whatsapp}` : identifier ? `id:${identifier.toLowerCase()}` : `order:${row.id}`;
       const existing = grouped.get(key);
       if (existing) {
         existing.orderCount += 1;
@@ -104,7 +112,7 @@ export default function AdminCustomers() {
           <div>
             <p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • CUSTOMER WORKSPACE</p>
             <h1 className="text-2xl font-black text-white md:text-3xl">إدارة العملاء</h1>
-            <p className="mt-2 text-sm text-slate-400">ملخص العملاء المستخرج من الطلبات الموجودة، دون إنشاء ملفات شخصية أو بيانات افتراضية.</p>
+            <p className="mt-2 text-sm text-slate-400">ملخص الحسابات المستخرج من الطلبات الموجودة، دون إنشاء ملفات شخصية أو بيانات افتراضية.</p>
           </div>
           <button onClick={() => void loadCustomers()} disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white hover:bg-white/[0.08] disabled:opacity-50">
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> تحديث البيانات
@@ -114,7 +122,7 @@ export default function AdminCustomers() {
         {error && <div role="alert" className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-200"><AlertCircle className="h-5 w-5 shrink-0" />{error}</div>}
 
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-violet-500/20 bg-[#11111b] p-5"><Users className="mb-3 h-5 w-5 text-violet-300" /><p className="text-sm text-slate-400">عدد العملاء المسجلين في الطلبات</p><p className="mt-1 text-2xl font-black text-white">{loading ? '—' : customers.length.toLocaleString('fr-FR')}</p></div>
+          <div className="rounded-2xl border border-violet-500/20 bg-[#11111b] p-5"><Users className="mb-3 h-5 w-5 text-violet-300" /><p className="text-sm text-slate-400">عدد حسابات العملاء</p><p className="mt-1 text-2xl font-black text-white">{loading ? '—' : customers.length.toLocaleString('fr-FR')}</p></div>
           <div className="rounded-2xl border border-cyan-500/20 bg-[#11111b] p-5"><ShoppingBag className="mb-3 h-5 w-5 text-cyan-300" /><p className="text-sm text-slate-400">إجمالي الطلبات</p><p className="mt-1 text-2xl font-black text-white">{loading ? '—' : rows.length.toLocaleString('fr-FR')}</p></div>
           <div className="rounded-2xl border border-emerald-500/20 bg-[#11111b] p-5"><Banknote className="mb-3 h-5 w-5 text-emerald-300" /><p className="text-sm text-slate-400">مبيعات مكتملة بعملة MRU</p><p className="mt-1 text-2xl font-black text-white">{loading ? '—' : formatMoney(completedRevenue)}</p></div>
         </section>
@@ -152,7 +160,7 @@ export default function AdminCustomers() {
             </div>
           </div>
         </section>
-        <p className="text-xs leading-6 text-slate-500">ملاحظة: هذه شاشة تشغيلية للطلبات الموجودة فقط. لا تعرض بيانات دفع حساسة، ولا تنشئ خصومات أو أرصدة، ولا تغيّر حالة الطلب أو بيانات العميل.</p>
+        <p className="text-xs leading-6 text-slate-500">ملاحظة: هذه شاشة تشغيلية لأحدث 5,000 طلب كحد أقصى، وتجمع الطلبات حسب حساب العميل. لا تعرض بيانات دفع حساسة، ولا تنشئ خصومات أو أرصدة، ولا تغيّر حالة الطلب أو بيانات العميل.</p>
       </div>
     </AdminLayout>
   );
