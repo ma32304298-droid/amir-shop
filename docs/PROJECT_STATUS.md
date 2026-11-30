@@ -36,4 +36,12 @@ Last updated: 2026-11-30
 
 ## Latest follow-up — 2026-11-30
 - Admin package management now retires packages by setting `active=false` and can reactivate them. The UI no longer issues destructive DELETE requests for package rows, preserving historical order references.
-- Validation for this follow-up is running in GitHub Actions (`build-and-typecheck`) on commit `c5e8e463403adc6daf0c3c7817b5e31619f866fc`; do not treat it as passed until the check completes successfully.
+- GitHub Actions `build-and-typecheck` passed on the latest documented follow-up commit `7a07a61e82147c406b8b06ca4093e615c44dae64`.
+
+## Live database audit — 2026-11-30 (read-only)
+- Connected Supabase project is healthy; the live schema contains five game rows, one package row, zero orders, zero configured payment accounts, and zero administrator profiles.
+- The sole package is the previously identified invalid USD placeholder and remains inactive; it must not be sold.
+- The first-admin bootstrap has not yet been completed. Do not expose the admin panel or enable checkout until owner-controlled bootstrap and review are complete.
+- Security review found one Supabase linter warning: the one-time `public.bootstrap_first_admin(text)` function is SECURITY DEFINER and executable by authenticated users. Its token/one-admin guards are intentional for bootstrap, but the warning must be reviewed and the bootstrap endpoint disabled or further constrained after the first administrator is established.
+- Checkout currently accepts the client-submitted `total_amount` under the insert policy. Before real sales, enforce price calculation and package/game validation in the database or a trusted server-side checkout function; client-side validation alone is not a security boundary.
+- No live schema or customer data was changed during this audit.
