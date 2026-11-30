@@ -60,6 +60,7 @@ export default function OrderForm() {
     if (!currentUser) { toast.error('سجّل دخولك أولًا لإكمال الطلب'); return; }
     if (pkg.currency !== 'MRU' || typeof pkg.price !== 'number' || !Number.isFinite(pkg.price) || pkg.price <= 0) { toast.error('السعر غير متوفر حاليًا بالأوقية الجديدة. تواصل مع المتجر.'); return; }
     if (!paymentMethodId) { toast.error('اختر طريقة الدفع'); return; }
+    if (!accounts.some(a => a.payment_method_id === Number(paymentMethodId))) { toast.error('طريقة الدفع هذه غير مجهزة بحساب استقبال حاليًا'); return; }
     if (!proofFile) {
       toast.error('Please attach your payment proof before placing the order.');
       return;
@@ -285,7 +286,7 @@ export default function OrderForm() {
 
                 <button
                   type="submit"
-                  disabled={submitting || !proofFile || !currentUser || pkg.currency !== 'MRU' || !paymentMethodId}
+                  disabled={submitting || !proofFile || !currentUser || pkg.currency !== 'MRU' || !paymentMethodId || !accounts.some(a=>a.payment_method_id===Number(paymentMethodId))}
                   className="w-full mt-4 py-4 rounded-xl bg-primary text-white font-bold text-lg hover:bg-primary/90 transition-all glow-primary flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? (
