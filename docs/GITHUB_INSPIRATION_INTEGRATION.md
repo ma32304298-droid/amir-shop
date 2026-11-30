@@ -28,7 +28,7 @@ This plan translates the useful product and engineering patterns from the review
 - [ ] Improve catalog search, category navigation, sorting and filters without inventing unavailable SKUs or prices.
 - [ ] Add product detail presentation for verified digital products only.
 - [ ] Keep subscriptions, memberships and gift cards unavailable until regional availability, source and pricing are verified.
-- [ ] Improve customer order tracking and clear status history using existing order data.
+- [x] Improve customer order tracking with owner-scoped order details, payment-proof status, and a visual status timeline using existing order data.
 
 ### Phase 3 — Admin operations
 - [x] Upgrade order tables with searchable order/player/WhatsApp/game/package matching, status summaries, pagination and refresh; preserve existing proof-review and status-update controls. Date-range filtering remains a follow-up.
@@ -48,6 +48,9 @@ This plan translates the useful product and engineering patterns from the review
 - Extended the existing orders page with searchable order/player/WhatsApp/game/package matching, status summaries, pagination, and refresh; existing proof review and status-update controls remain in place.
 - Extended the existing package catalog with game filtering, search, active/inactive summaries, pagination, and refresh; the existing USD-to-MRU calculation (fixed 1 USD = 50 MRU) and soft-deactivation behavior are unchanged.
 - Added `artifacts/amir-shop/src/pages/admin/customers.tsx` as a native React/Wouter/Supabase page rather than importing a separate dashboard framework.
+- Added `/orders/:id` customer order details with a lookup constrained by both order ID and the authenticated user ID; added links from the order list.
+- Displayed payment method and proof-review status without exposing private proof file paths or signed URLs to customers.
+- Reduced the customer order-list query to the fields actually displayed; WhatsApp values are no longer fetched by that page.
 - Registered `/admin/customers` and added it to the existing responsive admin navigation.
 - Customer summaries are derived only from existing orders; no customer table, migration, write operation, coupon balance, or new personal-data collection was introduced.
 - This feature branch is based on `feature/catalog-pricing-and-products`; review it together with PR #2's pending base changes before merge.
