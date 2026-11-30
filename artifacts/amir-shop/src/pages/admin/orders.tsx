@@ -151,7 +151,7 @@ export default function AdminOrders() {
                     : 'text-muted-foreground hover:text-white hover:bg-white/5'
                 }`}
               >
-                {{ all: 'الكل', pending: 'قيد الانتظار', processing: 'قيد التنفيذ', completed: 'مكتمل', cancelled: 'ملغي' }[status] || status}
+                {status === 'all' ? 'الكل' : status === 'pending' ? 'قيد الانتظار' : status === 'processing' ? 'قيد التنفيذ' : status === 'completed' ? 'مكتمل' : 'ملغي'}
               </button>
             ))}
           </div>
