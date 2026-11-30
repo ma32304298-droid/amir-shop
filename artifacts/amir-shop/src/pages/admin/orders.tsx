@@ -166,7 +166,7 @@ export default function AdminOrders() {
                     <tr key={order.id} className="hover:bg-white/[0.02]">
                       <td className="px-6 py-4 font-mono text-white/70">#{order.id}</td>
                       <td className="px-6 py-4">
-                        <div className="font-mono text-white text-xs">{order.user_id}</div>
+                        <div className="font-mono text-white text-xs">{order.customer_identifier}</div>
                         {order.whatsapp && <div className="text-xs text-muted-foreground mt-0.5">📱 {order.whatsapp}</div>}
                       </td>
                       <td className="px-6 py-4">
@@ -223,7 +223,7 @@ export default function AdminOrders() {
               <div className="p-4 rounded-xl bg-white/5 border border-white/10">
                 <h3 className="font-medium text-white/50 mb-3 text-xs uppercase tracking-wider">Player Info</h3>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Player ID:</span> <span className="font-mono text-white">{selectedOrder.user_id}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Player ID:</span> <span className="font-mono text-white">{selectedOrder.customer_identifier}</span></div>
                   {selectedOrder.whatsapp && (
                     <div className="flex justify-between"><span className="text-muted-foreground">WhatsApp:</span> <span className="text-white">{selectedOrder.whatsapp}</span></div>
                   )}
@@ -236,7 +236,7 @@ export default function AdminOrders() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Game:</span> <span className="text-white font-medium">{selectedOrder.games?.name}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Item:</span> <span className="text-secondary font-bold bg-secondary/10 px-2 rounded">{selectedOrder.packages?.amount} {selectedOrder.packages?.name}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Price:</span> <span className="text-white font-bold">{selectedOrder.packages?.price?.toFixed(2)} {selectedOrder.currency}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Price:</span> <span className="text-white font-bold">{selectedOrder.total_amount?.toLocaleString('fr-FR')} {selectedOrder.currency}</span></div>
                 </div>
               </div>
 
