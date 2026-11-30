@@ -1,130 +1,613 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
-export interface Database {
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
   public: {
     Tables: {
+      admin_bootstrap_tokens: {
+        Row: {
+          created_at: string
+          token_hash: string
+          used: boolean
+        }
+        Insert: {
+          created_at?: string
+          token_hash: string
+          used?: boolean
+        }
+        Update: {
+          created_at?: string
+          token_hash?: string
+          used?: boolean
+        }
+        Relationships: []
+      }
+      app_settings: {
+        Row: {
+          currency: string
+          dollar_rate: number
+          id: number
+          updated_at: string | null
+        }
+        Insert: {
+          currency?: string
+          dollar_rate?: number
+          id?: never
+          updated_at?: string | null
+        }
+        Update: {
+          currency?: string
+          dollar_rate?: number
+          id?: never
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          details: string | null
+          id: number
+          target_id: string | null
+          target_table: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: string | null
+          id?: never
+          target_id?: string | null
+          target_table?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: string | null
+          id?: never
+          target_id?: string | null
+          target_table?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      coupons: {
+        Row: {
+          code: string
+          created_at: string
+          discount_type: string
+          discount_value: number
+          expires_at: string | null
+          id: number
+          is_active: boolean
+          max_uses: number | null
+          used_count: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: never
+          is_active?: boolean
+          max_uses?: number | null
+          used_count?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: never
+          is_active?: boolean
+          max_uses?: number | null
+          used_count?: number
+        }
+        Relationships: []
+      }
       games: {
         Row: {
-          id: number;
-          name: string;
-          active: boolean;
-          image: string | null;
-          created_at: string;
-        };
+          active: boolean | null
+          created_at: string | null
+          id: number
+          image: string | null
+          name: string
+        }
         Insert: {
-          id?: number;
-          name: string;
-          active?: boolean;
-          image?: string | null;
-          created_at?: string;
-        };
+          active?: boolean | null
+          created_at?: string | null
+          id?: number
+          image?: string | null
+          name: string
+        }
         Update: {
-          id?: number;
-          name?: string;
-          active?: boolean;
-          image?: string | null;
-          created_at?: string;
-        };
-      };
-      packages: {
+          active?: boolean | null
+          created_at?: string | null
+          id?: number
+          image?: string | null
+          name?: string
+        }
+        Relationships: []
+      }
+      notifications: {
         Row: {
-          id: number;
-          game_id: number;
-          name: string;
-          amount: string;
-          price: number;
-          currency: string;
-          active: boolean;
-          description: string | null;
-          created_at: string;
-        };
+          created_at: string
+          id: number
+          is_read: boolean
+          message: string
+          title: string
+          user_id: string | null
+        }
         Insert: {
-          id?: number;
-          game_id: number;
-          name: string;
-          amount: string;
-          price: number;
-          currency?: string;
-          active?: boolean;
-          description?: string | null;
-          created_at?: string;
-        };
+          created_at?: string
+          id?: never
+          is_read?: boolean
+          message: string
+          title: string
+          user_id?: string | null
+        }
         Update: {
-          id?: number;
-          game_id?: number;
-          name?: string;
-          amount?: string;
-          price?: number;
-          currency?: string;
-          active?: boolean;
-          description?: string | null;
-          created_at?: string;
-        };
-      };
-      payment_proofs: {
-        Row: {
-          id: number;
-          order_id: number;
-          proof_url: string;
-          status: string;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: number;
-          order_id: number;
-          proof_url: string;
-          status?: string;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: number;
-          order_id?: number;
-          proof_url?: string;
-          status?: string;
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
+          created_at?: string
+          id?: never
+          is_read?: boolean
+          message?: string
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
-          id: number;
-          user_id: string;
-          game_id: number;
-          package_id: number;
-          status: 'pending' | 'processing' | 'completed' | 'cancelled';
-          currency: string;
-          notes: string | null;
-          whatsapp: string | null;
-          created_at: string;
-          updated_at: string;
-        };
+          created_at: string
+          currency: string
+          customer_identifier: string
+          game_id: number
+          id: number
+          notes: string | null
+          package_id: number
+          quantity: number
+          status: string
+          total_amount: number
+          updated_at: string
+          user_id: string
+          whatsapp: string | null
+        }
         Insert: {
-          id?: number;
-          user_id: string;
-          game_id: number;
-          package_id: number;
-          status?: 'pending' | 'processing' | 'completed' | 'cancelled';
-          currency?: string;
-          notes?: string | null;
-          whatsapp?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
+          created_at?: string
+          currency?: string
+          customer_identifier: string
+          game_id: number
+          id?: number
+          notes?: string | null
+          package_id: number
+          quantity?: number
+          status?: string
+          total_amount?: number
+          updated_at?: string
+          user_id: string
+          whatsapp?: string | null
+        }
         Update: {
-          id?: number;
-          user_id?: string;
-          game_id?: number;
-          package_id?: number;
-          status?: 'pending' | 'processing' | 'completed' | 'cancelled';
-          currency?: string;
-          notes?: string | null;
-          whatsapp?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
-    };
-  };
+          created_at?: string
+          currency?: string
+          customer_identifier?: string
+          game_id?: number
+          id?: number
+          notes?: string | null
+          package_id?: number
+          quantity?: number
+          status?: string
+          total_amount?: number
+          updated_at?: string
+          user_id?: string
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      packages: {
+        Row: {
+          active: boolean | null
+          amount: string
+          created_at: string | null
+          currency: string | null
+          custom_price: number | null
+          description: string | null
+          game_id: number | null
+          id: number
+          name: string
+          price: number | null
+          price_usd: number | null
+          product_type: string | null
+          sort_order: number | null
+        }
+        Insert: {
+          active?: boolean | null
+          amount: string
+          created_at?: string | null
+          currency?: string | null
+          custom_price?: number | null
+          description?: string | null
+          game_id?: number | null
+          id?: number
+          name: string
+          price?: number | null
+          price_usd?: number | null
+          product_type?: string | null
+          sort_order?: number | null
+        }
+        Update: {
+          active?: boolean | null
+          amount?: string
+          created_at?: string | null
+          currency?: string | null
+          custom_price?: number | null
+          description?: string | null
+          game_id?: number | null
+          id?: number
+          name?: string
+          price?: number | null
+          price_usd?: number | null
+          product_type?: string | null
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packages_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_accounts: {
+        Row: {
+          account_name: string
+          account_number: string | null
+          created_at: string | null
+          id: number
+          is_active: boolean | null
+          payment_method_id: number | null
+          qr_image: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          account_name: string
+          account_number?: string | null
+          created_at?: string | null
+          id?: number
+          is_active?: boolean | null
+          payment_method_id?: number | null
+          qr_image?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          account_name?: string
+          account_number?: string | null
+          created_at?: string | null
+          id?: number
+          is_active?: boolean | null
+          payment_method_id?: number | null
+          qr_image?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_accounts_payment_method_id_fkey"
+            columns: ["payment_method_id"]
+            isOneToOne: false
+            referencedRelation: "payment_methods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_methods: {
+        Row: {
+          account_info: string | null
+          active: boolean
+          code: string
+          created_at: string
+          id: number
+          name: string
+        }
+        Insert: {
+          account_info?: string | null
+          active?: boolean
+          code: string
+          created_at?: string
+          id?: number
+          name: string
+        }
+        Update: {
+          account_info?: string | null
+          active?: boolean
+          code?: string
+          created_at?: string
+          id?: number
+          name?: string
+        }
+        Relationships: []
+      }
+      payment_proofs: {
+        Row: {
+          admin_note: string | null
+          amount: number
+          created_at: string
+          id: number
+          order_id: number
+          payment_method_id: number
+          proof_url: string | null
+          reference_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string | null
+          amount: number
+          created_at?: string
+          id?: number
+          order_id: number
+          payment_method_id: number
+          proof_url?: string | null
+          reference_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount?: number
+          created_at?: string
+          id?: number
+          order_id?: number
+          payment_method_id?: number
+          proof_url?: string | null
+          reference_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_proofs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_proofs_payment_method_id_fkey"
+            columns: ["payment_method_id"]
+            isOneToOne: false
+            referencedRelation: "payment_methods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          ban_reason: string | null
+          created_at: string | null
+          display_name: string | null
+          is_admin: boolean | null
+          is_banned: boolean | null
+          phone: string | null
+          role: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          ban_reason?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          is_admin?: boolean | null
+          is_banned?: boolean | null
+          phone?: string | null
+          role?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          ban_reason?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          is_admin?: boolean | null
+          is_banned?: boolean | null
+          phone?: string | null
+          role?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          id: number
+          updated_at: string | null
+          usd_rate: number
+        }
+        Insert: {
+          id?: never
+          updated_at?: string | null
+          usd_rate?: number
+        }
+        Update: {
+          id?: never
+          updated_at?: string | null
+          usd_rate?: number
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      bootstrap_first_admin: { Args: { p_token: string }; Returns: boolean }
+      calculate_package_price: { Args: { package_id: number }; Returns: number }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
 }
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

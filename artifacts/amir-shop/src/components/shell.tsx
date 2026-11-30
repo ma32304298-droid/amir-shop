@@ -24,6 +24,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const navLinks = [
     { href: '/', label: t('nav.home') },
     { href: '/orders', label: t('nav.myOrders') },
+    { href: '/account', label: 'حسابي' },
   ];
 
   return (

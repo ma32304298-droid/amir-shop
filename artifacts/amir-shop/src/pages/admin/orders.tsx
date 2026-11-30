@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 
 type Order = any;
-type PaymentProof = { id: number; order_id: number; proof_url: string; status: string; created_at: string };
+type PaymentProof = { id: number; order_id: number; proof_url: string; signed_url?: string; status: string; created_at: string };
 
 export default function AdminOrders() {
   const { t } = useTranslation();
@@ -70,7 +70,13 @@ export default function AdminOrders() {
         .eq('order_id', order.id)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      if (data) setOrderProofs(data as PaymentProof[]);
+      if (data) {
+        const withUrls = await Promise.all((data as PaymentProof[]).map(async proof => {
+          const { data: signed } = await supabase.storage.from('payment-proofs').createSignedUrl(proof.proof_url, 60 * 30);
+          return { ...proof, signed_url: signed?.signedUrl };
+        }));
+        setOrderProofs(withUrls);
+      }
     } catch (err: any) {
       console.error('Could not load proofs:', err.message);
     } finally {
@@ -160,7 +166,7 @@ export default function AdminOrders() {
                     <tr key={order.id} className="hover:bg-white/[0.02]">
                       <td className="px-6 py-4 font-mono text-white/70">#{order.id}</td>
                       <td className="px-6 py-4">
-                        <div className="font-mono text-white text-xs">{order.user_id}</div>
+                        <div className="font-mono text-white text-xs">{order.customer_identifier}</div>
                         {order.whatsapp && <div className="text-xs text-muted-foreground mt-0.5">📱 {order.whatsapp}</div>}
                       </td>
                       <td className="px-6 py-4">
@@ -217,7 +223,7 @@ export default function AdminOrders() {
               <div className="p-4 rounded-xl bg-white/5 border border-white/10">
                 <h3 className="font-medium text-white/50 mb-3 text-xs uppercase tracking-wider">Player Info</h3>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Player ID:</span> <span className="font-mono text-white">{selectedOrder.user_id}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Player ID:</span> <span className="font-mono text-white">{selectedOrder.customer_identifier}</span></div>
                   {selectedOrder.whatsapp && (
                     <div className="flex justify-between"><span className="text-muted-foreground">WhatsApp:</span> <span className="text-white">{selectedOrder.whatsapp}</span></div>
                   )}
@@ -230,7 +236,7 @@ export default function AdminOrders() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">Game:</span> <span className="text-white font-medium">{selectedOrder.games?.name}</span></div>
                   <div className="flex justify-between"><span className="text-muted-foreground">Item:</span> <span className="text-secondary font-bold bg-secondary/10 px-2 rounded">{selectedOrder.packages?.amount} {selectedOrder.packages?.name}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Price:</span> <span className="text-white font-bold">{selectedOrder.packages?.price?.toFixed(2)} {selectedOrder.currency}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Price:</span> <span className="text-white font-bold">{selectedOrder.total_amount?.toLocaleString('fr-FR')} {selectedOrder.currency}</span></div>
                 </div>
               </div>
 
@@ -249,9 +255,9 @@ export default function AdminOrders() {
                   <div className="flex flex-col gap-4">
                     {orderProofs.map((proof) => (
                       <div key={proof.id} className="flex flex-col gap-3">
-                        <a href={proof.proof_url} target="_blank" rel="noopener noreferrer" className="block rounded-lg overflow-hidden border border-white/10 hover:border-primary/50 transition-colors group relative">
+                        <a href={proof.signed_url || '#'} target="_blank" rel="noopener noreferrer" className="block rounded-lg overflow-hidden border border-white/10 hover:border-primary/50 transition-colors group relative">
                           <img
-                            src={proof.proof_url}
+                            src={proof.signed_url || ''}
                             alt="Payment proof"
                             className="w-full max-h-48 object-contain bg-black/40"
                             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}

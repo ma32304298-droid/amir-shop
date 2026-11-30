@@ -13,6 +13,9 @@ import AdminGames from '@/pages/admin/games';
 import AdminPackages from '@/pages/admin/packages';
 import AdminOrders from '@/pages/admin/orders';
 import NotFound from '@/pages/not-found';
+import AccountPage from '@/pages/account';
+import AdminPayments from '@/pages/admin/payments';
+import AdminBootstrap from '@/pages/admin/bootstrap';
 import '@/lib/i18n';
 
 const queryClient = new QueryClient();
@@ -23,15 +26,18 @@ function MainRouter() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/orders" component={MyOrders} />
+        <Route path="/account" component={AccountPage} />
         <Route path="/games/:id" component={GameDetail} />
         <Route path="/order/:gameId/:packageId" component={OrderForm} />
         
         {/* Admin Routes - should be in an admin shell but we'll use the main one or standard pages */}
         <Route path="/admin" component={AdminLogin} />
+        <Route path="/admin/bootstrap" component={AdminBootstrap} />
         <Route path="/admin/dashboard" component={AdminDashboard} />
         <Route path="/admin/games" component={AdminGames} />
         <Route path="/admin/packages" component={AdminPackages} />
         <Route path="/admin/orders" component={AdminOrders} />
+        <Route path="/admin/payments" component={AdminPayments} />
         
         <Route component={NotFound} />
       </Switch>

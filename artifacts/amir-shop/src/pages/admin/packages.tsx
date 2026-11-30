@@ -28,7 +28,7 @@ export default function AdminPackages() {
     name: '',
     amount: '',
     price: 0,
-    currency: 'USD',
+    currency: 'MRU',
     description: '',
     active: true,
   });
@@ -62,13 +62,13 @@ export default function AdminPackages() {
     if (pkg) {
       setEditingId(pkg.id);
       setFormData({
-        game_id: pkg.game_id,
+        game_id: pkg.game_id ?? 0,
         name: pkg.name,
         amount: pkg.amount,
-        price: pkg.price,
-        currency: pkg.currency,
+        price: pkg.price ?? 0,
+        currency: pkg.currency || 'MRU',
         description: pkg.description || '',
-        active: pkg.active,
+        active: pkg.active ?? true,
       });
     } else {
       setEditingId(null);
@@ -77,7 +77,7 @@ export default function AdminPackages() {
         name: '',
         amount: '',
         price: 0,
-        currency: 'USD',
+        currency: 'MRU',
         description: '',
         active: true,
       });
@@ -92,7 +92,7 @@ export default function AdminPackages() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.game_id) return toast.error("Please select a game");
+    if (!formData.game_id) { toast.error('اختر اللعبة'); return; }
     
     setSubmitting(true);
     const payload = {

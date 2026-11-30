@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { motion } from 'framer-motion';
 import { Link } from 'wouter';
@@ -9,16 +9,22 @@ import { Database } from '@/lib/database.types';
 type Game = Database['public']['Tables']['games']['Row'];
 
 function Particles() {
+  const particles = useMemo(() => Array.from({ length: 30 }, (_, i) => ({
+    id: i,
+    left: (i * 37 + 13) % 100,
+    duration: 5 + ((i * 11) % 50) / 10,
+    delay: ((i * 7) % 50) / 10,
+  })), []);
   return (
     <div className="neon-particles">
-      {Array.from({ length: 30 }).map((_, i) => (
+      {particles.map((particle) => (
         <div
-          key={i}
+          key={particle.id}
           className="particle"
           style={{
-            left: `${Math.random() * 100}%`,
-            animationDuration: `${Math.random() * 5 + 5}s`,
-            animationDelay: `${Math.random() * 5}s`,
+            left: `${particle.left}%`,
+            animationDuration: `${particle.duration}s`,
+            animationDelay: `${particle.delay}s`,
           }}
         />
       ))}
@@ -54,7 +60,7 @@ export default function Home() {
           className="z-10 max-w-3xl flex flex-col items-center"
         >
           <div className="inline-block px-4 py-1.5 mb-6 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium backdrop-blur-sm">
-            🚀 The #1 Gaming Top-Up Destination
+            🇲🇷 متجر أمير الرقمي الموريتاني
           </div>
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight drop-shadow-2xl">
             {t('home.hero.title')}
@@ -122,7 +128,7 @@ export default function Home() {
           </div>
         ) : games.length === 0 ? (
           <div className="text-center py-20 text-muted-foreground">
-            <p>No games available right now.</p>
+            <p>لا توجد ألعاب متاحة حاليًا.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -142,6 +148,8 @@ export default function Home() {
                       src={game.image}
                       alt={game.name}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1"
+                      loading="lazy"
+                      decoding="async"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gray-800 text-gray-500">
@@ -157,7 +165,7 @@ export default function Home() {
                   
                   <Link
                     href={`/games/${game.id}`}
-                    className="w-full py-3 rounded-lg bg-primary/90 text-white font-medium opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-primary glow-primary flex items-center justify-center"
+                    className="w-full py-3 rounded-lg bg-primary/90 text-white font-medium transition-all duration-300 hover:bg-primary glow-primary flex items-center justify-center"
                   >
                     {t('home.games.topUp')}
                   </Link>

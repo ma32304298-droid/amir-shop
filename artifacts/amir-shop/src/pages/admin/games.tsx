@@ -44,7 +44,7 @@ export default function AdminGames() {
       setFormData({
         name: game.name,
         image: game.image || '',
-        active: game.active,
+        active: game.active ?? true,
       });
     } else {
       setEditingId(null);

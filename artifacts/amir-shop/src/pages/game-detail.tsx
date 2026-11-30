@@ -130,7 +130,7 @@ export default function GameDetail() {
                         <div className="text-sm text-muted-foreground mt-1">{pkg.description}</div>
                       )}
                       <div className="text-2xl font-black text-secondary flex items-end gap-1 mt-4">
-                        {pkg.price.toFixed(2)} <span className="text-sm font-medium text-muted-foreground mb-1">{pkg.currency}</span>
+                        {pkg.currency === 'MRU' && typeof pkg.price === 'number' && pkg.price > 0 ? <>{pkg.price.toLocaleString('fr-FR')} <span className="text-sm font-medium text-muted-foreground mb-1">MRU</span></> : <span className="text-base font-medium text-muted-foreground">السعر غير محدد بالأوقية الجديدة</span>}
                       </div>
                     </div>
 
