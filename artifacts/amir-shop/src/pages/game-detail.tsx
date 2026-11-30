@@ -26,6 +26,7 @@ export default function GameDetail() {
         .from('games')
         .select('*')
         .eq('id', parseInt(id))
+        .eq('active', true)
         .single();
         
       if (!gameData) {
@@ -40,6 +41,8 @@ export default function GameDetail() {
         .select('*')
         .eq('game_id', gameData.id)
         .eq('active', true)
+        .eq('currency', 'MRU')
+        .gt('price', 0)
         .order('price', { ascending: true });
         
       if (pkgData) {
@@ -82,7 +85,7 @@ export default function GameDetail() {
           >
             <div className="aspect-[4/3] w-full relative">
               {game.image ? (
-                <img src={game.image} alt={game.name} className="w-full h-full object-cover" />
+                <img src={game.image.startsWith('http') ? game.image : `${import.meta.env.BASE_URL}${game.image.replace(/^\\//, '')}`} alt={game.name} loading="lazy" decoding="async" className="w-full h-full object-cover" onError={e => { e.currentTarget.src = `${import.meta.env.BASE_URL}catalog/game-memberships.svg`; }} />
               ) : (
                 <div className="w-full h-full bg-muted" />
               )}
@@ -105,7 +108,7 @@ export default function GameDetail() {
 
           {packages.length === 0 ? (
             <div className="p-12 text-center rounded-2xl border border-dashed border-white/20 bg-white/5">
-              <p className="text-muted-foreground">No packages available for this game right now.</p>
+              <p className="text-muted-foreground">لا توجد باقات مفعّلة بسعر معتمد بالأوقية الجديدة حاليًا. نضيف الباقات بعد التحقق من التوفر والسعر.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
