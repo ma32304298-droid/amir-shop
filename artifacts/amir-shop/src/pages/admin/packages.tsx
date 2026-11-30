@@ -4,7 +4,7 @@ import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { AdminLayout } from '@/components/admin-layout';
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/lib/database.types';
-import { Plus, Edit2, Trash2, X, Loader2 } from 'lucide-react';
+import { Plus, Edit2, Power, X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Package = Database['public']['Tables']['packages']['Row'] & { games: { name: string } | null };
@@ -126,15 +126,25 @@ export default function AdminPackages() {
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this package?')) return;
+  // Keep package rows as historical references for existing orders.
+  // Retiring a package is a soft deactivation, never a destructive delete.
+  const handleToggleActive = async (pkg: Package) => {
+    const nextActive = !(pkg.active ?? false);
+    const message = nextActive
+      ? 'هل تريد إعادة تفعيل هذه الباقة؟'
+      : 'سيتم إيقاف ظهور الباقة للشراء، مع الاحتفاظ بها للطلبات السابقة. هل تريد المتابعة؟';
+    if (!confirm(message)) return;
+
     try {
-      const { error } = await supabase.from('packages').delete().eq('id', id);
+      const { error } = await supabase
+        .from('packages')
+        .update({ active: nextActive })
+        .eq('id', pkg.id);
       if (error) throw error;
-      toast.success('Package deleted successfully');
-      fetchData();
+      toast.success(nextActive ? 'تمت إعادة تفعيل الباقة' : 'تم إيقاف الباقة مع حفظ سجلها');
+      await fetchData();
     } catch (error: any) {
-      toast.error(error.message);
+      toast.error(error.message || 'تعذر تحديث حالة الباقة');
     }
   };
 
@@ -202,8 +212,8 @@ export default function AdminPackages() {
                           <button onClick={() => openModal(pkg)} className="p-2 hover:bg-white/10 rounded-lg text-blue-400 transition-colors">
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          <button onClick={() => handleDelete(pkg.id)} className="p-2 hover:bg-white/10 rounded-lg text-red-400 transition-colors">
-                            <Trash2 className="w-4 h-4" />
+                          <button onClick={() => handleToggleActive(pkg)} title={pkg.active ? 'إيقاف الباقة دون حذفها' : 'إعادة تفعيل الباقة'} aria-label={pkg.active ? 'إيقاف الباقة' : 'إعادة تفعيل الباقة'} className={`p-2 hover:bg-white/10 rounded-lg transition-colors ${pkg.active ? 'text-amber-400' : 'text-emerald-400'}`}>
+                            <Power className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
