@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
-import { Search, Loader2, PackageX, UserRound, RefreshCw, AlertCircle, ChevronRight, ChevronLeft, ShoppingBag } from 'lucide-react';
+import { Search, Loader2, PackageX, UserRound, RefreshCw, AlertCircle, ChevronRight, ChevronLeft, ShoppingBag, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'wouter';
 
@@ -165,7 +165,7 @@ export default function MyOrders() {
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-card shadow-xl">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-right text-sm">
-                  <thead className="bg-white/5 text-xs text-muted-foreground"><tr><th className="px-5 py-4">رقم الطلب</th><th className="px-5 py-4">اللعبة</th><th className="px-5 py-4">الباقة</th><th className="px-5 py-4">معرّف اللاعب</th><th className="px-5 py-4">المبلغ</th><th className="px-5 py-4">التاريخ</th><th className="px-5 py-4">الحالة</th></tr></thead>
+                  <thead className="bg-white/5 text-xs text-muted-foreground"><tr><th className="px-5 py-4">رقم الطلب</th><th className="px-5 py-4">اللعبة</th><th className="px-5 py-4">الباقة</th><th className="px-5 py-4">معرّف اللاعب</th><th className="px-5 py-4">المبلغ</th><th className="px-5 py-4">التاريخ</th><th className="px-5 py-4">الحالة</th><th className="px-5 py-4">التفاصيل</th></tr></thead>
                   <tbody className="divide-y divide-white/5">
                     {visibleOrders.map(order => (
                       <tr key={order.id} className="transition hover:bg-white/[.025]">
@@ -176,6 +176,7 @@ export default function MyOrders() {
                         <td className="px-5 py-4 font-semibold text-white">{Number(order.total_amount || 0).toLocaleString('fr-FR')} {order.currency}</td>
                         <td className="whitespace-nowrap px-5 py-4 text-slate-400">{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm')}</td>
                         <td className="px-5 py-4"><span className={`whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-semibold ${statusClass(order.status)}`}>{statusLabels[order.status] || t(`myOrders.status.${order.status}`, order.status)}</span></td>
+                        <td className="px-5 py-4"><Link href={`/orders/${order.id}`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"><Eye className="h-3.5 w-3.5" /> التفاصيل</Link></td>
                       </tr>
                     ))}
                   </tbody>
