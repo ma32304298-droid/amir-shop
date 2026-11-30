@@ -45,14 +45,14 @@ Last verified: 2026-11-30 (UTC)
 2. Configure real receiving account details and enable only payment methods that have an active account.
 3. Verify official regional SKUs/prices and add approved packages; no catalog/package is currently available for purchase.
 4. Review PR #2 and PR #3 together; PR #3 needs its base branch synchronized after PR #2 advances.
-5. CI build/typecheck and E2E are green on the tested PR #2 commit; confirm the latest docs/workflow-only head checks before merge.
+5. CI build/typecheck and four browser tests are green on PR #2's latest tested head.
 6. Configure Resend verified sender domain before publishing/sending templates.
 7. Deploy n8n to an owner-controlled host, set credentials, and wire a server-side signed webhook with idempotency before activation.
 
 ## Latest validation checkpoint
-- CI run 46540826949 on commit `551e1dd3` passed: build/typecheck, n8n template validation, Chromium installation, and all three Playwright browser tests.
-- The earlier E2E failure was only strict-mode locator ambiguity; the locators were corrected and the rerun is green.
-- The latest branch head `2c2445ed` restores the same CI configuration that was tested green. A fresh check on that latest head is pending.
+- CI run 46541274028 on commit `e3394d49` passed build/typecheck, n8n template validation, Chromium installation, all four Playwright browser tests, and report upload.
+- The test suite covers storefront/catalog, mobile account navigation, language direction switching, and the no-verified-packages/no-purchase safety state.
+- The earlier browser failure was only strict-mode locator ambiguity; locators were fixed and the latest run is green.
 - PR #3's earlier CI failed on an implicit-any TypeScript error in admin orders. The explicit Order type fix is committed on that branch, but it has no fresh CI run.
 - PR #3's mergeability remains unresolved because its base advanced. Synchronize the stacked branch after PR #2 review; do not merge either PR yet.
 
