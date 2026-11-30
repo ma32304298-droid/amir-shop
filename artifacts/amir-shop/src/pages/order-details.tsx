@@ -130,12 +130,12 @@ export default function OrderDetails() {
             {terminal ? (
               <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-200"><XCircle className="mb-2 h-5 w-5" />هذا الطلب في حالة نهائية. إذا كنت تحتاج توضيحًا، تواصل مع دعم المتجر واذكر رقم الطلب.</div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {steps.map((step, index) => {
-                  const done = index < activeStep || order.status === 'completed' && index === 2;
+                  const done = index < activeStep || order.status === 'completed' && index === 3;
                   const current = index === activeStep && order.status !== 'completed';
                   return <div key={step.key} className={`rounded-xl border p-4 ${done ? 'border-emerald-500/25 bg-emerald-500/5' : current ? 'border-cyan-400/30 bg-cyan-400/5' : 'border-white/10 bg-black/10'}`}>
-                    {done || order.status === 'completed' && index === 2 ? <CheckCircle2 className="mb-3 h-5 w-5 text-emerald-300" /> : current ? <Clock3 className="mb-3 h-5 w-5 text-cyan-300" /> : <PackageCheck className="mb-3 h-5 w-5 text-slate-500" />}
+                    {done || order.status === 'completed' && index === 3 ? <CheckCircle2 className="mb-3 h-5 w-5 text-emerald-300" /> : current ? <Clock3 className="mb-3 h-5 w-5 text-cyan-300" /> : <PackageCheck className="mb-3 h-5 w-5 text-slate-500" />}
                     <p className="font-bold text-white">{step.label}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{step.description}</p>
                   </div>;
                 })}
