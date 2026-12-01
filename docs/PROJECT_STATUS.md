@@ -50,8 +50,8 @@ Last verified: 2026-11-30 (UTC)
 7. Deploy n8n to an owner-controlled host, set credentials, and wire a server-side signed webhook with idempotency before activation.
 
 ## Latest validation checkpoint
-- CI run 46541274028 on commit `e3394d49` passed build/typecheck, n8n template validation, Chromium installation, all four Playwright browser tests, and report upload.
-- The test suite covers storefront/catalog, mobile account navigation, language direction switching, and the no-verified-packages/no-purchase safety state.
+- CI run 46543750743 on commit `10adf2b9` passed build/typecheck, n8n template validation, Chromium installation, and all six Playwright browser tests. CI run 46543670875 on commit `6d5825a3` also passed build/typecheck and the four earlier browser tests.
+- The test suite covers storefront/catalog, mobile account navigation, language direction switching, no-verified-packages/no-purchase safety, orders/admin deep links, and accessibility scanning.
 - The earlier browser failure was only strict-mode locator ambiguity; locators were fixed and the latest run is green.
 - PR #3's earlier CI failed on an implicit-any TypeScript error in admin orders. The explicit Order type fix is committed on that branch, but it has no fresh CI run.
 - PR #3's mergeability remains unresolved because its base advanced. Synchronize the stacked branch after PR #2 review; do not merge either PR yet.
@@ -67,3 +67,9 @@ Last verified: 2026-11-30 (UTC)
 - Added a static regression check that admin package prices are entered, edited, and saved as whole-number MRU directly. Removed the old fixed `1 USD = 50 MRU` conversion from the admin packages form. The catalog must never invent a fixed FX conversion.
 - Added the MRU pricing validator to CI. Latest run pending.
 - No external repository source code was copied; only the official axe integration package is used. The reference project is documented with its license.
+
+
+## Latest PR #2 follow-up
+- PR #2's six-test Playwright run on `10adf2b9` is green, including deep-link smoke coverage. A subsequent commit adds explicit unauthenticated Supabase auth mocking; its CI run is pending.
+- The old fixed USD conversion has been removed from the package admin editor and guarded by a regression check.
+- Axe initially reported low-contrast muted text; the muted theme and storefront labels were brightened, and the next axe run passed.
