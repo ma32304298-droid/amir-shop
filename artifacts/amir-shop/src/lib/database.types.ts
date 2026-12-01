@@ -532,7 +532,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      bootstrap_first_admin: { Args: { p_token: string }; Returns: boolean }
+      bootstrap_first_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       calculate_package_price: { Args: { package_id: number }; Returns: number }
     }
     Enums: {
