@@ -112,7 +112,7 @@ export default function Home() {
             { icon: CheckCircle2, title: 'مراجعة الدفع', desc: 'كل إثبات يراجعه المتجر' },
             { icon: Clock3, title: 'متابعة الطلب', desc: 'تابع حالة طلبك من حسابك' },
             { icon: Headphones, title: 'مساعدة مباشرة', desc: 'قنوات دعم للعميل' },
-          ].map(({ icon: Icon, title, desc }) => <div key={title} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 md:p-5 flex items-center gap-3"><div className="rounded-xl bg-violet-500/10 p-3 text-violet-300"><Icon className="w-5 h-5" /></div><div><div className="font-bold text-sm text-white">{title}</div><div className="text-xs text-slate-500 mt-1">{desc}</div></div></div>)}
+          ].map(({ icon: Icon, title, desc }) => <div key={title} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 md:p-5 flex items-center gap-3"><div className="rounded-xl bg-violet-500/10 p-3 text-violet-300"><Icon className="w-5 h-5" /></div><div><div className="font-bold text-sm text-white">{title}</div><div className="text-xs text-slate-400 mt-1">{desc}</div></div></div>)}
         </div>
       </section>
 
@@ -140,7 +140,7 @@ export default function Home() {
       <section id="games" className="container mx-auto px-4 py-16 scroll-mt-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8">
           <div><div className="text-xs tracking-[.25em] text-violet-300 uppercase mb-2">Game top ups</div><h2 className="text-2xl md:text-3xl font-black text-white">الألعاب المتاحة</h2><p className="text-sm text-slate-400 mt-2">اختر لعبتك لعرض الباقات المتاحة</p></div>
-          <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 w-full sm:w-64"><Search className="w-4 h-4 text-slate-500" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="ابحث عن لعبة..." className="bg-transparent outline-none text-sm text-white placeholder:text-slate-600 w-full" /></label>
+          <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 w-full sm:w-64"><Search className="w-4 h-4 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="ابحث عن لعبة..." className="bg-transparent outline-none text-sm text-white placeholder:text-slate-400 w-full" /></label>
         </div>
         {loading ? <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{[1,2,3,4].map(n => <div key={n} className="aspect-[4/5] rounded-2xl bg-white/[0.04] animate-pulse" />)}</div> :
           filteredGames.length === 0 ? <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-14 text-center text-slate-400">{games.length ? 'لا توجد نتائج مطابقة.' : 'نعمل على تجهيز كتالوج الألعاب. ستظهر الباقات هنا بعد اعتمادها.'}</div> :
@@ -150,7 +150,7 @@ export default function Home() {
               const imageSrc = art.startsWith('http') ? art : asset(art);
               return <motion.article key={game.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * .05 }} className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#11111b] shadow-xl transition hover:-translate-y-1 hover:border-violet-400/40">
                 <div className="relative aspect-[4/5] overflow-hidden"><img src={imageSrc} alt={game.name} loading="lazy" decoding="async" className="w-full h-full object-cover transition duration-700 group-hover:scale-105" onError={e => { e.currentTarget.src = asset('catalog/game-memberships.svg'); }} /><div className="absolute inset-0 bg-gradient-to-t from-[#080810] via-transparent to-transparent" /><span className="absolute top-3 right-3 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur">GAME TOP-UP</span></div>
-                <div className="p-4 md:p-5"><h3 className="font-extrabold text-white text-base md:text-lg">{game.name}</h3><p className="text-xs text-slate-500 mt-1">باقات شحن رقمية</p><Link href={`/games/${game.id}`} className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-violet-600/90 hover:bg-violet-500 py-3 text-sm font-bold text-white transition">عرض الباقات <ArrowLeft className="w-4 h-4" /></Link></div>
+                <div className="p-4 md:p-5"><h3 className="font-extrabold text-white text-base md:text-lg">{game.name}</h3><p className="text-xs text-slate-400 mt-1">باقات شحن رقمية</p><Link href={`/games/${game.id}`} className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-violet-600/90 hover:bg-violet-500 py-3 text-sm font-bold text-white transition">عرض الباقات <ArrowLeft className="w-4 h-4" /></Link></div>
               </motion.article>;
             })}
           </div>}
