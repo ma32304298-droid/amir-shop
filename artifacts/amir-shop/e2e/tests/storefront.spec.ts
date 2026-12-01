@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const games = [
   { id: 1, name: 'PUBG Mobile', slug: 'pubg-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
@@ -66,4 +67,20 @@ test('game page stays non-purchasable when no verified MRU packages exist', asyn
   await expect(page.getByRole('heading', { name: 'PUBG Mobile' })).toBeVisible();
   await expect(page.getByText(/لا توجد باقات مفعّلة بسعر معتمد بالأوقية الجديدة/)).toBeVisible();
   await expect(page.getByRole('link', { name: /اشتر الآن|Buy now/ })).toHaveCount(0);
+});
+
+
+test('storefront has no serious or critical automated accessibility violations', async ({ page }) => {
+  await page.goto('/');
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+
+  const seriousOrCritical = results.violations.filter(
+    (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+  );
+  expect(
+    seriousOrCritical,
+    seriousOrCritical.map((violation) => `${violation.id}: ${violation.help} (${violation.nodes.length} affected nodes)`).join('\n'),
+  ).toEqual([]);
 });
