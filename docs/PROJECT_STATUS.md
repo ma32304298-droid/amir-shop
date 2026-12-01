@@ -60,3 +60,10 @@ Last verified: 2026-11-30 (UTC)
 - Official-source research for Mauritania is documented in `docs/catalog-research-baseline.md`.
 - Midasbuy Senegal/Cameroon and EA Morocco prices are not valid Mauritania prices; Garena and Konami confirm regional price variation.
 - No MRU SKUs or prices are verified, so no package records were created or enabled.
+
+
+## Additional quality gates and pricing correction (2026-12-01)
+- Added an isolated axe accessibility audit using `@axe-core/playwright` to the browser CI; it checks WCAG 2.0/2.1 A/AA tags and gates serious/critical violations. Latest run pending.
+- Added a static regression check that admin package prices are entered, edited, and saved as whole-number MRU directly. Removed the old fixed `1 USD = 50 MRU` conversion from the admin packages form. The catalog must never invent a fixed FX conversion.
+- Added the MRU pricing validator to CI. Latest run pending.
+- No external repository source code was copied; only the official axe integration package is used. The reference project is documented with its license.
