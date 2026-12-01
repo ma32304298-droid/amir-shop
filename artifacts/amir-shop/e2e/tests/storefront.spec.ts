@@ -84,3 +84,12 @@ test('storefront has no serious or critical automated accessibility violations',
     seriousOrCritical.map((violation) => `${violation.id}: ${violation.help} (${violation.nodes.length} affected nodes)`).join('\n'),
   ).toEqual([]);
 });
+
+
+test('deep links to customer orders and admin login render the SPA', async ({ page }) => {
+  await page.goto('/orders');
+  await expect(page.getByRole('link', { name: 'دخول أو إنشاء حساب' })).toBeVisible();
+
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'ADMIN LOGIN' })).toBeVisible();
+});
