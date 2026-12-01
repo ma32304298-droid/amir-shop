@@ -39,7 +39,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Install isolated Playwright test runner
         working-directory: artifacts/amir-shop/e2e
-        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 @axe-core/playwright@4.14.1
       - name: Validate inactive n8n workflow template
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:workflow
