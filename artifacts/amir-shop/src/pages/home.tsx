@@ -95,7 +95,7 @@ export default function Home() {
                 حسابي والطلبات
               </Link>
             </div>
-            <div className="mt-10 flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-3 text-xs sm:text-sm text-slate-400">
+            <div className="mt-10 flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-3 text-xs sm:text-sm text-slate-300">
               <span className="inline-flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-300" /> دفع بمراجعة يدوية</span>
               <span className="inline-flex items-center gap-2"><Zap className="w-4 h-4 text-cyan-300" /> طلب إلكتروني سهل</span>
               <span className="inline-flex items-center gap-2"><Headphones className="w-4 h-4 text-violet-300" /> دعم ومتابعة</span>
@@ -114,7 +114,7 @@ export default function Home() {
             </div>
             <div className="absolute -bottom-3 -right-4 rounded-2xl border border-white/15 bg-[#10101b]/90 backdrop-blur-xl px-4 py-3 shadow-xl">
               <div className="flex items-center gap-2 text-sm font-bold text-white"><Sparkles className="w-4 h-4 text-cyan-300" /> متجر رقمي محلي</div>
-              <div className="text-xs text-slate-400 mt-1">مصمم لموريتانيا 🇲🇷</div>
+              <div className="text-xs text-slate-300 mt-1">مصمم لموريتانيا 🇲🇷</div>
             </div>
           </motion.div>
         </div>
@@ -127,14 +127,14 @@ export default function Home() {
             { icon: CheckCircle2, title: 'مراجعة الدفع', desc: 'كل إثبات يراجعه المتجر' },
             { icon: Clock3, title: 'متابعة الطلب', desc: 'تابع حالة طلبك من حسابك' },
             { icon: Headphones, title: 'مساعدة مباشرة', desc: 'قنوات دعم للعميل' },
-          ].map(({ icon: Icon, title, desc }) => <div key={title} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 md:p-5 flex items-center gap-3"><div className="rounded-xl bg-violet-500/10 p-3 text-violet-300"><Icon className="w-5 h-5" /></div><div><div className="font-bold text-sm text-white">{title}</div><div className="text-xs text-slate-500 mt-1">{desc}</div></div></div>)}
+          ].map(({ icon: Icon, title, desc }) => <div key={title} className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 md:p-5 flex items-center gap-3"><div className="rounded-xl bg-violet-500/10 p-3 text-violet-300"><Icon className="w-5 h-5" /></div><div><div className="font-bold text-sm text-white">{title}</div><div className="text-xs text-slate-300 mt-1">{desc}</div></div></div>)}
         </div>
       </section>
 
       <section className="container mx-auto px-4 py-14">
         <div className="flex items-end justify-between gap-4 mb-7">
-          <div><div className="text-xs tracking-[.25em] text-cyan-300 uppercase mb-2">Explore categories</div><h2 className="text-2xl md:text-3xl font-black text-white">تسوق حسب الفئة</h2><p className="text-sm text-slate-400 mt-2">كل خدمات أمير شوب في مكان واحد</p></div>
-          <span className="hidden sm:inline-flex rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-400">MRU • موريتانيا</span>
+          <div><div className="text-xs tracking-[.25em] text-cyan-300 uppercase mb-2">Explore categories</div><h2 className="text-2xl md:text-3xl font-black text-white">تسوق حسب الفئة</h2><p className="text-sm text-slate-300 mt-2">كل خدمات أمير شوب في مكان واحد</p></div>
+          <span className="hidden sm:inline-flex rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300">MRU • موريتانيا</span>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
           {categoryCards.map(({ title, subtitle, image, icon: Icon, status, href, tone }, i) => (
@@ -154,19 +154,19 @@ export default function Home() {
 
       <section id="games" className="container mx-auto px-4 py-16 scroll-mt-24">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8">
-          <div><div className="text-xs tracking-[.25em] text-violet-300 uppercase mb-2">Game top ups</div><h2 className="text-2xl md:text-3xl font-black text-white">الألعاب</h2><p className="text-sm text-slate-400 mt-2">تظهر الباقات فور اعتماد توفرها وأسعارها بالأوقية</p></div>
-          <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 w-full sm:w-64"><Search className="w-4 h-4 text-slate-500" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="ابحث عن لعبة..." className="bg-transparent outline-none text-sm text-white placeholder:text-slate-600 w-full" /></label>
+          <div><div className="text-xs tracking-[.25em] text-violet-300 uppercase mb-2">Game top ups</div><h2 className="text-2xl md:text-3xl font-black text-white">الألعاب</h2><p className="text-sm text-slate-300 mt-2">تظهر الباقات فور اعتماد توفرها وأسعارها بالأوقية</p></div>
+          <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 w-full sm:w-64"><Search className="w-4 h-4 text-slate-300" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="ابحث عن لعبة..." className="bg-transparent outline-none text-sm text-white placeholder:text-slate-600 w-full" /></label>
         </div>
         {loading ? <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{[1,2,3,4].map(n => <div key={n} className="aspect-[4/5] rounded-2xl bg-white/[0.04] animate-pulse" />)}</div> :
           loadError ? <div role="alert" className="rounded-2xl border border-amber-500/20 bg-amber-500/10 py-10 text-center text-amber-200">{loadError}</div> :
-          filteredGames.length === 0 ? <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-14 text-center text-slate-400">{games.length ? 'لا توجد نتائج مطابقة.' : 'نعمل على تجهيز كتالوج الألعاب. ستظهر الباقات هنا بعد اعتمادها.'}</div> :
+          filteredGames.length === 0 ? <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] py-14 text-center text-slate-300">{games.length ? 'لا توجد نتائج مطابقة.' : 'نعمل على تجهيز كتالوج الألعاب. ستظهر الباقات هنا بعد اعتمادها.'}</div> :
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {filteredGames.map((game, i) => {
               const art = game.image || gameArtwork[game.name.toLowerCase()] || 'catalog/game-memberships.svg';
               const imageSrc = art.startsWith('http') ? art : asset(art);
               return <motion.article key={game.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * .05 }} className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#11111b] shadow-xl transition hover:-translate-y-1 hover:border-violet-400/40">
                 <div className="relative aspect-[4/5] overflow-hidden"><img src={imageSrc} alt={game.name} loading="lazy" decoding="async" className="w-full h-full object-cover transition duration-700 group-hover:scale-105" onError={e => { e.currentTarget.src = asset('catalog/game-memberships.svg'); }} /><div className="absolute inset-0 bg-gradient-to-t from-[#080810] via-transparent to-transparent" /><span className="absolute top-3 right-3 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur">GAME TOP-UP</span></div>
-                <div className="p-4 md:p-5"><h3 className="font-extrabold text-white text-base md:text-lg">{game.name}</h3><p className="text-xs text-slate-500 mt-1">{availableGameIds.has(game.id) ? 'باقات معتمدة ومتاحة' : 'الباقات قيد التجهيز والتحقق'}</p>{availableGameIds.has(game.id) ? <Link href={`/games/${game.id}`} className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-violet-600/90 hover:bg-violet-500 py-3 text-sm font-bold text-white transition">عرض الباقات <ArrowLeft className="w-4 h-4" /></Link> : <span aria-disabled="true" className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-3 text-sm font-bold text-slate-400">قريبًا <Clock3 className="w-4 h-4" /></span>}</div>
+                <div className="p-4 md:p-5"><h3 className="font-extrabold text-white text-base md:text-lg">{game.name}</h3><p className="text-xs text-slate-300 mt-1">{availableGameIds.has(game.id) ? 'باقات معتمدة ومتاحة' : 'الباقات قيد التجهيز والتحقق'}</p>{availableGameIds.has(game.id) ? <Link href={`/games/${game.id}`} className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-violet-600/90 hover:bg-violet-500 py-3 text-sm font-bold text-white transition">عرض الباقات <ArrowLeft className="w-4 h-4" /></Link> : <span aria-disabled="true" className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-3 text-sm font-bold text-slate-300">قريبًا <Clock3 className="w-4 h-4" /></span>}</div>
               </motion.article>;
             })}
           </div>}
@@ -176,8 +176,8 @@ export default function Home() {
         <div className="container mx-auto px-4 text-center max-w-3xl">
           <div className="mx-auto mb-4 w-12 h-12 rounded-2xl bg-cyan-400/10 text-cyan-300 flex items-center justify-center"><Sparkles className="w-6 h-6" /></div>
           <h2 className="text-2xl md:text-3xl font-black text-white">المزيد من المنتجات الرقمية قريبًا</h2>
-          <p className="text-sm md:text-base leading-7 text-slate-400 mt-3">نجهّز اشتراكات التطبيقات، عضويات الألعاب، وبطاقات الهدايا. لن نعرض أي منتج للبيع قبل التأكد من توفره في المنطقة وسعره ومصدره، حتى لا تدفع مقابل باقة غير متاحة.</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs text-slate-400"><span className="rounded-full border border-white/10 px-3 py-2">اشتراكات التطبيقات</span><span className="rounded-full border border-white/10 px-3 py-2">عضويات الألعاب</span><span className="rounded-full border border-white/10 px-3 py-2">بطاقات الهدايا</span><span className="rounded-full border border-white/10 px-3 py-2">أكواد رقمية</span></div>
+          <p className="text-sm md:text-base leading-7 text-slate-300 mt-3">نجهّز اشتراكات التطبيقات، عضويات الألعاب، وبطاقات الهدايا. لن نعرض أي منتج للبيع قبل التأكد من توفره في المنطقة وسعره ومصدره، حتى لا تدفع مقابل باقة غير متاحة.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs text-slate-300"><span className="rounded-full border border-white/10 px-3 py-2">اشتراكات التطبيقات</span><span className="rounded-full border border-white/10 px-3 py-2">عضويات الألعاب</span><span className="rounded-full border border-white/10 px-3 py-2">بطاقات الهدايا</span><span className="rounded-full border border-white/10 px-3 py-2">أكواد رقمية</span></div>
         </div>
       </section>
     </div>
