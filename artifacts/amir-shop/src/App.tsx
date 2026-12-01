@@ -7,6 +7,7 @@ import Home from '@/pages/home';
 import GameDetail from '@/pages/game-detail';
 import OrderForm from '@/pages/order-form';
 import MyOrders from '@/pages/my-orders';
+import OrderDetails from '@/pages/order-details';
 import AdminLogin from '@/pages/admin/login';
 import AdminDashboard from '@/pages/admin/dashboard';
 import AdminGames from '@/pages/admin/games';
@@ -15,6 +16,7 @@ import AdminOrders from '@/pages/admin/orders';
 import NotFound from '@/pages/not-found';
 import AccountPage from '@/pages/account';
 import AdminPayments from '@/pages/admin/payments';
+import AdminCustomers from '@/pages/admin/customers';
 import AdminBootstrap from '@/pages/admin/bootstrap';
 import '@/lib/i18n';
 
@@ -25,6 +27,7 @@ function MainRouter() {
     <Shell>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/orders/:id" component={OrderDetails} />
         <Route path="/orders" component={MyOrders} />
         <Route path="/account" component={AccountPage} />
         <Route path="/games/:id" component={GameDetail} />
@@ -38,6 +41,7 @@ function MainRouter() {
         <Route path="/admin/packages" component={AdminPackages} />
         <Route path="/admin/orders" component={AdminOrders} />
         <Route path="/admin/payments" component={AdminPayments} />
+        <Route path="/admin/customers" component={AdminCustomers} />
         
         <Route component={NotFound} />
       </Switch>
