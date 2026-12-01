@@ -53,3 +53,14 @@ This plan translates the useful product and engineering patterns from the review
 - Preserve existing Supabase data, historical orders and payment-proof objects.
 - Do not run migrations against production, merge pull requests or deploy without a separate review.
 - Never display fabricated products, regional availability, receiving account details or prices.
+
+
+## Additional high-star projects reviewed (2026-12-01)
+
+| Project | Approx. GitHub stars | License | Proposed use | Decision |
+|---|---:|---|---|---|
+| `vitest-dev/vitest` | 17.4k | MIT | Add unit tests for pure business rules (MRU pricing, package validation, status transitions) alongside Playwright E2E | Recommended next testing layer; installation requires lockfile/catalog update and CI validation |
+| `vite-pwa/vite-plugin-pwa` | 4.3k | MIT | Installable Android-friendly PWA, app icon/manifest, offline shell and static asset caching | Strong feature candidate, but defer caching until service-worker rules explicitly exclude Supabase auth/API, checkout, payment proofs, and personalized order pages |
+| `dequelabs/axe-core` + `@axe-core/playwright` | 7.9k engine stars | MPL-2.0 | Automated accessibility smoke tests | Integrated in isolated E2E CI; no source code copied |
+
+The app already includes popular components/tools from the existing stack (TanStack Query, React Hook Form, Zod, Lucide, Recharts, Wouter, and i18next); avoid adding overlapping packages. Stars are a signal of adoption, not a guarantee of quality. Verify exact current stars, release/compatibility, license and lockfile before adopting any new dependency.
