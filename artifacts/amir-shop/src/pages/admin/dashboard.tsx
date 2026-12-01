@@ -65,7 +65,7 @@ export default function AdminDashboard() {
           .select('id,currency,status,created_at,total_amount,customer_identifier,games(name),packages(name,amount)')
           .gte('created_at', since)
           .order('created_at', { ascending: false })
-          .limit(500),
+          .range(0, 999),
         supabase.from('packages').select('*', { count: 'exact', head: true }).eq('active', true),
         supabase.from('payment_methods').select('*', { count: 'exact', head: true }).eq('active', true),
         supabase.from('payment_accounts').select('*', { count: 'exact', head: true }).eq('is_active', true),
@@ -73,7 +73,19 @@ export default function AdminDashboard() {
       const firstError = totalError || pendingError || completedError || gamesError || packagesError || ordersError || activePackagesError || activePaymentMethodsError || activePaymentAccountsError;
       if (firstError) throw firstError;
 
-      const rows = (orders || []) as unknown as OrderRow[];
+      const recentRows = [...((orders || []) as unknown as OrderRow[])];
+      if (recentRows.length === 1000) {
+        for (let offset = 1000; offset < 5000; offset += 1000) {
+          const { data: batch, error: batchError } = await supabase.from('orders')
+            .select('id,currency,status,created_at,total_amount,customer_identifier,games(name),packages(name,amount)')
+            .gte('created_at', since).order('created_at', { ascending: false }).range(offset, offset + 999);
+          if (batchError) throw batchError;
+          const chunk = (batch || []) as unknown as OrderRow[];
+          recentRows.push(...chunk);
+          if (chunk.length < 1000) break;
+        }
+      }
+      const rows = recentRows;
       const completedMRU = rows.filter(row => row.status === 'completed' && row.currency === 'MRU');
       setStats({
         totalOrders: totalOrders || 0,
@@ -115,7 +127,7 @@ export default function AdminDashboard() {
   ], [stats]);
 
   const statusLabel: Record<string, string> = {
-    pending: 'قيد المراجعة', processing: 'قيد التنفيذ',
+    pending: 'قيد المراجعة', paid: 'تم تأكيد الدفع', processing: 'قيد التنفيذ',
     completed: 'مكتمل', cancelled: 'ملغي', rejected: 'مرفوض',
   };
 
