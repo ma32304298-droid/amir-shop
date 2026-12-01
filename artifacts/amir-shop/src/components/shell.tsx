@@ -36,7 +36,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="container mx-auto px-4 h-[72px] flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-400/30 bg-violet-500/10 text-violet-300 shadow-[0_0_25px_rgba(124,58,237,.15)]"><Gamepad2 className="w-6 h-6" /></span>
-            <span className="font-black text-lg tracking-[.12em] text-white">AMIR<span className="text-violet-400">SHOP</span><small className="block text-[9px] tracking-normal font-medium text-slate-500 mt-0.5">DIGITAL STORE • MAURITANIA</small></span>
+            <span className="font-black text-lg tracking-[.12em] text-white">AMIR<span className="text-violet-400">SHOP</span><small className="block text-[9px] tracking-normal font-medium text-slate-400 mt-0.5">DIGITAL STORE • MAURITANIA</small></span>
           </Link>
           <nav className="hidden md:flex items-center gap-8">
             {navLinks.map(link => <Link key={link.href} href={link.href} className={`text-sm font-semibold transition-colors hover:text-cyan-300 ${location === link.href ? 'text-cyan-300' : 'text-slate-400'}`}>{link.label}</Link>)}
@@ -58,9 +58,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <footer className="border-t border-white/[0.08] bg-[#08080e] py-10 mt-auto">
         <div className="container mx-auto px-4">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
-            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300"><Gamepad2 className="w-6 h-6" /></span><div><div className="font-black tracking-widest text-white">AMIR<span className="text-violet-400">SHOP</span></div><p className="text-xs text-slate-500 mt-1">متجر أمير الرقمي الموريتاني 🇲🇷</p></div></div>
-            <div className="flex items-center gap-5 text-xs text-slate-500"><Link href="/" className="hover:text-white">الرئيسية</Link><Link href="/orders" className="hover:text-white">طلباتي</Link><Link href="/account" className="hover:text-white">حسابي</Link></div>
-            <p className="text-xs text-slate-600">© {new Date().getFullYear()} Amir Shop. جميع الحقوق محفوظة.</p>
+            <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300"><Gamepad2 className="w-6 h-6" /></span><div><div className="font-black tracking-widest text-white">AMIR<span className="text-violet-400">SHOP</span></div><p className="text-xs text-slate-400 mt-1">متجر أمير الرقمي الموريتاني 🇲🇷</p></div></div>
+            <div className="flex items-center gap-5 text-xs text-slate-400"><Link href="/" className="hover:text-white">الرئيسية</Link><Link href="/orders" className="hover:text-white">طلباتي</Link><Link href="/account" className="hover:text-white">حسابي</Link></div>
+            <p className="text-xs text-slate-400">© {new Date().getFullYear()} Amir Shop. جميع الحقوق محفوظة.</p>
           </div>
         </div>
       </footer>
