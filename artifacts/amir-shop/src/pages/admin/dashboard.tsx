@@ -39,6 +39,13 @@ export default function AdminDashboard() {
   const [error, setError] = useState('');
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [readiness, setReadiness] = useState({ activePackages: 0, activePaymentMethods: 0, activePaymentAccounts: 0 });
+  const [systemHealth, setSystemHealth] = useState<{
+    status: string;
+    checked_at: string;
+    readiness: string;
+    counts: Record<string, number | null>;
+    unavailable_checks: string[];
+  } | null>(null);
 
   const loadDashboard = async () => {
     setLoading(true);
@@ -97,6 +104,8 @@ export default function AdminDashboard() {
       });
       setRecentOrders(rows.slice(0, 6));
       setReadiness({ activePackages: activePackages || 0, activePaymentMethods: activePaymentMethods || 0, activePaymentAccounts: activePaymentAccounts || 0 });
+      const { data: healthData, error: healthError } = await supabase.functions.invoke('admin-system-health');
+      if (!healthError && healthData) setSystemHealth(healthData);
 
       const days = Array.from({ length: 7 }, (_, index) => {
         const date = startOfDay(subDays(new Date(), 6 - index));
@@ -117,6 +126,24 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => { void loadDashboard(); }, []);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('amir-shop-admin-dashboard-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, () => {
+        void loadDashboard();
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'order_status_history' }, () => {
+        void loadDashboard();
+      })
+      .subscribe();
+
+    const fallback = window.setInterval(() => void loadDashboard(), 60_000);
+    return () => {
+      window.clearInterval(fallback);
+      void supabase.removeChannel(channel);
+    };
+  }, []);
 
   const statCards = useMemo(() => [
     { label: 'إجمالي الطلبات', value: stats.totalOrders, icon: ShoppingCart, tone: 'text-violet-300', bg: 'bg-violet-500/10', border: 'border-violet-500/20' },
@@ -172,6 +199,43 @@ export default function AdminDashboard() {
             ))}
           </div>
           {(readiness.activePackages === 0 || readiness.activePaymentMethods === 0 || readiness.activePaymentAccounts === 0) && !loading && <p className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-sm text-amber-200">المتجر لا يزال غير جاهز للبيع. أضف باقات موثقة وأسعار MRU، ثم طرق الدفع وحسابات الاستقبال الحقيقية. لا يُفعّل البيع تلقائيًا.</p>}
+        </section>
+
+        <section className="rounded-2xl border border-cyan-500/20 bg-[#11111b] p-5 md:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 className="font-bold text-white">مركز صحة النظام</h2>
+              <p className="mt-1 text-xs text-slate-500">فحص محمي من الخادم لحالة الكتالوج والدفع والطلبات.</p>
+            </div>
+            <span className={systemHealth?.status === 'ok' ? 'text-xs text-emerald-300' : 'text-xs text-amber-300'}>
+              {systemHealth ? (systemHealth.status === 'ok' ? 'الاتصال سليم' : 'بعض الفحوصات غير متاحة') : 'بانتظار الفحص'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              ['الطلبات', 'total_orders'],
+              ['طلبات معلّقة', 'pending_orders'],
+              ['إثباتات تنتظر المراجعة', 'pending_payment_proofs'],
+              ['العملاء', 'customers'],
+              ['الألعاب', 'games'],
+              ['باقات MRU النشطة', 'active_mru_packages'],
+              ['طرق الدفع النشطة', 'active_payment_methods'],
+              ['حسابات الاستقبال', 'active_receiving_accounts'],
+            ].map(([label, key]) => (
+              <div key={key} className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+                <p className="text-[11px] text-slate-500">{label}</p>
+                <p className="mt-1 text-xl font-black text-white">
+                  {systemHealth?.counts?.[key] ?? '—'}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-slate-500">
+            {systemHealth?.readiness === 'checkout_configuration_present'
+              ? 'إعدادات البيع الأساسية موجودة؛ يلزم اختبار الطلب والدفع يدويًا قبل فتح البيع.'
+              : 'يلزم إعداد بيانات المالك الحقيقية: باقات MRU وحسابات استقبال الدفع.'}
+          </p>
+          {systemHealth?.checked_at && <p className="mt-1 text-[10px] text-slate-600">آخر فحص خادمي: {format(new Date(systemHealth.checked_at), 'dd/MM/yyyy HH:mm:ss')}</p>}
         </section>
 
         <section className="grid xl:grid-cols-[1.5fr_1fr] gap-4">
