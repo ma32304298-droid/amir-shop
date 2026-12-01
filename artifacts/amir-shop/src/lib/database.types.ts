@@ -20,6 +20,7 @@ export type Database = {
           token_hash: string
           used: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           token_hash: string
@@ -39,6 +40,7 @@ export type Database = {
           id: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           currency?: string
           dollar_rate?: number
@@ -63,6 +65,7 @@ export type Database = {
           target_table: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -95,6 +98,7 @@ export type Database = {
           max_uses: number | null
           used_count: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -127,6 +131,7 @@ export type Database = {
           image: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           created_at?: string | null
@@ -152,6 +157,7 @@ export type Database = {
           title: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -170,6 +176,48 @@ export type Database = {
         }
         Relationships: []
       }
+      order_status_history: {
+        Row: {
+          change_source: string
+          changed_by: string | null
+          created_at: string
+          id: number
+          new_status: string
+          old_status: string | null
+          order_id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          change_source?: string
+          changed_by?: string | null
+          created_at?: string
+          id?: never
+          new_status: string
+          old_status?: string | null
+          order_id: number
+          user_id: string
+        }
+        Update: {
+          change_source?: string
+          changed_by?: string | null
+          created_at?: string
+          id?: never
+          new_status?: string
+          old_status?: string | null
+          order_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           created_at: string
@@ -186,6 +234,7 @@ export type Database = {
           user_id: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -256,6 +305,7 @@ export type Database = {
           product_type: string | null
           sort_order: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           amount: string
@@ -307,6 +357,7 @@ export type Database = {
           qr_image: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_name: string
           account_number?: string | null
@@ -346,6 +397,7 @@ export type Database = {
           id: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           account_info?: string | null
           active?: boolean
@@ -377,6 +429,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -430,6 +483,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ban_reason?: string | null
           created_at?: string | null
@@ -460,6 +514,7 @@ export type Database = {
           updated_at: string | null
           usd_rate: number
         }
+        ComputedFields: never
         Insert: {
           id?: never
           updated_at?: string | null
