@@ -43,6 +43,9 @@ jobs:
       - name: Validate inactive n8n workflow template
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:workflow
+      - name: Validate MRU-only package pricing
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:pricing
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
