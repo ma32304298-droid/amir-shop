@@ -1,0 +1,9 @@
+{
+  "name": "amir-shop-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "validate:workflow": "node validate-workflow.mjs",
+    "validate:pricing": "node validate-pricing.mjs"
+  }
+}

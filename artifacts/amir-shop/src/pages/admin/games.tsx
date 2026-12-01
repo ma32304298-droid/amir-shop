@@ -72,11 +72,11 @@ export default function AdminGames() {
       if (editingId) {
         const { error } = await supabase.from('games').update(payload).eq('id', editingId);
         if (error) throw error;
-        toast.success('Game updated successfully');
+        toast.success('تم تحديث اللعبة بنجاح');
       } else {
         const { error } = await supabase.from('games').insert(payload);
         if (error) throw error;
-        toast.success('Game added successfully');
+        toast.success('تمت إضافة اللعبة بنجاح');
       }
       closeModal();
       fetchGames();
@@ -92,7 +92,7 @@ export default function AdminGames() {
     try {
       const { error } = await supabase.from('games').delete().eq('id', id);
       if (error) throw error;
-      toast.success('Game deleted successfully');
+      toast.success('تم حذف اللعبة بنجاح');
       fetchGames();
     } catch (error: any) {
       toast.error(error.message);
@@ -121,10 +121,10 @@ export default function AdminGames() {
               <table className="w-full text-sm text-left">
                 <thead className="bg-white/5 text-muted-foreground uppercase text-xs">
                   <tr>
-                    <th className="px-6 py-4 w-20">Image</th>
-                    <th className="px-6 py-4">Name</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                    <th className="px-6 py-4 w-20">الصورة</th>
+                    <th className="px-6 py-4">اسم اللعبة</th>
+                    <th className="px-6 py-4">الحالة</th>
+                    <th className="px-6 py-4 text-right">الإجراءات</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
@@ -133,7 +133,7 @@ export default function AdminGames() {
                       <td className="px-6 py-4">
                         <div className="w-12 h-12 rounded overflow-hidden bg-white/5 flex items-center justify-center">
                           {game.image ? (
-                            <img src={game.image} alt="" className="w-full h-full object-cover" />
+                            <img src={game.image.startsWith("http") ? game.image : `${import.meta.env.BASE_URL}${(game.image.startsWith('/') ? game.image.slice(1) : game.image)}`} alt="" loading="lazy" className="w-full h-full object-cover" />
                           ) : (
                             <ImageIcon className="w-6 h-6 text-white/20" />
                           )}
@@ -144,7 +144,7 @@ export default function AdminGames() {
                       </td>
                       <td className="px-6 py-4">
                         <span className={`px-2 py-1 rounded text-xs font-medium ${game.active ? 'bg-green-500/20 text-green-500' : 'bg-white/10 text-white/50'}`}>
-                          {game.active ? 'Active' : 'Inactive'}
+                          {game.active ? 'نشطة' : 'متوقفة'}
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -160,7 +160,7 @@ export default function AdminGames() {
                     </tr>
                   ))}
                   {games.length === 0 && (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-muted-foreground">No games found.</td></tr>
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-muted-foreground">لا توجد ألعاب مسجلة.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -185,7 +185,7 @@ export default function AdminGames() {
                   value={formData.name}
                   onChange={e => setFormData({...formData, name: e.target.value})}
                   className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-primary"
-                  placeholder="e.g. PUBG Mobile"
+                  placeholder="مثال: PUBG Mobile"
                 />
               </div>
               
@@ -195,11 +195,11 @@ export default function AdminGames() {
                   value={formData.image}
                   onChange={e => setFormData({...formData, image: e.target.value})}
                   className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-primary"
-                  placeholder="https://..."
+                  placeholder="catalog/pubg-mobile.svg أو رابط صورة"
                 />
                 {formData.image && (
                   <div className="mt-2 w-16 h-16 rounded overflow-hidden border border-white/10">
-                    <img src={formData.image} alt="" className="w-full h-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />
+                    <img src={formData.image.startsWith("http") ? formData.image : `${import.meta.env.BASE_URL}${formData.image.startsWith("/") ? formData.image.slice(1) : formData.image}`} alt="معاينة صورة اللعبة" loading="lazy" className="w-full h-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />
                   </div>
                 )}
               </div>

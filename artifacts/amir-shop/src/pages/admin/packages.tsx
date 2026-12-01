@@ -4,7 +4,7 @@ import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { AdminLayout } from '@/components/admin-layout';
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/lib/database.types';
-import { Plus, Edit2, Trash2, X, Loader2 } from 'lucide-react';
+import { Plus, Edit2, Power, X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Package = Database['public']['Tables']['packages']['Row'] & { games: { name: string } | null };
@@ -66,7 +66,7 @@ export default function AdminPackages() {
         name: pkg.name,
         amount: pkg.amount,
         price: pkg.price ?? 0,
-        currency: pkg.currency || 'MRU',
+        currency: 'MRU',
         description: pkg.description || '',
         active: pkg.active ?? true,
       });
@@ -93,6 +93,7 @@ export default function AdminPackages() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.game_id) { toast.error('اختر اللعبة'); return; }
+    if (!Number.isFinite(formData.price) || formData.price <= 0 || !Number.isInteger(formData.price)) { toast.error('أدخل سعر الباقة بالأوقية الجديدة (MRU) كعدد صحيح'); return; }
     
     setSubmitting(true);
     const payload = {
@@ -100,7 +101,8 @@ export default function AdminPackages() {
       name: formData.name,
       amount: formData.amount,
       price: formData.price,
-      currency: formData.currency,
+      currency: 'MRU',
+      product_type: 'currency',
       description: formData.description || null,
       active: formData.active,
     };
@@ -124,15 +126,25 @@ export default function AdminPackages() {
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this package?')) return;
+  // Keep package rows as historical references for existing orders.
+  // Retiring a package is a soft deactivation, never a destructive delete.
+  const handleToggleActive = async (pkg: Package) => {
+    const nextActive = !(pkg.active ?? false);
+    const message = nextActive
+      ? 'هل تريد إعادة تفعيل هذه الباقة؟'
+      : 'سيتم إيقاف ظهور الباقة للشراء، مع الاحتفاظ بها للطلبات السابقة. هل تريد المتابعة؟';
+    if (!confirm(message)) return;
+
     try {
-      const { error } = await supabase.from('packages').delete().eq('id', id);
+      const { error } = await supabase
+        .from('packages')
+        .update({ active: nextActive })
+        .eq('id', pkg.id);
       if (error) throw error;
-      toast.success('Package deleted successfully');
-      fetchData();
+      toast.success(nextActive ? 'تمت إعادة تفعيل الباقة' : 'تم إيقاف الباقة مع حفظ سجلها');
+      await fetchData();
     } catch (error: any) {
-      toast.error(error.message);
+      toast.error(error.message || 'تعذر تحديث حالة الباقة');
     }
   };
 
@@ -200,8 +212,8 @@ export default function AdminPackages() {
                           <button onClick={() => openModal(pkg)} className="p-2 hover:bg-white/10 rounded-lg text-blue-400 transition-colors">
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          <button onClick={() => handleDelete(pkg.id)} className="p-2 hover:bg-white/10 rounded-lg text-red-400 transition-colors">
-                            <Trash2 className="w-4 h-4" />
+                          <button onClick={() => handleToggleActive(pkg)} title={pkg.active ? 'إيقاف الباقة دون حذفها' : 'إعادة تفعيل الباقة'} aria-label={pkg.active ? 'إيقاف الباقة' : 'إعادة تفعيل الباقة'} className={`p-2 hover:bg-white/10 rounded-lg transition-colors ${pkg.active ? 'text-amber-400' : 'text-emerald-400'}`}>
+                            <Power className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
@@ -252,12 +264,13 @@ export default function AdminPackages() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1 text-white/80">{t('admin.packages.price')}</label>
-                  <input type="number" step="0.01" required value={formData.price} onChange={e => setFormData({...formData, price: parseFloat(e.target.value)})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
+                  <label className="block text-sm font-medium mb-1 text-white/80">سعر الباقة بالأوقية الجديدة (MRU)</label>
+                  <input type="number" min="1" step="1" required value={formData.price} onChange={e => setFormData({...formData, price: parseFloat(e.target.value)})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
+                  <p className="mt-1 text-xs text-cyan-300">أدخل السعر النهائي مباشرة؛ لا توجد تحويلات USD أو سعر صرف ثابت.</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1 text-white/80">{t('admin.packages.currency')}</label>
-                  <input required value={formData.currency} onChange={e => setFormData({...formData, currency: e.target.value})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
+                  <div className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-cyan-300 font-bold">MRU — الأوقية الجديدة فقط</div>
                 </div>
               </div>
 
