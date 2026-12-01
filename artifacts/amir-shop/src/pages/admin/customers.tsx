@@ -1,0 +1,167 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { AdminLayout } from '@/components/admin-layout';
+import { supabase } from '@/lib/supabase';
+import { Search, RefreshCw, Users, ShoppingBag, Banknote, Phone, CalendarDays, ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react';
+
+type OrderCustomerRow = {
+  id: number;
+  user_id: string;
+  customer_identifier: string | null;
+  whatsapp: string | null;
+  created_at: string;
+  total_amount: number | null;
+  currency: string | null;
+  status: string;
+};
+
+type Customer = {
+  key: string;
+  identifier: string;
+  whatsapp: string;
+  orderCount: number;
+  completedCount: number;
+  completedSpendMRU: number;
+  lastOrderAt: string;
+};
+
+const PAGE_SIZE = 12;
+const formatMoney = (amount: number) => `${Math.round(amount).toLocaleString('fr-FR')} أوقية`;
+const formatDate = (value: string) => new Intl.DateTimeFormat('ar-MR', { dateStyle: 'medium' }).format(new Date(value));
+
+export default function AdminCustomers() {
+  useAdminAuth();
+  const [rows, setRows] = useState<OrderCustomerRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+
+  const loadCustomers = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const collected: OrderCustomerRow[] = [];
+      const batchSize = 1000;
+      for (let offset = 0; offset < 5000; offset += batchSize) {
+        const { data, error: queryError } = await supabase
+          .from('orders')
+          .select('id,user_id,customer_identifier,whatsapp,created_at,total_amount,currency,status')
+          .order('created_at', { ascending: false })
+          .range(offset, offset + batchSize - 1);
+        if (queryError) throw queryError;
+        const batch = (data || []) as OrderCustomerRow[];
+        collected.push(...batch);
+        if (batch.length < batchSize) break;
+      }
+      setRows(collected);
+    } catch (cause) {
+      console.error('Customer workspace load failed:', cause);
+      setError('تعذر تحميل بيانات العملاء. تحقق من صلاحيات المشرف والاتصال ثم أعد المحاولة.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { void loadCustomers(); }, []);
+
+  const customers = useMemo(() => {
+    const grouped = new Map<string, Customer>();
+    for (const row of rows) {
+      const identifier = row.customer_identifier?.trim() || '';
+      const whatsapp = row.whatsapp?.trim() || '';
+      const key = row.user_id ? `user:${row.user_id}` : whatsapp ? `wa:${whatsapp}` : identifier ? `id:${identifier.toLowerCase()}` : `order:${row.id}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.orderCount += 1;
+        if (row.status === 'completed') {
+          existing.completedCount += 1;
+          if (row.currency === 'MRU') existing.completedSpendMRU += Number(row.total_amount || 0);
+        }
+        if (new Date(row.created_at).getTime() > new Date(existing.lastOrderAt).getTime()) existing.lastOrderAt = row.created_at;
+      } else {
+        grouped.set(key, {
+          key,
+          identifier: identifier || 'غير مسجل',
+          whatsapp,
+          orderCount: 1,
+          completedCount: row.status === 'completed' ? 1 : 0,
+          completedSpendMRU: row.status === 'completed' && row.currency === 'MRU' ? Number(row.total_amount || 0) : 0,
+          lastOrderAt: row.created_at,
+        });
+      }
+    }
+    return Array.from(grouped.values()).sort((a, b) => new Date(b.lastOrderAt).getTime() - new Date(a.lastOrderAt).getTime());
+  }, [rows]);
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return customers;
+    return customers.filter(customer => customer.identifier.toLowerCase().includes(term) || customer.whatsapp.includes(term));
+  }, [customers, search]);
+
+  useEffect(() => { setPage(1); }, [search]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const completedRevenue = customers.reduce((sum, customer) => sum + customer.completedSpendMRU, 0);
+
+  return (
+    <AdminLayout>
+      <div className="space-y-6" dir="rtl">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • CUSTOMER WORKSPACE</p>
+            <h1 className="text-2xl font-black text-white md:text-3xl">إدارة العملاء</h1>
+            <p className="mt-2 text-sm text-slate-400">ملخص الحسابات المستخرج من الطلبات الموجودة، دون إنشاء ملفات شخصية أو بيانات افتراضية.</p>
+          </div>
+          <button onClick={() => void loadCustomers()} disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-white hover:bg-white/[0.08] disabled:opacity-50">
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> تحديث البيانات
+          </button>
+        </div>
+
+        {error && <div role="alert" className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-200"><AlertCircle className="h-5 w-5 shrink-0" />{error}</div>}
+
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-violet-500/20 bg-[#11111b] p-5"><Users className="mb-3 h-5 w-5 text-violet-300" /><p className="text-sm text-slate-400">عدد حسابات العملاء</p><p className="mt-1 text-2xl font-black text-white">{loading ? '—' : customers.length.toLocaleString('fr-FR')}</p></div>
+          <div className="rounded-2xl border border-cyan-500/20 bg-[#11111b] p-5"><ShoppingBag className="mb-3 h-5 w-5 text-cyan-300" /><p className="text-sm text-slate-400">إجمالي الطلبات</p><p className="mt-1 text-2xl font-black text-white">{loading ? '—' : rows.length.toLocaleString('fr-FR')}</p></div>
+          <div className="rounded-2xl border border-emerald-500/20 bg-[#11111b] p-5"><Banknote className="mb-3 h-5 w-5 text-emerald-300" /><p className="text-sm text-slate-400">مبيعات مكتملة بعملة MRU</p><p className="mt-1 text-2xl font-black text-white">{loading ? '—' : formatMoney(completedRevenue)}</p></div>
+        </section>
+
+        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#11111b]">
+          <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><h2 className="font-bold text-white">قائمة العملاء</h2><p className="mt-1 text-xs text-slate-500">بحث برقم اللاعب أو رقم واتساب</p></div>
+            <label className="flex w-full items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 sm:max-w-xs"><Search className="h-4 w-4 text-slate-500" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث عن عميل..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-600" /></label>
+          </div>
+
+          {loading ? <div className="space-y-3 p-5">{[1,2,3,4].map(item => <div key={item} className="h-16 animate-pulse rounded-xl bg-white/[0.04]" />)}</div> : visible.length === 0 ? <div className="p-12 text-center text-sm text-slate-400">{rows.length ? 'لا توجد نتائج مطابقة للبحث.' : 'لا توجد طلبات بعد، وسيظهر العملاء هنا عند وصول أول طلب.'}</div> : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-right text-sm">
+                <thead className="bg-white/[0.03] text-xs text-slate-500"><tr><th className="px-5 py-4">العميل / المعرّف</th><th className="px-5 py-4">واتساب</th><th className="px-5 py-4">الطلبات</th><th className="px-5 py-4">مكتملة</th><th className="px-5 py-4">إنفاق مكتمل (MRU)</th><th className="px-5 py-4">آخر طلب</th></tr></thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {visible.map(customer => <tr key={customer.key} className="transition hover:bg-white/[0.025]">
+                    <td className="px-5 py-4 font-mono text-white">{customer.identifier}</td>
+                    <td className="px-5 py-4 text-slate-300">{customer.whatsapp ? <span className="inline-flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-slate-500" />{customer.whatsapp}</span> : '—'}</td>
+                    <td className="px-5 py-4 text-white">{customer.orderCount}</td>
+                    <td className="px-5 py-4 text-emerald-300">{customer.completedCount}</td>
+                    <td className="px-5 py-4 font-semibold text-white">{formatMoney(customer.completedSpendMRU)}</td>
+                    <td className="px-5 py-4 text-slate-400"><span className="inline-flex items-center gap-2 whitespace-nowrap"><CalendarDays className="h-3.5 w-3.5" />{formatDate(customer.lastOrderAt)}</span></td>
+                  </tr>)}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
+            <span className="text-xs text-slate-500">{filtered.length.toLocaleString('fr-FR')} عميل</span>
+            <div className="flex items-center gap-2">
+              <button aria-label="الصفحة السابقة" disabled={page <= 1 || loading} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+              <span className="min-w-20 text-center text-xs text-slate-400">صفحة {page} من {pageCount}</span>
+              <button aria-label="الصفحة التالية" disabled={page >= pageCount || loading} onClick={() => setPage(value => Math.min(pageCount, value + 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+            </div>
+          </div>
+        </section>
+        <p className="text-xs leading-6 text-slate-500">ملاحظة: هذه شاشة تشغيلية لأحدث 5,000 طلب كحد أقصى، وتجمع الطلبات حسب حساب العميل. لا تعرض بيانات دفع حساسة، ولا تنشئ خصومات أو أرصدة، ولا تغيّر حالة الطلب أو بيانات العميل.</p>
+      </div>
+    </AdminLayout>
+  );
+}

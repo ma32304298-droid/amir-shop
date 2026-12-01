@@ -48,7 +48,7 @@ test('mobile navigation opens and reaches the customer account page', async ({ p
   await page.getByRole('link', { name: 'حسابي' }).first().click();
 
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole('heading', { name: 'حسابك في أمير شوب' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /مرحبًا بعودتك|أنشئ حسابك/ })).toBeVisible();
 });
 
 test('language control switches the document direction and language', async ({ page }) => {
@@ -91,5 +91,5 @@ test('deep links to customer orders and admin login render the SPA', async ({ pa
   await expect(page.getByRole('link', { name: 'دخول أو إنشاء حساب' })).toBeVisible();
 
   await page.goto('/admin');
-  await expect(page.getByRole('heading', { name: 'ADMIN LOGIN' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'دخول إدارة أمير شوب' })).toBeVisible();
 });

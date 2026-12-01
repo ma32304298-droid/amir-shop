@@ -6,7 +6,7 @@ import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { AdminLayout } from '@/components/admin-layout';
 import { supabase } from '@/lib/supabase';
 import {
-  ShoppingCart, Clock3, CheckCircle2, Gamepad2, Package,
+  ShoppingCart, Clock3, CheckCircle2, Gamepad2, Package, Users,
   Banknote, ArrowUpLeft, RefreshCw, AlertCircle,
 } from 'lucide-react';
 import {
@@ -38,6 +38,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [readiness, setReadiness] = useState({ activePackages: 0, activePaymentMethods: 0, activePaymentAccounts: 0 });
 
   const loadDashboard = async () => {
     setLoading(true);
@@ -51,6 +52,9 @@ export default function AdminDashboard() {
         { count: totalGames, error: gamesError },
         { count: totalPackages, error: packagesError },
         { data: orders, error: ordersError },
+        { count: activePackages, error: activePackagesError },
+        { count: activePaymentMethods, error: activePaymentMethodsError },
+        { count: activePaymentAccounts, error: activePaymentAccountsError },
       ] = await Promise.all([
         supabase.from('orders').select('*', { count: 'exact', head: true }),
         supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
@@ -61,12 +65,27 @@ export default function AdminDashboard() {
           .select('id,currency,status,created_at,total_amount,customer_identifier,games(name),packages(name,amount)')
           .gte('created_at', since)
           .order('created_at', { ascending: false })
-          .limit(500),
+          .range(0, 999),
+        supabase.from('packages').select('*', { count: 'exact', head: true }).eq('active', true),
+        supabase.from('payment_methods').select('*', { count: 'exact', head: true }).eq('active', true),
+        supabase.from('payment_accounts').select('*', { count: 'exact', head: true }).eq('is_active', true),
       ]);
-      const firstError = totalError || pendingError || completedError || gamesError || packagesError || ordersError;
+      const firstError = totalError || pendingError || completedError || gamesError || packagesError || ordersError || activePackagesError || activePaymentMethodsError || activePaymentAccountsError;
       if (firstError) throw firstError;
 
-      const rows = (orders || []) as unknown as OrderRow[];
+      const recentRows = [...((orders || []) as unknown as OrderRow[])];
+      if (recentRows.length === 1000) {
+        for (let offset = 1000; offset < 5000; offset += 1000) {
+          const { data: batch, error: batchError } = await supabase.from('orders')
+            .select('id,currency,status,created_at,total_amount,customer_identifier,games(name),packages(name,amount)')
+            .gte('created_at', since).order('created_at', { ascending: false }).range(offset, offset + 999);
+          if (batchError) throw batchError;
+          const chunk = (batch || []) as unknown as OrderRow[];
+          recentRows.push(...chunk);
+          if (chunk.length < 1000) break;
+        }
+      }
+      const rows = recentRows;
       const completedMRU = rows.filter(row => row.status === 'completed' && row.currency === 'MRU');
       setStats({
         totalOrders: totalOrders || 0,
@@ -77,6 +96,7 @@ export default function AdminDashboard() {
         completedRevenueMRU: completedMRU.reduce((sum, row) => sum + Number(row.total_amount || 0), 0),
       });
       setRecentOrders(rows.slice(0, 6));
+      setReadiness({ activePackages: activePackages || 0, activePaymentMethods: activePaymentMethods || 0, activePaymentAccounts: activePaymentAccounts || 0 });
 
       const days = Array.from({ length: 7 }, (_, index) => {
         const date = startOfDay(subDays(new Date(), 6 - index));
@@ -107,7 +127,7 @@ export default function AdminDashboard() {
   ], [stats]);
 
   const statusLabel: Record<string, string> = {
-    pending: 'قيد المراجعة', processing: 'قيد التنفيذ',
+    pending: 'قيد المراجعة', paid: 'تم تأكيد الدفع', processing: 'قيد التنفيذ',
     completed: 'مكتمل', cancelled: 'ملغي', rejected: 'مرفوض',
   };
 
@@ -135,6 +155,23 @@ export default function AdminDashboard() {
               <div className="mt-1 text-2xl md:text-3xl font-black text-white">{loading ? '—' : value.toLocaleString('fr-FR')}</div>
             </div>
           ))}
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-[#11111b] p-5 md:p-6">
+          <div className="mb-4"><h2 className="font-bold text-white">جاهزية المتجر للبيع</h2><p className="mt-1 text-xs text-slate-500">فحص مباشر للمتطلبات الأساسية؛ لا يتم تفعيل أو إنشاء أي شيء تلقائيًا.</p></div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { label: 'باقات نشطة بأسعار MRU', value: readiness.activePackages, href: '/admin/packages', ready: readiness.activePackages > 0 },
+              { label: 'طرق دفع مفعّلة', value: readiness.activePaymentMethods, href: '/admin/payments', ready: readiness.activePaymentMethods > 0 },
+              { label: 'حسابات استقبال نشطة', value: readiness.activePaymentAccounts, href: '/admin/payments', ready: readiness.activePaymentAccounts > 0 },
+            ].map(item => (
+              <Link key={item.label} href={item.href} className={`rounded-xl border p-4 transition-colors hover:bg-white/[0.04] ${item.ready ? 'border-emerald-500/20 bg-emerald-500/[0.04]' : 'border-amber-500/20 bg-amber-500/[0.04]'}`}>
+                <p className="text-xs text-slate-400">{item.label}</p>
+                <div className="mt-2 flex items-center justify-between gap-2"><strong className="text-2xl text-white">{loading ? '—' : item.value}</strong><span className={item.ready ? 'text-xs text-emerald-300' : 'text-xs text-amber-300'}>{item.ready ? 'جاهز' : 'يحتاج إعداد'}</span></div>
+              </Link>
+            ))}
+          </div>
+          {(readiness.activePackages === 0 || readiness.activePaymentMethods === 0 || readiness.activePaymentAccounts === 0) && !loading && <p className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-sm text-amber-200">المتجر لا يزال غير جاهز للبيع. أضف باقات موثقة وأسعار MRU، ثم طرق الدفع وحسابات الاستقبال الحقيقية. لا يُفعّل البيع تلقائيًا.</p>}
         </section>
 
         <section className="grid xl:grid-cols-[1.5fr_1fr] gap-4">
@@ -168,6 +205,7 @@ export default function AdminDashboard() {
                 { href: '/admin/games', title: 'إدارة الألعاب', detail: 'تفعيل الألعاب وتحديث بياناتها', icon: Gamepad2 },
                 { href: '/admin/packages', title: 'إدارة الباقات', detail: 'تعديل الباقات والأسعار المعتمدة', icon: Package },
                 { href: '/admin/payments', title: 'طرق الدفع', detail: 'إدارة وسائل وحسابات الاستلام', icon: Banknote },
+                { href: '/admin/customers', title: 'إدارة العملاء', detail: 'راجع سجل العملاء وملخص الطلبات', icon: Users },
               ].map(({ href, title, detail, icon: Icon }) => (
                 <Link key={href} href={href} className="group flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition hover:border-violet-400/30 hover:bg-violet-500/[0.05]">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300"><Icon className="h-5 w-5" /></span>
