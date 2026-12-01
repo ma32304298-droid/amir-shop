@@ -1,9 +1,9 @@
 name: CI
 on:
   pull_request:
-  push:
-    branches: [main, 'feature/**']
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -23,20 +23,40 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
-      - name: Smoke test SPA deep links
-        shell: bash
-        run: |
-          cd artifacts/amir-shop
-          pnpm run serve -- --port 4173 > /tmp/amir-shop-preview.log 2>&1 &
-          PREVIEW_PID=$!
-          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
-          for attempt in {1..30}; do
-            if curl -fsS http://127.0.0.1:4173/ -o /tmp/amir-shop-home.html; then break; fi
-            sleep 1
-          done
-          grep -q 'id="root"' /tmp/amir-shop-home.html
-          for route in /account /orders /admin /games/1 /order/1/1 /orders/1; do
-            curl -fsS "http://127.0.0.1:4173$route" -o /tmp/amir-shop-route.html
-            grep -q 'id="root"' /tmp/amir-shop-route.html
-            echo "PASS $route"
-          done
+
+  storefront-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install isolated Playwright test runner
+        working-directory: artifacts/amir-shop/e2e
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 @axe-core/playwright@4.14.1
+      - name: Validate inactive n8n workflow template
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:workflow
+      - name: Validate MRU-only package pricing
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:pricing
+      - name: Install Chromium
+        working-directory: artifacts/amir-shop/e2e
+        run: npx playwright install --with-deps chromium
+      - name: Run storefront browser tests
+        working-directory: artifacts/amir-shop/e2e
+        run: npm test
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amir-shop-playwright-report
+          path: artifacts/amir-shop/e2e/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
