@@ -9,10 +9,7 @@ const games = [
 ];
 
 test.beforeEach(async ({ page }) => {
-  // Mock auth as unauthenticated and keep browser tests deterministic; never access production/local Supabase.
-  await page.route('**/auth/v1/user*', async (route) => {
-    await route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ message: 'Not authenticated', error: 'invalid_token' }) });
-  });
+  // Keep browser tests deterministic and never read or write the production database.
   await page.route('**/rest/v1/games*', async (route) => {
     const url = new URL(route.request().url());
     const idFilter = url.searchParams.get('id');
