@@ -10,6 +10,7 @@ This plan translates the useful product and engineering patterns from the review
 |---|---|---|---|
 | falcolee/e-commerce-dashboard | Admin navigation, product/order/customer tables, filters, role-aware screens | Admin workspace, catalog and order management | Rebuild with the existing stack; enforce authorization in Supabase/RLS, not only in the UI |
 | shadcndashboard/shadcndashboard | Responsive data tables, forms, empty states, dark dashboard components | Consistent admin UI components | Do not replace React 18/Vite or upgrade Tailwind as part of a visual component adaptation |
+| dequelabs/axe-core + `@axe-core/playwright` | WCAG automated accessibility checks embedded in browser tests | CI accessibility smoke audit for storefront | Use the official package; automated coverage is partial and must be supplemented by manual keyboard/screen-reader checks; MPL-2.0 |
 | rainyDayssss/cube-store | Server-authoritative checkout, immutable price snapshots, idempotent order handling, tests | Order lifecycle and checkout hardening | Do not import its seed admin credentials or run its migrations against Amir Shop |
 | TailAdmin/free-react-tailwind-admin-dashboard | Analytics cards, chart layouts, responsive dashboard patterns | Admin analytics and reporting | Adapt components; do not replace the current stack |
 | masondevx/orbynadmin | Useful e-commerce admin information architecture: customers, coupons, invoices, CRM-like views | Customer support, discount management and operational views where justified | Avoid irrelevant inventory/warehouse features for digital products |
@@ -23,6 +24,7 @@ This plan translates the useful product and engineering patterns from the review
 - [x] Add a seven-day completed-sales chart based only on completed MRU orders.
 - [x] Add quick links to orders, games, packages and payment configuration.
 - [ ] Run typecheck/build and review the dashboard against real staging data.
+- [x] Add automated axe accessibility smoke test (serious/critical WCAG A/AA violations gate CI; full run pending).
 
 ### Phase 2 — Catalog and customer experience
 - [ ] Improve catalog search, category navigation, sorting and filters without inventing unavailable SKUs or prices.
