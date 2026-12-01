@@ -40,9 +40,12 @@ export default function AdminOrders() {
   const PAGE_SIZE = 12;
   const filteredOrders = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
-    if (!term) return orders;
-    return orders.filter(order => [String(order.id), order.customer_identifier || '', order.whatsapp || '', order.games?.name || '', order.packages?.name || '', order.status || ''].some(value => String(value).toLowerCase().includes(term)));
-  }, [orders, searchTerm]);
+    return orders.filter(order => {
+      const matchesStatus = filterStatus === 'all' || order.status === filterStatus;
+      const matchesSearch = !term || [String(order.id), order.customer_identifier || '', order.whatsapp || '', order.games?.name || '', order.packages?.name || '', order.status || ''].some(value => String(value).toLowerCase().includes(term));
+      return matchesStatus && matchesSearch;
+    });
+  }, [orders, searchTerm, filterStatus]);
   const pageCount = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
   const visibleOrders = filteredOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const orderCounts = useMemo(() => ({ total: orders.length, pending: orders.filter(order => order.status === 'pending').length, paid: orders.filter(order => order.status === 'paid').length, processing: orders.filter(order => order.status === 'processing').length, completed: orders.filter(order => order.status === 'completed').length }), [orders]);
@@ -67,7 +70,6 @@ export default function AdminOrders() {
           .from('orders')
           .select(`*, games(name), packages(name, amount, price)`)
           .order('created_at', { ascending: false });
-        if (filterStatus !== 'all') query = query.eq('status', filterStatus);
         const { data, error } = await query.range(offset, offset + batchSize - 1);
         if (error) throw error;
         const batch = (data || []) as Order[];
