@@ -81,3 +81,9 @@ Last updated: 2026-11-30
 - Supabase security advisor now reports only the intentional one-time `public.bootstrap_first_admin(text)` SECURITY DEFINER warning plus informational locked-down tables (`admin_bootstrap_tokens`, `audit_logs`). Do not revoke bootstrap execution until the first administrator is established; afterward, revoke it.
 - Live data audit: 5 game rows, 0 active packages, 0 active payment accounts, 0 orders, and 0 administrator profiles. Checkout is intentionally unavailable until the owner adds verified MRU packages, real receiving accounts, and completes first-admin bootstrap.
 - No existing order, customer, or proof rows were deleted or rewritten.
+
+
+## Admin dashboard readiness follow-up (2026-12-01)
+- Added a dashboard checklist with live counts for active packages, active payment methods, and active receiving accounts. It links to the corresponding admin settings and clearly warns when store setup is incomplete. No automatic activation or payment is performed.
+- Removed the legacy USD/50 conversion from this branch's admin package editor; prices are entered directly in whole MRU.
+- Updated CI to run the same build/typecheck, workflow/pricing validators, Playwright and axe accessibility checks as the storefront PR. Latest CI on this head is pending.
