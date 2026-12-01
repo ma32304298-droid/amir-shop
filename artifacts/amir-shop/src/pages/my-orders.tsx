@@ -1,42 +1,201 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
-import { Search, Loader2, PackageX, UserRound } from 'lucide-react';
+import { Search, Loader2, PackageX, UserRound, RefreshCw, AlertCircle, ChevronRight, ChevronLeft, ShoppingBag, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'wouter';
 
 type Order = {
-  id:number; customer_identifier:string; currency:string; total_amount:number;
-  status:string; created_at:string; whatsapp:string|null;
-  games:{name:string}|null; packages:{name:string;amount:string}|null;
+  id: number;
+  customer_identifier: string;
+  currency: string;
+  total_amount: number;
+  status: string;
+  created_at: string;
+  games: { name: string } | null;
+  packages: { name: string; amount: string } | null;
+};
+
+const PAGE_SIZE = 10;
+const statusLabels: Record<string, string> = {
+  pending: 'قيد المراجعة',
+  paid: 'تم تأكيد الدفع',
+  processing: 'قيد التنفيذ',
+  completed: 'مكتمل',
+  cancelled: 'ملغي',
+  rejected: 'مرفوض',
+};
+
+const statusClass = (status: string) => {
+  if (status === 'completed') return 'border-green-500/20 bg-green-500/10 text-green-400';
+  if (status === 'processing' || status === 'paid') return 'border-blue-500/20 bg-blue-500/10 text-blue-400';
+  if (status === 'cancelled' || status === 'rejected') return 'border-red-500/20 bg-red-500/10 text-red-400';
+  return 'border-amber-500/20 bg-amber-500/10 text-amber-400';
 };
 
 export default function MyOrders() {
   const { t } = useTranslation();
-  const [orders,setOrders]=useState<Order[]>([]);
-  const [loading,setLoading]=useState(true);
-  const [signedIn,setSignedIn]=useState(false);
-  const [refreshing,setRefreshing]=useState(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [signedIn, setSignedIn] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
 
-  const loadOrders=async()=>{
+  const loadOrders = async () => {
     setRefreshing(true);
-    const {data:{user}}=await supabase.auth.getUser();
-    setSignedIn(!!user);
-    if(!user){setOrders([]);setLoading(false);setRefreshing(false);return;}
-    const {data,error}=await supabase.from('orders').select('id,customer_identifier,currency,total_amount,status,created_at,whatsapp,games(name),packages(name,amount)').eq('user_id',user.id).order('created_at',{ascending:false});
-    if(error){console.error(error);setOrders([]);}else if(data)setOrders(data as unknown as Order[]);
-    setLoading(false);setRefreshing(false);
+    setError('');
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      setSignedIn(!!user);
+      if (!user) {
+        setOrders([]);
+        return;
+      }
+
+      const collected: Order[] = [];
+      const batchSize = 1000;
+      for (let offset = 0; offset < 5000; offset += batchSize) {
+        const { data, error: queryError } = await supabase
+          .from('orders')
+          .select('id,customer_identifier,currency,total_amount,status,created_at,games(name),packages(name,amount)')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .range(offset, offset + batchSize - 1);
+        if (queryError) throw queryError;
+        const batch = (data || []) as unknown as Order[];
+        collected.push(...batch);
+        if (batch.length < batchSize) break;
+      }
+      setOrders(collected);
+    } catch (cause) {
+      console.error('Could not load customer orders:', cause);
+      setError('تعذر تحميل الطلبات الآن. تحقق من الاتصال ثم حاول مرة أخرى.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
-  useEffect(()=>{loadOrders();},[]);
 
-  const statusColor=(s:string)=>s==='completed'?'bg-green-500/10 text-green-400 border-green-500/20':s==='processing'?'bg-blue-500/10 text-blue-400 border-blue-500/20':s==='cancelled'||s==='rejected'?'bg-red-500/10 text-red-400 border-red-500/20':'bg-amber-500/10 text-amber-400 border-amber-500/20';
+  useEffect(() => { void loadOrders(); }, []);
 
-  return <div className="flex-1 w-full max-w-5xl mx-auto px-4 py-12">
-    <div className="text-center mb-10"><h1 className="text-3xl font-bold text-white mb-3">{t('myOrders.lookupTitle')}</h1><p className="text-muted-foreground">تتبع طلباتك من حسابك بشكل آمن.</p></div>
-    {!signedIn&&!loading&&<div className="max-w-md mx-auto rounded-2xl bg-card border border-white/10 p-8 text-center"><UserRound className="w-10 h-10 mx-auto mb-3 text-primary"/><p className="text-white mb-5">سجّل الدخول حتى نعرض طلباتك الخاصة فقط.</p><Link href="/account" className="inline-block bg-primary px-6 py-3 rounded-xl font-bold text-white">دخول أو إنشاء حساب</Link></div>}
-    {signedIn&&<div className="flex justify-end mb-4"><button onClick={loadOrders} disabled={refreshing} className="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 bg-card text-white">{refreshing?<Loader2 className="w-4 h-4 animate-spin"/>:<Search className="w-4 h-4"/>} تحديث الطلبات</button></div>}
-    {loading&&<div className="py-14 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary"/></div>}
-    {signedIn&&!loading&&orders.length===0&&<div className="text-center py-16 flex flex-col items-center"><PackageX className="w-12 h-12 text-muted-foreground mb-4"/><h3 className="text-xl font-bold text-white mb-2">{t('myOrders.noOrders')}</h3><p className="text-muted-foreground">لم يظهر أي طلب على هذا الحساب بعد.</p></div>}
-    {orders.length>0&&<div className="bg-card border border-white/10 rounded-2xl overflow-hidden shadow-xl"><div className="overflow-x-auto"><table className="w-full text-sm text-left"><thead className="bg-white/5 text-muted-foreground"><tr><th className="px-5 py-4">رقم الطلب</th><th className="px-5 py-4">اللعبة</th><th className="px-5 py-4">الباقة</th><th className="px-5 py-4">معرّف اللاعب</th><th className="px-5 py-4">المبلغ</th><th className="px-5 py-4">التاريخ</th><th className="px-5 py-4">الحالة</th></tr></thead><tbody className="divide-y divide-white/5">{orders.map(o=><tr key={o.id}><td className="px-5 py-4 font-mono">#{o.id}</td><td className="px-5 py-4">{o.games?.name}</td><td className="px-5 py-4">{o.packages?.amount} {o.packages?.name}</td><td className="px-5 py-4 font-mono">{o.customer_identifier}</td><td className="px-5 py-4">{o.total_amount.toLocaleString('fr-FR')} {o.currency}</td><td className="px-5 py-4 text-muted-foreground">{format(new Date(o.created_at),'dd/MM/yyyy HH:mm')}</td><td className="px-5 py-4"><span className={`px-2 py-1 rounded border text-xs ${statusColor(o.status)}`}>{t(`myOrders.status.${o.status}`,o.status)}</span></td></tr>)}</tbody></table></div></div>}
-  </div>;
+  const filteredOrders = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return orders.filter(order => {
+      const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+      const matchesSearch = !term || [
+        String(order.id), order.customer_identifier || '', order.games?.name || '',
+        order.packages?.name || '', order.packages?.amount || '',
+      ].some(value => value.toLowerCase().includes(term));
+      return matchesStatus && matchesSearch;
+    });
+  }, [orders, search, statusFilter]);
+
+  useEffect(() => { setPage(1); }, [search, statusFilter]);
+  const pageCount = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
+  const visibleOrders = filteredOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const completedCount = orders.filter(order => order.status === 'completed').length;
+  const pendingCount = orders.filter(order => order.status === 'pending' || order.status === 'paid' || order.status === 'processing').length;
+
+  return (
+    <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-10" dir="rtl">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • ORDER TRACKING</p>
+          <h1 className="text-3xl font-black text-white">{t('myOrders.lookupTitle')}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">تابع حالة مشترياتك وسجل طلباتك من حسابك بشكل آمن.</p>
+        </div>
+        {signedIn && (
+          <button onClick={() => void loadOrders()} disabled={refreshing} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-card px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> تحديث الطلبات
+          </button>
+        )}
+      </div>
+
+      {!signedIn && !loading && (
+        <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-card p-8 text-center">
+          <UserRound className="mx-auto mb-3 h-10 w-10 text-primary" />
+          <p className="mb-5 text-white">سجّل الدخول حتى نعرض طلباتك الخاصة فقط.</p>
+          <Link href="/account" className="inline-block rounded-xl bg-primary px-6 py-3 font-bold text-white">دخول أو إنشاء حساب</Link>
+        </div>
+      )}
+
+      {loading && <div className="flex justify-center py-14"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
+
+      {signedIn && error && (
+        <div role="alert" className="mb-5 flex flex-col gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-200 sm:flex-row sm:items-center sm:justify-between">
+          <span className="flex items-center gap-2"><AlertCircle className="h-5 w-5 shrink-0" />{error}</span>
+          <button onClick={() => void loadOrders()} disabled={refreshing} className="rounded-lg border border-amber-400/20 px-3 py-2 font-semibold disabled:opacity-50">إعادة المحاولة</button>
+        </div>
+      )}
+
+      {signedIn && !loading && !error && (
+        <>
+          <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-white/10 bg-card p-4"><ShoppingBag className="mb-2 h-5 w-5 text-violet-300" /><p className="text-xs text-muted-foreground">إجمالي الطلبات</p><p className="mt-1 text-2xl font-black text-white">{orders.length}</p></div>
+            <div className="rounded-2xl border border-white/10 bg-card p-4"><Loader2 className="mb-2 h-5 w-5 text-amber-300" /><p className="text-xs text-muted-foreground">طلبات قيد المتابعة</p><p className="mt-1 text-2xl font-black text-white">{pendingCount}</p></div>
+            <div className="col-span-2 rounded-2xl border border-white/10 bg-card p-4 sm:col-span-1"><PackageX className="mb-2 h-5 w-5 text-emerald-300" /><p className="text-xs text-muted-foreground">طلبات مكتملة</p><p className="mt-1 text-2xl font-black text-white">{completedCount}</p></div>
+          </section>
+
+          {orders.length > 0 && (
+            <section className="mb-4 flex flex-col gap-3 rounded-2xl border border-white/10 bg-card p-4 sm:flex-row">
+              <label className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5">
+                <Search className="h-4 w-4 text-slate-500" />
+                <input value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث برقم الطلب أو اللعبة أو الباقة..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500" />
+              </label>
+              <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="تصفية حسب حالة الطلب" className="rounded-xl border border-white/10 bg-[#11111b] px-3 py-2.5 text-sm text-white">
+                <option value="all">كل الحالات</option>
+                <option value="pending">قيد المراجعة</option>
+                <option value="paid">تم تأكيد الدفع</option>
+                <option value="processing">قيد التنفيذ</option>
+                <option value="completed">مكتمل</option>
+                <option value="cancelled">ملغي</option>
+                <option value="rejected">مرفوض</option>
+              </select>
+            </section>
+          )}
+
+          {orders.length === 0 ? (
+            <div className="flex flex-col items-center py-16 text-center"><PackageX className="mb-4 h-12 w-12 text-muted-foreground" /><h3 className="mb-2 text-xl font-bold text-white">{t('myOrders.noOrders')}</h3><p className="text-muted-foreground">لم يظهر أي طلب على هذا الحساب بعد.</p><Link href="/" className="mt-5 rounded-xl bg-primary px-5 py-3 font-bold text-white">تصفح المتجر</Link></div>
+          ) : filteredOrders.length === 0 ? (
+            <div className="rounded-2xl border border-white/10 bg-card p-10 text-center text-sm text-muted-foreground">لا توجد طلبات تطابق البحث أو الحالة المحددة.</div>
+          ) : (
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-card shadow-xl">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] text-right text-sm">
+                  <thead className="bg-white/5 text-xs text-muted-foreground"><tr><th className="px-5 py-4">رقم الطلب</th><th className="px-5 py-4">اللعبة</th><th className="px-5 py-4">الباقة</th><th className="px-5 py-4">معرّف اللاعب</th><th className="px-5 py-4">المبلغ</th><th className="px-5 py-4">التاريخ</th><th className="px-5 py-4">الحالة</th><th className="px-5 py-4">التفاصيل</th></tr></thead>
+                  <tbody className="divide-y divide-white/5">
+                    {visibleOrders.map(order => (
+                      <tr key={order.id} className="transition hover:bg-white/[.025]">
+                        <td className="px-5 py-4 font-mono text-white">#{order.id}</td>
+                        <td className="px-5 py-4 text-slate-200">{order.games?.name || '—'}</td>
+                        <td className="px-5 py-4 text-slate-200">{order.packages?.amount} {order.packages?.name}</td>
+                        <td className="px-5 py-4 font-mono text-slate-300">{order.customer_identifier}</td>
+                        <td className="px-5 py-4 font-semibold text-white">{Number(order.total_amount || 0).toLocaleString('fr-FR')} {order.currency}</td>
+                        <td className="whitespace-nowrap px-5 py-4 text-slate-400">{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm')}</td>
+                        <td className="px-5 py-4"><span className={`whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-semibold ${statusClass(order.status)}`}>{statusLabels[order.status] || t(`myOrders.status.${order.status}`, order.status)}</span></td>
+                        <td className="px-5 py-4"><Link href={`/orders/${order.id}`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"><Eye className="h-3.5 w-3.5" /> التفاصيل</Link></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
+                <span className="text-xs text-muted-foreground">{filteredOrders.length} طلب مطابق</span>
+                <div className="flex items-center gap-2">
+                  <button aria-label="الصفحة السابقة" disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+                  <span className="min-w-20 text-center text-xs text-slate-400">صفحة {page} من {pageCount}</span>
+                  <button aria-label="الصفحة التالية" disabled={page >= pageCount} onClick={() => setPage(value => Math.min(pageCount, value + 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+                </div>
+              </div>
+            </div>
+          )}
+          <p className="mt-4 text-xs leading-6 text-slate-500">تظهر هنا طلبات الحساب المسجّل دخوله فقط. إذا كان لديك استفسار عن طلب، احتفظ برقم الطلب عند التواصل مع المتجر.</p>
+        </>
+      )}
+    </div>
+  );
 }
