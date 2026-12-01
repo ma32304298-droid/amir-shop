@@ -14,7 +14,7 @@ Last verified: 2026-11-30 (UTC)
 - Games in scope: PUBG Mobile, Free Fire, eFootball, FC Mobile.
 - Category cards include game top-ups, game memberships, app subscriptions, and gift cards/codes. Unverified products remain clearly marked as coming soon.
 - Customer prices must be MRU only.
-- Pricing baseline owner-approved earlier: official USD price × fixed 50 MRU/USD, rounded up. No hidden margin, fake SKU, or unverified regional price.
+- No fixed USD/MRU conversion is used. Customer-facing prices are integer MRU entered and verified by the owner against an official Mauritania-eligible source; do not infer prices from another country or currency.
 - Metadata was updated from the stale Replit placeholder to Arabic Mauritania store metadata.
 
 ## Live Supabase audit (read-only)
@@ -63,7 +63,7 @@ Last verified: 2026-11-30 (UTC)
 
 
 ## Additional quality gates and pricing correction (2026-12-01)
-- Added an isolated axe accessibility audit using `@axe-core/playwright` to the browser CI; it checks WCAG 2.0/2.1 A/AA tags and gates serious/critical violations. Latest run pending.
+- Added an isolated axe accessibility audit using `@axe-core/playwright` to the browser CI; it checks WCAG 2.0/2.1 A/AA tags and gates serious/critical violations. A later run passed after contrast fixes; verify the latest head separately.
 - Added a static regression check that admin package prices are entered, edited, and saved as whole-number MRU directly. Removed the old fixed `1 USD = 50 MRU` conversion from the admin packages form. The catalog must never invent a fixed FX conversion.
 - Added the MRU pricing validator to CI. Latest run pending.
 - No external repository source code was copied; only the official axe integration package is used. The reference project is documented with its license.
@@ -73,3 +73,10 @@ Last verified: 2026-11-30 (UTC)
 - PR #2's six-test Playwright run on `10adf2b9` is green, including deep-link smoke coverage. A subsequent commit adds explicit unauthenticated Supabase auth mocking; its CI run is pending.
 - The old fixed USD conversion has been removed from the package admin editor and guarded by a regression check.
 - Axe initially reported low-contrast muted text; the muted theme and storefront labels were brightened, and the next axe run passed.
+
+
+## Current security audit (2026-12-01)
+- Read-only Supabase security checks report one warning: `public.bootstrap_first_admin(text)` is a `SECURITY DEFINER` function executable by authenticated users. This is part of the first-admin bootstrap path and must be reviewed before launch; after the owner completes bootstrap, revoke public/anon/authenticated execute privileges and verify the function can no longer be called through the Data API.
+- `admin_bootstrap_tokens` and `audit_logs` have RLS enabled with no policies. This is intentional deny-by-default; do not add broad client policies. Audit logging should be accessed only through a trusted server-side/admin path.
+- Production schema still contains legacy `price_usd`, `currency`, `custom_price`, `app_settings.dollar_rate`, and `settings.usd_rate` columns/defaults. Current storefront/admin flows must ignore legacy FX fields and use `packages.price` as the authoritative MRU amount. Do not drop legacy columns without a reviewed migration and compatibility check.
+- Current live table inspection confirms zero packages, profiles, orders, payment methods, payment accounts, and payment proofs; one game and one unused bootstrap-token hash row. Checkout remains intentionally unavailable until the owner completes setup.
