@@ -1,0 +1,154 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'wouter';
+import { supabase } from '@/lib/supabase';
+import type { Database } from '@/lib/database.types';
+import { ArrowLeft, Search, Loader2, PackageOpen, ShieldCheck } from 'lucide-react';
+
+type Product = Database['public']['Tables']['catalog_products']['Row'];
+
+const categories = [
+  ['all', 'الكل'],
+  ['game_topup', 'شحن الألعاب'],
+  ['game_subscription', 'اشتراكات الألعاب'],
+  ['app_subscription', 'اشتراكات التطبيقات'],
+  ['ai_subscription', 'اشتراكات الذكاء الاصطناعي'],
+  ['social_topup', 'خدمات التواصل'],
+  ['gift_card', 'بطاقات الهدايا'],
+  ['digital_code', 'الأكواد الرقمية'],
+] as const;
+
+const categoryLabels: Record<string, string> = Object.fromEntries(categories.filter(([key]) => key !== 'all'));
+
+const categoryArtwork: Record<string, string> = {
+  game_topup: 'catalog/game-memberships.svg',
+  game_subscription: 'catalog/game-memberships.svg',
+  app_subscription: 'catalog/app-subscriptions.svg',
+  ai_subscription: 'catalog/app-subscriptions.svg',
+  social_topup: 'catalog/app-subscriptions.svg',
+  gift_card: 'catalog/gift-cards.svg',
+  digital_code: 'catalog/gift-cards.svg',
+};
+
+function asset(path: string) {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+}
+
+function safeImage(value: string | null, fallback: string) {
+  if (!value) return asset(fallback);
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.toString() : asset(fallback);
+  } catch {
+    return asset(fallback);
+  }
+}
+
+export default function CatalogPage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [category, setCategory] = useState<(typeof categories)[number][0]>('all');
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      try {
+        const { data, error: queryError } = await supabase
+          .from('catalog_products')
+          .select('*')
+          .eq('active', true)
+          .not('source_verified_at', 'is', null)
+          .order('name', { ascending: true });
+        if (queryError) throw queryError;
+        if (alive) {
+          setProducts(data || []);
+          setError('');
+        }
+      } catch (cause) {
+        console.error('Could not load digital catalog:', cause);
+        if (alive) setError('تعذر تحميل الكتالوج الآن. حاول مرة أخرى بعد قليل.');
+      } finally {
+        if (alive) setLoading(false);
+      }
+    }
+    void load();
+    return () => { alive = false; };
+  }, []);
+
+  const filtered = useMemo(() => products.filter(product => {
+    const categoryMatches = category === 'all' || product.category === category;
+    const term = search.trim().toLocaleLowerCase();
+    const textMatches = !term || [product.name, product.brand || '', product.description || '', product.region || '']
+      .some(value => value.toLocaleLowerCase().includes(term));
+    return categoryMatches && textMatches;
+  }), [products, category, search]);
+
+  return (
+    <main dir="rtl" className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:py-14">
+      <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold tracking-[.22em] text-cyan-300">AMIR SHOP • DIGITAL STORE</p>
+          <h1 className="mt-2 text-3xl font-black text-white sm:text-4xl">الكتالوج الرقمي</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300">تصفح المنتجات والباقات المعتمدة. الأسعار المعروضة للعميل بالأوقية الجديدة فقط.</p>
+        </div>
+        <Link href="/" className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/5">
+          <ArrowLeft className="h-4 w-4" /> العودة للمتجر
+        </Link>
+      </header>
+
+      <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4">
+        <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+          <Search className="h-4 w-4 text-slate-400" />
+          <input value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث عن منتج أو خدمة..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500" />
+        </label>
+        <div className="flex flex-wrap gap-2" aria-label="تصنيف المنتجات">
+          {categories.map(([key, label]) => (
+            <button key={key} type="button" onClick={() => setCategory(key)} aria-pressed={category === key}
+              className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${category === key ? 'border-violet-400/50 bg-violet-500/20 text-white' : 'border-white/10 text-slate-300 hover:bg-white/5'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mb-5 flex items-center gap-2 text-xs text-slate-400"><ShieldCheck className="h-4 w-4 text-emerald-300" /> لا تظهر إلا المنتجات المفعّلة التي سُجّل لها تحقق من المصدر والسعر</div>
+
+      {loading ? (
+        <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-violet-300" /></div>
+      ) : error ? (
+        <div role="alert" className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-6 text-center text-amber-100">{error}</div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-5 py-16 text-center">
+          <PackageOpen className="mx-auto mb-4 h-9 w-9 text-slate-500" />
+          <h2 className="font-bold text-white">لا توجد منتجات متاحة حاليًا</h2>
+          <p className="mt-2 text-sm text-slate-400">نضيف المنتجات بعد التحقق من السعر والمنطقة وطريقة التسليم. لن نعرض أسعارًا تخمينية.</p>
+        </div>
+      ) : (
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map(product => (
+            <article key={product.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#11111b] shadow-xl">
+              <div className="relative aspect-[16/9] overflow-hidden bg-black/20">
+                <img src={safeImage(product.image_url, categoryArtwork[product.category] || 'catalog/app-subscriptions.svg')} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[11px] text-white">{categoryLabels[product.category] || product.category}</span>
+              </div>
+              <div className="p-5">
+                <div className="text-xs text-cyan-300">{product.brand || product.platform || 'منتج رقمي'}</div>
+                <h2 className="mt-1 text-lg font-extrabold text-white">{product.name}</h2>
+                {product.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{product.description}</p>}
+                <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400">
+                  {product.region && <span>المنطقة: {product.region}</span>}
+                  {product.platform && <span>المنصة: {product.platform}</span>}
+                </div>
+                <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                  <div><div className="text-[11px] text-slate-400">السعر</div><div className="text-xl font-black text-cyan-200">{Number(product.price_mru).toLocaleString('fr-FR')} MRU</div></div>
+                  <Link href={`/catalog/${product.id}/order`} className="rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-500">اطلب الآن</Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+    </main>
+  );
+}
