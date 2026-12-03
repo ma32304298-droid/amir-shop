@@ -17,4 +17,14 @@ assert.match(migration, /grant execute on function public\.mark_notification_rea
 assert.match(migration, /audience = 'customer'/);
 assert.match(migration, /audience = 'admin'/);
 
+
+const component = await readFile('../src/components/notifications-center.tsx', 'utf8');
+const shell = await readFile('../src/components/shell.tsx', 'utf8');
+assert.match(component, /\.eq\('audience', admin \? 'admin' : 'customer'\)/);
+assert.match(component, /\.eq\('user_id', activeUserId\)/);
+assert.match(component, /rpc\('mark_notification_read'/);
+assert.match(component, /\.update\(\{ is_read: true \}\)/);
+assert.match(component, /setLocation\(isAdmin \? '\/admin\/orders' : `\/orders\/\$\{item\.order_id\}`)/);
+assert.match(shell, /<NotificationsCenter \/>/);
+
 console.log('Order notification ownership, idempotency, event triggers, and read-state guard validated.');
