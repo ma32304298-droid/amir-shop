@@ -6,6 +6,7 @@
     "validate:workflow": "node validate-workflow.mjs",
     "validate:pricing": "node validate-pricing.mjs",
     "validate:catalog-checkout": "node validate-catalog-checkout.mjs",
-    "validate:fulfillment": "node validate-fulfillment.mjs"
+    "validate:fulfillment": "node validate-fulfillment.mjs",
+    "validate:notifications": "node validate-notifications.mjs"
   }
 }
