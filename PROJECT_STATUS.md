@@ -283,3 +283,79 @@ Sources:
 - Opened Draft PR #17: https://github.com/ma32304298-droid/amir-shop/pull/17 (base: feature/payment-account-safety, head commit: d21f73869d28d20f8164a605a450a99c65e654d8). It is UI-only, one file changed, and live PR metadata currently reports mergeable=true. No products/prices/DB rows, migrations, merge, or deployment were performed.
 - CI run for PR #17 was not yet visible when checked; do not report it as passed until a run completes.
 - Next: continue authoritative source research for the remaining membership/subscription plans; add actual catalog products only after exact SKU, USD price, source URL, region and legitimate fulfillment are verified. Keep all unverified offers inactive.
+
+
+## 12. Continuation audit and category deep links (2026-12-03 late UTC)
+
+### Live repository and PR verification
+- Re-read this complete handoff file from `docs/project-status-memory` and refreshed GitHub PR metadata for #8–#17.
+- PRs #8–#17 are open, Draft, and unmerged; #14–#17 currently report mergeable=true. PR #17 base is `feature/payment-account-safety`, head branch `feature/catalog-home-extra-categories`.
+- PR #1 is merged. PR #2 remains open; PR #3 is closed without merge and superseded by #4. PRs #4–#7 remain open and unmerged.
+- Latest known passing CI:
+  - #10 run 47199222373: success
+  - #11 run 47217256410: success
+  - #12 run 47218353500: success
+  - #13 run 47223783887: success
+  - #14 run 47224951870: success (both build/typecheck and storefront-e2e)
+  - #15 run 47225049771: success (both jobs)
+  - #16 run 47230440048: success
+  - #17 original head `d21f73869d28d20f8164a605a450a99c65e654d8`, run 47230407764: success (build/typecheck and storefront-e2e)
+- Historical CI for #8 run 47196560460 and #9 run 47197428542 failed in the static MRU pricing validator. Both build/typecheck jobs passed; the failing assertion expected a legacy source pattern `price: pkg.price ?? 0`. Later stacked PR #10 and subsequent feature stack CI pass. Keep this historical failure visible; do not claim #8/#9 standalone runs passed.
+- The category-navigation update below triggered a new #17 CI run. Latest run at the time of this update: `47231122178` status=in_progress, conclusion=pending, head=`undefined`. Recheck before calling the update fully tested.
+
+### PR #17 functional improvement
+- Found that the new AI/social homepage cards and existing subscription/gift cards all linked to generic `/catalog`; clicking a card did not select the corresponding catalog category.
+- Updated `artifacts/amir-shop/src/pages/home.tsx` to link to category-specific query strings:
+  - `game_subscription`, `app_subscription`, `ai_subscription`, `social_topup`, `gift_card`.
+- Updated `artifacts/amir-shop/src/pages/catalog.tsx` to initialize its selected category from the validated `category` query parameter; invalid values safely fall back to `all`.
+- Added an E2E test in `artifacts/amir-shop/e2e/tests/storefront.spec.ts` that opens the AI subscription card and checks the selected category and empty state.
+- Commits on PR #17 branch:
+  - `1d2c87b349362602e1703c2e9616a51ee1c976e4` homepage category links
+  - `afef366935f405d81e4315e377dea3e0b8a8b6d4` catalog query filter
+  - `4fe85f8a6183e2b5cf39c56e9b23078e68c89e37` E2E test (subsequently corrected)
+  - `258a6955a570a7490250047fa193da2737fb3e1e` corrected URL assertion using URL predicate
+- PR #17 remains Draft and unmerged. No production DB writes, migrations, merge, or deployment.
+
+### Additional official subscription price research (reference prices only)
+All MRU values use 1 USD = 50 MRU and round upward. A US/global reference price is not automatically Mauritania availability or a legitimate fulfillment path.
+
+| Category | Plan | USD | MRU | Region / status |
+|---|---|---:|---:|---|
+| Social | X Basic monthly | $3 | 150 | Official X table explicitly lists Mauritania at this price |
+| Social | X Basic annual | $32 | 1,600 | Official X table explicitly lists Mauritania at this price |
+| Social | X Premium monthly | $8 | 400 | Official X table explicitly lists Mauritania at this price |
+| Social | X Premium annual | $84 | 4,200 | Official X table explicitly lists Mauritania at this price |
+| Social | X Premium+ monthly | $40 | 2,000 | Official X table explicitly lists Mauritania at this price |
+| Social | X Premium+ annual | $395 | 19,750 | Official X table explicitly lists Mauritania at this price |
+| AI | Google AI Plus (2 TB) monthly | $9.99 | 500 | Official Google USD page; local Mauritania availability still unverified |
+| AI | Google AI Pro monthly | $19.99 | 1,000 | Official Google USD page; local Mauritania availability still unverified |
+| AI | Google AI Ultra 5x monthly | $99.99 | 5,000 | Official Google USD page; local availability unverified |
+| AI | Google AI Ultra 20x monthly | $199.99 | 10,000 | Official Google USD page; local availability unverified |
+| Productivity | Microsoft 365 Personal monthly | $9.99 | 500 | Microsoft US store reference only |
+| Productivity | Microsoft 365 Personal annual | $99.99 | 5,000 | Microsoft US store reference only |
+| Social | Discord Nitro Basic monthly | $2.99 | 150 | Discord US reference only |
+| Social | Discord Nitro Basic annual | $29.99 | 1,500 | Discord US reference only |
+| Social | Discord Nitro monthly | $9.99 | 500 | Discord US reference only |
+| Social | Discord Nitro annual | $99.99 | 5,000 | Discord US reference only |
+
+Official sources:
+- X prices and Mauritania country row: https://help.x.com/en/using-x/x-premium
+- Google AI plans: https://gemini.google/us/subscriptions/?hl=en
+- Microsoft 365 US plans: https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products
+- Discord Nitro tiers/prices: https://discord.com/blog/beginners-guide-to-nitro
+- YouTube Premium availability: https://support.google.com/youtube/answer/6307365?hl=en
+- Snapchat plan availability/region caveat: https://help.snapchat.com/hc/en-us/articles/45845487406740-What-Snapchat-plans-are-available
+- Telegram Premium pricing/localization rules: https://telegram.org/faq_premium
+
+### Availability and pricing exclusions
+- YouTube Premium is not listed among currently supported countries in Google's official Premium availability page; Mauritania is absent. Do not activate or price it as a Mauritania offer.
+- Snapchat+ has monthly/yearly, Family, Platinum and Lens+ plans, but Snapchat says options vary by region and shows the actual price inside the app/checkout; no fixed USD price verified here.
+- Telegram Premium price is localized by account phone country/payment method; official FAQ gives no fixed universal USD price. Do not use third-party reported gift prices as an official price.
+- Discord and Microsoft 365 prices above are US reference prices; do not activate for Mauritania until account-region and authorized fulfillment are verified.
+- X is the only newly researched social subscription here whose official pricing table explicitly includes Mauritania; still verify legitimate subscription fulfillment and account eligibility before activating a catalog SKU.
+- No products or prices were inserted into production or seeded. Research only.
+
+### Next steps
+1. Recheck the new PR #17 CI run; fix any failure and update this document with the final result.
+2. Continue official pricing research for Snapchat+, Telegram Premium, other AI apps and game memberships; only record fixed USD prices when an authoritative source shows them.
+3. Verify all stacked PR base/head relationships again before any future merge decision. Do not merge, deploy, or touch live Supabase without explicit owner approval.
