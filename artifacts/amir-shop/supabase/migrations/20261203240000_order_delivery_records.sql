@@ -80,7 +80,8 @@ begin
   end if;
 
   if new.status = 'delivered' then
-    if v_order_status not in ('paid', 'processing') then
+    if not (tg_op = 'UPDATE' and old.status = 'delivered')
+       and v_order_status not in ('paid', 'processing') then
       raise exception 'An order must be paid before it can be delivered';
     end if;
 
@@ -89,8 +90,8 @@ begin
       raise exception 'Add a delivery code or customer message before marking the order delivered';
     end if;
 
-    new.delivered_at := coalesce(new.delivered_at, now());
-    new.delivered_by := auth.uid();
+    new.delivered_at := coalesce(old.delivered_at, new.delivered_at, now());
+    new.delivered_by := coalesce(old.delivered_by, new.delivered_by, auth.uid());
   else
     if tg_op = 'UPDATE' and old.status = 'delivered' then
       raise exception 'A delivered record cannot be changed back to draft';
