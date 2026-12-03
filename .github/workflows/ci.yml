@@ -61,6 +61,9 @@ jobs:
       - name: Validate catalog source price freshness
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:price-freshness
+      - name: Validate payment account destinations
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:payment-accounts
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
