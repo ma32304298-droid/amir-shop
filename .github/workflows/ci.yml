@@ -52,6 +52,9 @@ jobs:
       - name: Validate catalog checkout security invariants
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:catalog-checkout
+      - name: Validate manual fulfillment security invariants
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:fulfillment
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium

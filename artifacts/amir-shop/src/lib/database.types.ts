@@ -567,6 +567,51 @@ export type Database = {
           },
         ]
       }
+      order_deliveries: {
+        Row: {
+          created_at: string
+          customer_message: string | null
+          delivered_at: string | null
+          delivered_by: string | null
+          delivery_payload: string | null
+          id: number
+          order_id: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_message?: string | null
+          delivered_at?: string | null
+          delivered_by?: string | null
+          delivery_payload?: string | null
+          id?: number
+          order_id: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_message?: string | null
+          delivered_at?: string | null
+          delivered_by?: string | null
+          delivery_payload?: string | null
+          id?: number
+          order_id?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           ban_reason: string | null
