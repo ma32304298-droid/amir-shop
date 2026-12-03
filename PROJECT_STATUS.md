@@ -359,3 +359,34 @@ Official sources:
 1. Recheck the new PR #17 CI run; fix any failure and update this document with the final result.
 2. Continue official pricing research for Snapchat+, Telegram Premium, other AI apps and game memberships; only record fixed USD prices when an authoritative source shows them.
 3. Verify all stacked PR base/head relationships again before any future merge decision. Do not merge, deploy, or touch live Supabase without explicit owner approval.
+
+
+## 13. Additional game membership research (2026-12-03)
+
+All figures below are publisher/storefront US reference prices, converted using 1 USD = 50 MRU and ceiling rounding. They are research references only; region eligibility, local account support, tax, and fulfillment must be verified before activation.
+
+| Category | Membership | Term | USD | MRU | Region note |
+|---|---|---|---:|---:|---|
+| Game subscription | PlayStation Plus Essential | 1 month | $10.99 | 550 | US storefront |
+| Game subscription | PlayStation Plus Essential | 3 months | $27.99 | 1,400 | US storefront |
+| Game subscription | PlayStation Plus Essential | 12 months | $79.99 | 4,000 | US storefront |
+| Game subscription | PlayStation Plus Extra | 1 month | $16.99 | 850 | US storefront |
+| Game subscription | PlayStation Plus Extra | 3 months | $43.99 | 2,200 | US storefront |
+| Game subscription | PlayStation Plus Extra | 12 months | $134.99 | 6,750 | US storefront |
+| Game subscription | PlayStation Plus Premium | 1 month | $19.99 | 1,000 | US storefront |
+| Game subscription | PlayStation Plus Premium | 3 months | $54.99 | 2,750 | US storefront |
+| Game subscription | PlayStation Plus Premium | 12 months | $159.99 | 8,000 | US storefront |
+| Game subscription | EA Play | 1 month | $5.99 | 300 | US/global reference; platform availability varies |
+| Game subscription | EA Play | 12 months | $39.99 | 2,000 | US/global reference; platform availability varies |
+| Game subscription | EA Play Pro | 1 month | $16.99 | 850 | EA app/PC availability; verify account/region |
+| Game subscription | EA Play Pro | 12 months | $119.99 | 6,000 | EA app/PC availability; verify account/region |
+| Game subscription | Apple Arcade | 1 month | $6.99 | 350 | US Apple price |
+| Game subscription | Apple Arcade | 12 months | $49.99 | 2,500 | US Apple price |
+
+Official sources:
+- PlayStation Plus US plans: https://www.playstation.com/en-us/ps-plus/
+- EA Play and EA Play Pro pricing: https://www.ea.com/ea-play
+- Apple Arcade pricing: https://www.apple.com/apple-arcade/
+
+Use current non-promotional prices when a promotional banner has expired. Annual values are total prepaid term prices, not monthly equivalents. These offers are not seeded or activated.
+
