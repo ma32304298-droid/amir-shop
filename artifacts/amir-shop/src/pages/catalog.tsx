@@ -59,6 +59,8 @@ export default function CatalogPage() {
           .select('*')
           .eq('active', true)
           .not('source_verified_at', 'is', null)
+          .gte('source_verified_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
+          .lte('source_verified_at', new Date().toISOString())
           .order('name', { ascending: true });
         if (queryError) throw queryError;
         if (alive) {

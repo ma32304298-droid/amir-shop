@@ -58,6 +58,9 @@ jobs:
       - name: Validate order notification security invariants
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:notifications
+      - name: Validate catalog source price freshness
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:price-freshness
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
