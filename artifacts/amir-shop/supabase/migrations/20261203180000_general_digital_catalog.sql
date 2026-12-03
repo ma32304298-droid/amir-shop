@@ -65,6 +65,40 @@ create policy "Admins manage catalog products"
   using ((select private.is_admin()))
   with check ((select private.is_admin()));
 
+-- Database-enforced freshness: changing the source or price requires a new
+-- verification timestamp. This prevents stale verification from surviving edits.
+create or replace function public.guard_catalog_product_verification()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $
+begin
+  if tg_op = 'UPDATE'
+     and (
+       new.source_url is distinct from old.source_url
+       or new.source_price_usd is distinct from old.source_price_usd
+     )
+     and new.source_verified_at is not distinct from old.source_verified_at then
+    raise exception 'Source URL or price changed; a fresh verification timestamp is required';
+  end if;
+
+  if new.active is true and new.source_verified_at is null then
+    raise exception 'Catalog product must be verified before activation';
+  end if;
+
+  new.updated_at := now();
+  return new;
+end;
+$;
+
+revoke all on function public.guard_catalog_product_verification() from public, anon, authenticated;
+
+drop trigger if exists guard_catalog_product_verification on public.catalog_products;
+create trigger guard_catalog_product_verification
+before insert or update on public.catalog_products
+for each row execute function public.guard_catalog_product_verification();
+
 comment on table public.catalog_products is
   'Digital product offers with source USD price and generated MRU price at fixed 1 USD = 50 MRU. Active rows require source verification.';
 comment on column public.catalog_products.source_url is
