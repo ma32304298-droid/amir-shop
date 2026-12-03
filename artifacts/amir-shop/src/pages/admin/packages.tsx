@@ -66,7 +66,7 @@ export default function AdminPackages() {
         game_id: pkg.game_id ?? 0,
         name: pkg.name,
         amount: pkg.amount,
-        priceUsd: pkg.price_usd ?? (pkg.price ? pkg.price / USD_TO_MRU_RATE : 0),
+        priceUsd: (pkg.price_usd && pkg.price_usd > 0) ? pkg.price_usd : (pkg.price ? pkg.price / USD_TO_MRU_RATE : 0),
         currency: 'MRU',
         description: pkg.description || '',
         active: pkg.active ?? true,
