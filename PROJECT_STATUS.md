@@ -453,3 +453,29 @@ All nine were in progress at the time of this update. Recheck each before record
 1. Poll all nine workflows and fix any actual failures.
 2. If all pass, recheck PR #8–#17 metadata and branch comparisons.
 3. Continue source research and keep offers inactive until local eligibility and legitimate fulfillment are proven.
+
+
+## 16. Additional AI/design subscription reference prices (2026-12-03)
+
+All are official USD reference prices converted at 50 MRU/USD with ceiling rounding. These are not Mauritania-specific eligibility or fulfillment approvals.
+
+| Category | Service / plan | Term | USD | MRU | Region note |
+|---|---|---|---:|---:|---|
+| AI / creative | Midjourney Basic | Monthly | $10 | 500 | Official USD price |
+| AI / creative | Midjourney Basic | Annual prepaid | $96 | 4,800 | Official annual total |
+| AI / creative | Midjourney Standard | Monthly | $30 | 1,500 | Official USD price |
+| AI / creative | Midjourney Standard | Annual prepaid | $288 | 14,400 | Official annual total |
+| AI / creative | Midjourney Pro | Monthly | $60 | 3,000 | Official USD price |
+| AI / creative | Midjourney Pro | Annual prepaid | $576 | 28,800 | Official annual total |
+| AI / creative | Midjourney Mega | Monthly | $120 | 6,000 | Official USD price |
+| AI / creative | Midjourney Mega | Annual prepaid | $1,152 | 57,600 | Official annual total |
+| Productivity / writing | Grammarly Pro | Monthly per seat | $30 | 1,500 | Official US price |
+| Productivity / writing | Grammarly Pro | Quarterly per seat | $60 | 3,000 | Official US price |
+| Productivity / writing | Grammarly Pro | Annual per seat | $144 | 7,200 | Official annual total |
+
+Official sources:
+- Midjourney plans: https://www.midjourney.com/pricing
+- Midjourney annual/monthly comparison: https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans
+- Grammarly official billing details: https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost
+
+Do not seed or activate these plans until the exact customer account region, platform, payment path and authorized fulfillment method are validated. Annual prices are total prepaid amounts, not monthly charges. Grammarly is priced per seat; never create shared-account offers.
