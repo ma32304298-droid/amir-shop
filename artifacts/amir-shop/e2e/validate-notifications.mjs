@@ -8,7 +8,7 @@ assert.match(migration, /add column if not exists order_id/);
 assert.match(migration, /add column if not exists event_key/);
 assert.match(migration, /create unique index[^;]*event_key/i);
 assert.match(migration, /security definer/i);
-assert.match(migration, /on conflict \(event_key\) do nothing/i);
+assert.match(migration, /on conflict \(event_key\) where event_key is not null do nothing/i);
 assert.match(migration, /after insert or update of status on public\.orders/i);
 assert.match(migration, /after insert on public\.payment_proofs/i);
 assert.match(migration, /auth\.uid\(\)/);
