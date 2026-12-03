@@ -437,7 +437,7 @@ export default function AdminOrders() {
                       </label>
                       <label className="flex flex-col gap-2 text-sm text-slate-200">حالة التسليم
                         <select value={deliveryStatus} onChange={event => setDeliveryStatus(event.target.value as 'draft' | 'delivered')} className="w-full rounded-lg border border-white/10 bg-background px-3 py-2.5 text-white">
-                          <option value="draft">مسودة — لا تظهر للعميل</option>
+                          <option value="draft" disabled={delivery?.status === "delivered"}>مسودة — لا تظهر للعميل</option>
                           <option value="delivered" disabled={!['paid', 'processing', 'completed'].includes(selectedOrder.status) && delivery?.status !== 'delivered'}>تم التسليم — إظهار البيانات للعميل وإكمال الطلب</option>
                         </select>
                       </label>
