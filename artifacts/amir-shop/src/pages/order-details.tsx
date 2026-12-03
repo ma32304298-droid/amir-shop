@@ -22,6 +22,7 @@ type OrderDetailsRecord = {
   games: { name: string } | null;
   packages: { name: string; amount: string } | null;
 };
+type DeliveryRecord = { id: number; status: string; delivery_payload: string | null; customer_message: string | null; delivered_at: string | null };
 type ProofRecord = {
   id: number;
   status: string;
@@ -45,6 +46,7 @@ export default function OrderDetails() {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<OrderDetailsRecord | null>(null);
   const [proofs, setProofs] = useState<ProofRecord[]>([]);
+  const [delivery, setDelivery] = useState<DeliveryRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -60,6 +62,7 @@ export default function OrderDetails() {
       if (!user) {
         setOrder(null);
         setProofs([]);
+        setDelivery(null);
         setError('سجّل الدخول لعرض تفاصيل طلبك.');
         return;
       }
@@ -74,6 +77,7 @@ export default function OrderDetails() {
       if (!data) {
         setOrder(null);
         setProofs([]);
+        setDelivery(null);
         setError('لم يتم العثور على هذا الطلب ضمن حسابك.');
         return;
       }
@@ -85,6 +89,18 @@ export default function OrderDetails() {
         .order('created_at', { ascending: false });
       if (proofError) throw proofError;
       setProofs((proofData || []) as unknown as ProofRecord[]);
+      const { data: deliveryData, error: deliveryError } = await supabase
+        .from('order_deliveries')
+        .select('id,status,delivery_payload,customer_message,delivered_at')
+        .eq('order_id', parsedId)
+        .eq('status', 'delivered')
+        .maybeSingle();
+      if (deliveryError) {
+        console.warn('Delivery details are not available yet:', deliveryError.message);
+        setDelivery(null);
+      } else {
+        setDelivery((deliveryData || null) as DeliveryRecord | null);
+      }
     } catch (cause) {
       console.error('Could not load order details:', cause);
       setError(cause instanceof Error ? cause.message : 'تعذر تحميل تفاصيل الطلب الآن.');
@@ -172,6 +188,15 @@ export default function OrderDetails() {
               <div className="mt-5 rounded-xl border border-white/10 bg-black/10 p-3 text-xs leading-6 text-muted-foreground">تتحدث حالة الطلب عند مراجعة فريق المتجر. قد تحتاج إلى تحديث الصفحة لرؤية آخر حالة.</div>
             </div>
           </section>
+
+          {delivery && (
+            <section className="mb-5 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.04] p-5">
+              <div className="mb-4 flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-emerald-300" /><h2 className="font-bold text-white">تفاصيل التسليم</h2></div>
+              {delivery.customer_message && <p className="mb-4 whitespace-pre-wrap text-sm leading-7 text-slate-200">{delivery.customer_message}</p>}
+              {delivery.delivery_payload && <div className="rounded-xl border border-white/10 bg-black/30 p-4"><p className="mb-2 text-xs font-semibold text-cyan-200">الكود أو بيانات المنتج</p><pre dir="auto" className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-sm leading-7 text-white">{delivery.delivery_payload}</pre></div>}
+              {delivery.delivered_at && <p className="mt-3 text-xs text-slate-400">تاريخ التسليم: {format(new Date(delivery.delivered_at), 'dd/MM/yyyy HH:mm')}</p>}
+            </section>
+          )}
 
           <section className="rounded-2xl border border-white/10 bg-card p-5">
             <h2 className="mb-4 font-bold text-white">إثبات الدفع</h2>
