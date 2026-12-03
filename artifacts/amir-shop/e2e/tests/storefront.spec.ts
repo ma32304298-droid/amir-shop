@@ -138,6 +138,15 @@ test('public digital catalog shows only verified offers with MRU prices', async 
   await expect(page.getByRole('link', { name: /تفاصيل المنتج|اطلب الآن/ })).toBeVisible();
 });
 
+test('home category cards open the matching catalog filter', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /اشتراكات الذكاء الاصطناعي/ }).click();
+
+  await expect(page).toHaveURL(url => new URL(url).pathname === '/catalog' && new URL(url).searchParams.get('category') === 'ai_subscription');
+  await expect(page.getByRole('button', { name: 'اشتراكات الذكاء الاصطناعي' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'لا توجد منتجات متاحة حاليًا' })).toBeVisible();
+});
+
 test('catalog checkout stays blocked when no real payment receiving account is configured', async ({ page }) => {
   await page.goto('/catalog/101/order');
 
