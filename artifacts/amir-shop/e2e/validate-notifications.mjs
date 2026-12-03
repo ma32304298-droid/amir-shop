@@ -24,7 +24,7 @@ assert.match(component, /\.eq\('audience', admin \? 'admin' : 'customer'\)/);
 assert.match(component, /\.eq\('user_id', activeUserId\)/);
 assert.match(component, /rpc\('mark_notification_read'/);
 assert.match(component, /\.update\(\{ is_read: true \}\)/);
-assert.match(component, /setLocation\(isAdmin \? '\/admin\/orders' : `\/orders\/\$\{item\.order_id\}`)/);
+assert.ok(component.includes("setLocation(isAdmin ? '/admin/orders' : `/orders/${item.order_id}`)"));
 assert.match(shell, /<NotificationsCenter \/>/);
 
 console.log('Order notification ownership, idempotency, event triggers, and read-state guard validated.');
