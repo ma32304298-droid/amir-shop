@@ -103,6 +103,7 @@ export default function OrderForm() {
     setSubmitting(true);
     try {
       let activeOrderId = orderId;
+      let activeOrderTotal = orderTotal;
       if (!activeOrderId) {
         const combinedNotes = notes.trim() || null;
         const { data: orderData, error: orderError } = await supabase.from('orders').insert({
@@ -119,7 +120,8 @@ export default function OrderForm() {
         if (orderError) throw orderError;
         activeOrderId = orderData.id;
         setOrderId(activeOrderId);
-        setOrderTotal(Number(orderData.total_amount));
+        activeOrderTotal = Number(orderData.total_amount);
+        setOrderTotal(activeOrderTotal);
       }
 
       let filePath = pendingProofPath;
@@ -138,7 +140,7 @@ export default function OrderForm() {
         const { error: proofError } = await supabase.from('payment_proofs').insert({
           order_id: activeOrderId,
           payment_method_id: Number(paymentMethodId),
-          amount: orderTotal ?? Number(pkg.price),
+          amount: activeOrderTotal ?? Number(pkg.price),
           proof_url: filePath,
           status: 'pending',
         });
