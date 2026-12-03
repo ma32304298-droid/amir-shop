@@ -86,6 +86,71 @@ export type Database = {
         }
         Relationships: []
       }
+      catalog_products: {
+        Row: {
+          active: boolean
+          brand: string | null
+          category: string
+          created_at: string
+          customer_input_label: string | null
+          customer_input_type: string
+          description: string | null
+          fulfillment_method: string
+          id: number
+          image_url: string | null
+          name: string
+          platform: string | null
+          price_mru: number
+          region: string | null
+          slug: string
+          source_price_usd: number
+          source_url: string
+          source_verified_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          brand?: string | null
+          category: string
+          created_at?: string
+          customer_input_label?: string | null
+          customer_input_type?: string
+          description?: string | null
+          fulfillment_method: string
+          id?: number
+          image_url?: string | null
+          name: string
+          platform?: string | null
+          region?: string | null
+          slug: string
+          source_price_usd: number
+          source_url: string
+          source_verified_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          brand?: string | null
+          category?: string
+          created_at?: string
+          customer_input_label?: string | null
+          customer_input_type?: string
+          description?: string | null
+          fulfillment_method?: string
+          id?: number
+          image_url?: string | null
+          name?: string
+          platform?: string | null
+          region?: string | null
+          slug?: string
+          source_price_usd?: number
+          source_url?: string
+          source_verified_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       coupons: {
         Row: {
           code: string
