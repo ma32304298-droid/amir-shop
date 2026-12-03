@@ -203,3 +203,72 @@ The #13 → #14 → #15 stack has now been repaired using GitHub Git objects and
 ### Current PR #16 documentation head
 - PR #16 is still open, Draft, unmerged. Its documentation branch contains the latest source research and ancestry repair notes. Latest documentation update commit: `63891c810cbb6436bdf1a7f1e65592697db8baf3`.
 - CI run `47224859997` on that documentation commit completed successfully.
+
+
+## 10. Membership and app-subscription catalog audit (2026-12-03)
+
+### Engineering audit — what already exists
+Checked the current feature stack through PR #15:
+- The general catalog schema in PR #9 already supports seven categories: `game_topup`, `game_subscription`, `app_subscription`, `ai_subscription`, `social_topup`, `gift_card`, and `digital_code`.
+- The public catalog page already filters all seven categories and displays only active offers with a source verification timestamp within the last seven days.
+- The admin catalog page already supports creating/editing products, selecting those categories, entering source USD price, region, platform, fulfillment method, customer input type, and verification time. MRU is database-generated as `ceil(source_price_usd * 50)`.
+- The home page currently has visible cards for game top-ups, game subscriptions, app subscriptions, and gift cards/codes. AI subscriptions and social services are separate filter categories inside the catalog but do not yet have dedicated home cards.
+- No catalog seed/migration inserts actual membership or app-subscription products. The catalog table is a schema/UI only at this point; no verified subscription SKUs were seeded.
+- The existing game package manager remains separate and supports the four specified games. Do not duplicate those game top-ups in the general catalog.
+
+### Verified reference prices — research only, not approved Mauritania stock
+
+All MRU values below use the owner's fixed rule: USD × 50, round upward. Prices are from the named publisher/app-store US or displayed storefront region and are not evidence of Mauritania availability or fulfillment.
+
+| Category | Product / plan | USD | MRU | Source / region note |
+|---|---|---:|---:|---|
+| Game membership | Free Fire Membership Lite (subscription) | $0.49 | 25 | Garena App Store listing (Rwanda storefront); region-specific |
+| Game membership | Free Fire Weekly Membership | $1.99 | 100 | Garena App Store listing (Rwanda storefront); region-specific |
+| Game membership | Free Fire Monthly Card | $9.99 | 500 | Garena App Store listing (Rwanda storefront); region-specific |
+| Game membership | PUBG MOBILE Prime (1 month) | $0.99 | 50 | Tencent US App Store listing |
+| Game membership | PUBG MOBILE PrimePlus (1 month) | $9.99 | 500 | Tencent US App Store listing |
+| Game subscription | Xbox Game Pass Essential | $9.99/mo | 500 | Microsoft US store |
+| Game subscription | Xbox Game Pass Premium | $14.99/mo | 750 | Microsoft US store |
+| Game subscription | PC Game Pass | $13.99/mo | 700 | Microsoft US store |
+| Game subscription | Xbox Game Pass Ultimate | $22.99/mo | 1,150 | Microsoft US store; April 2026 price update |
+| App subscription | Netflix Standard with ads | $8.99/mo | 450 | Netflix US pricing |
+| App subscription | Netflix Standard | $19.99/mo | 1,000 | Netflix US pricing |
+| App subscription | Netflix Premium | $26.99/mo | 1,350 | Netflix US pricing |
+| App subscription | Spotify Individual | $12.99/mo | 650 | Spotify US pricing |
+| App subscription | Spotify Student | $6.99/mo | 350 | Spotify US pricing; eligibility required |
+| App subscription | Spotify Duo | $18.99/mo | 950 | Spotify US pricing; same-address condition |
+| App subscription | Spotify Family | $21.99/mo | 1,100 | Spotify US pricing; same-address condition |
+| AI subscription | ChatGPT Plus | $20/mo | 1,000 | OpenAI Help Center US price |
+| AI subscription | Claude Pro monthly | $20/mo | 1,000 | Anthropic official pricing |
+| AI subscription | Claude Pro annual billing | $200/year | 10,000/year | Anthropic official pricing; advertised as $17/mo equivalent |
+| AI subscription | Claude Max | $100/mo | 5,000 | Anthropic official pricing |
+| AI subscription | Claude Ultra | $200/mo | 10,000 | Anthropic official pricing |
+| Design subscription | Canva Pro annual | $144/year | 7,200/year | Canva US pricing; effective $12/mo when billed annually |
+| Design subscription | Canva Business annual | $250/year | 12,500/year | Canva US pricing; per-person annual billing |
+
+Sources:
+- Free Fire publisher App Store listing: https://apps.apple.com/rw/app/free-fire-max/id1480516829
+- PUBG Mobile publisher App Store listing: https://apps.apple.com/us/app/pubg-mobile/id1330123889
+- Microsoft Xbox Game Pass store: https://www.xbox.com/en-us/games/store/xbox-game-pass-core/cfq7ttc0k5dj
+- Xbox price update: https://news.xbox.com/en-us/2026/04/21/xbox-game-pass-update/
+- Netflix official plan pricing: https://help.netflix.com/en/node/24926/
+- Spotify official US plans: https://www.spotify.com/us/premium/
+- OpenAI Plus price help: https://help.openai.com/en/articles/6950777-chatgpt-plus
+- Anthropic official plans: https://claude.com/pricing
+- Canva official US pricing: https://www.canva.com/pricing/?countryCode=us&currency=USD
+
+### Explicitly not priced/seeded yet
+- Snapchat+, Telegram Premium, Discord Nitro, X Premium, YouTube Premium, Google AI plans, Microsoft 365, and additional AI tools: no sufficiently verified current official USD price for the exact intended subscription/region in this pass. Do not infer prices from third-party aggregators.
+- Free Fire membership prices above are from a Rwanda App Store storefront; PUBG prices are US App Store prices. These are reference prices only and must not be represented as Mauritania-local prices.
+- Some subscriptions have household, student, account-country, or recurring-billing restrictions. Do not resell shared accounts, collect customer passwords, or promise account transfer. Only offer legitimate fulfillment for customer-owned accounts or authorized digital codes.
+
+### Important correction to earlier conversational estimates
+- Canva Pro's official US annual price is $144/year (equivalent to $12/month when paid annually), not $18/month as previously stated.
+- Canva Business official US annual price is $250/year per person, not $25/month as previously stated.
+- Spotify US reference pricing is $12.99 Individual, $6.99 Student, $18.99 Duo, and $21.99 Family; these are not the previously mentioned local-Mauritania rates.
+- These reference prices are research inputs only. No product has been activated or inserted into production data.
+
+### Next work
+1. Add dedicated home-page cards / direct category navigation for AI subscriptions and social subscriptions if desired; current database and catalog filters already support those categories.
+2. Continue official USD price research for remaining subscriptions and game memberships.
+3. Keep all offers inactive until source, region/account eligibility, legal fulfillment, and current price are verified. No production seed, live migration, merge, or deployment.
