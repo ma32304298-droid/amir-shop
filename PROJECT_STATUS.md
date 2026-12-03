@@ -390,3 +390,19 @@ Official sources:
 
 Use current non-promotional prices when a promotional banner has expired. Annual values are total prepaid term prices, not monthly equivalents. These offers are not seeded or activated.
 
+
+
+## 14. Final validation of category navigation update (2026-12-03 late UTC)
+
+- PR #17 latest head: `258a6955a570a7490250047fa193da2737fb3e1e`.
+- Workflow run `47231122178` completed successfully.
+- `build-and-typecheck`: success.
+- `storefront-e2e`: success; all 9 browser tests passed, including the new `home category cards open the matching catalog filter` test.
+- All static validators in the E2E job passed: inactive n8n template, MRU-only pricing, catalog checkout, fulfillment, notifications, price freshness, and payment account destinations.
+- Refreshed PR #17 metadata: open, Draft, unmerged, mergeable=true. Compare against PR #15 head `971eb30875077b894ef37bf1d5ee244a8409c208`: 5 commits ahead, 0 behind; only the intended three storefront/test files differ.
+- Refreshed PR #16 metadata after documentation updates: open, Draft, unmerged, mergeable=true. The docs branch remains 10 commits ahead of main and 0 behind; it only adds `PROJECT_STATUS.md`.
+- Documentation workflow run `47231296589` was in progress on docs commit `54ff09a5e49ca02a8f949d2062b517c18f07b5cb` at this check; recheck after final status update.
+- No PR was merged, no production deploy occurred, and no live Supabase migration or data mutation was performed.
+
+### Next concrete work
+Continue authoritative price and membership research (including additional AI providers and game memberships), then inspect the complete #8/#9 pricing-validator history and plan a safe stacked-branch repair without rewriting or force-pushing any feature branch. Keep all unverified regional products inactive.
