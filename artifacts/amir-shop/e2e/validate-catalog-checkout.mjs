@@ -1,0 +1,32 @@
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const read = (path) => readFile(path, 'utf8');
+const [app, catalog, checkout, gameCheckout, migration] = await Promise.all([
+  read('../src/App.tsx'),
+  read('../src/pages/catalog.tsx'),
+  read('../src/pages/catalog-order-form.tsx'),
+  read('../src/pages/order-form.tsx'),
+  read('../supabase/migrations/20261203210000_catalog_orders_compatibility.sql'),
+]);
+
+assert.match(app, /<Route path="\/catalog" component={CatalogPage} \/>/);
+assert.match(app, /<Route path="\/catalog\/:id\/order" component={CatalogOrderForm} \/>/);
+assert.match(catalog, /\.eq\('active', true\)/);
+assert.match(catalog, /\.not\('source_verified_at', 'is', null\)/);
+assert.match(catalog, /Number\(product\.price_mru\).*MRU/);
+assert.match(checkout, /paymentMethods\.length === 0/);
+assert.match(checkout, /لا توجد وسيلة دفع مجهزة بحساب استقبال فعلي/);
+assert.match(checkout, /catalog_product_id: product\.id/);
+assert.match(checkout, /\.select\('id,total_amount,currency'\)/);
+assert.match(checkout, /amount,/);
+assert.doesNotMatch(checkout, /amount:\s*0/);
+assert.doesNotMatch(checkout, /total_amount:\s*product\.price_mru/);
+assert.match(migration, /new\.total_amount := v_price \* new\.quantity/);
+assert.match(migration, /cp\.active is true/);
+assert.match(migration, /cp\.source_verified_at is not null/);
+assert.match(gameCheckout, /\.select\('id,total_amount'\)/);
+assert.match(gameCheckout, /amount: activeOrderTotal/);
+assert.doesNotMatch(gameCheckout, /amount:\s*0/);
+
+console.log('Catalog visibility, guarded checkout, server-derived totals, and proof amounts validated.');
