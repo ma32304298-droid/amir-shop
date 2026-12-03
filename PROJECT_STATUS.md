@@ -505,7 +505,7 @@ Do not seed or activate these plans until the exact customer account region, pla
 - PR #16 remains an independent documentation-only Draft PR, open and unmerged; latest docs head `ad7b1d8b1a058cfd9bc7e59b117651e4e8a5320c`.
 - Adjacent branch comparisons #8→#9→#10→#11→#12→#13→#14→#15→#17 all report ahead with behind=0. Diffs contain only the intended feature files for each PR.
 - The docs branch is 13 commits ahead of main, 0 behind, and its diff only adds `PROJECT_STATUS.md`.
-- No new workflow run was returned for the latest docs-only commit; the earlier docs CI run 47230440048 passed. The feature code CI is fully green as listed above.
+- Docs CI run 47231755863 completed successfully on the immediately preceding documentation head `ad7b1d8b1a058cfd9bc7e59b117651e4e8a5320c`; no run was returned yet for the latest docs-only head `bdcb2279072e512631d93fd56d47ced4273f98a7`. The feature code CI is fully green as listed above.
 
 ### Current development state and next work
 - Catalog category taxonomy and admin/public catalog UI are implemented; AI and social categories now have homepage cards and category-specific direct links into the filtered catalog.
