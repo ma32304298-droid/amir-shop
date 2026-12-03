@@ -90,8 +90,13 @@ begin
       raise exception 'Add a delivery code or customer message before marking the order delivered';
     end if;
 
-    new.delivered_at := coalesce(old.delivered_at, new.delivered_at, now());
-    new.delivered_by := coalesce(old.delivered_by, new.delivered_by, auth.uid());
+    if tg_op = 'UPDATE' then
+      new.delivered_at := coalesce(old.delivered_at, new.delivered_at, now());
+      new.delivered_by := coalesce(old.delivered_by, new.delivered_by, auth.uid());
+    else
+      new.delivered_at := coalesce(new.delivered_at, now());
+      new.delivered_by := auth.uid();
+    end if;
   else
     if tg_op = 'UPDATE' and old.status = 'delivered' then
       raise exception 'A delivered record cannot be changed back to draft';
