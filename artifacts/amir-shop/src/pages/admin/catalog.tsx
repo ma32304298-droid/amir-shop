@@ -52,6 +52,13 @@ const emptyForm = {
   active: false,
 };
 
+function isSourceFresh(value: string | null) {
+  if (!value) return false;
+  const timestamp = new Date(value).getTime();
+  const age = Date.now() - timestamp;
+  return Number.isFinite(timestamp) && age >= 0 && age <= 7 * 24 * 60 * 60 * 1000;
+}
+
 function toDateTimeLocal(value: string | null) {
   if (!value) return '';
   const date = new Date(value);
@@ -204,7 +211,7 @@ export default function AdminCatalog() {
         </header>
 
         <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4 text-sm leading-7 text-cyan-100">
-          التحويل ثابت: 1 USD = 50 MRU. يحسب النظام سعر الأوقية تلقائيًا بالتقريب للأعلى. لا يظهر المنتج للعملاء إلا بعد تفعيل المنتج وتسجيل تاريخ التحقق من المصدر.
+          التحويل ثابت: 1 USD = 50 MRU. يحسب النظام سعر الأوقية تلقائيًا بالتقريب للأعلى. لا يظهر المنتج للعملاء إلا بعد تفعيل المنتج وتسجيل تاريخ التحقق من المصدر خلال آخر 7 أيام. إذا انتهت المدة يتوقف ظهوره والشراء منه حتى إعادة التحقق.
           <br />هذه المرحلة تحفظ بيانات الكتالوج وتديرها؛ ربط الشراء والتسليم العام سيأتي بعد استكمال توافق الطلبات والدفع.
         </div>
 
@@ -213,7 +220,7 @@ export default function AdminCatalog() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-right text-sm">
                 <thead className="bg-white/5 text-slate-400"><tr>
-                  <th className="p-4">المنتج</th><th className="p-4">الفئة</th><th className="p-4">السعر الرسمي</th><th className="p-4">سعر MRU</th><th className="p-4">المنطقة</th><th className="p-4">الحالة</th><th className="p-4">الإجراءات</th>
+                  <th className="p-4">المنتج</th><th className="p-4">الفئة</th><th className="p-4">السعر الرسمي</th><th className="p-4">سعر MRU</th><th className="p-4">المنطقة</th><th className="p-4">حالة التحقق والنشر</th><th className="p-4">الإجراءات</th>
                 </tr></thead>
                 <tbody className="divide-y divide-white/5">
                   {products.map(product => (
@@ -223,7 +230,7 @@ export default function AdminCatalog() {
                       <td className="p-4 text-slate-300">{Number(product.source_price_usd).toFixed(2)} USD</td>
                       <td className="p-4 font-bold text-cyan-300">{Number(product.price_mru).toLocaleString('fr-FR')} MRU</td>
                       <td className="p-4 text-slate-300">{product.region || 'غير محددة'}</td>
-                      <td className="p-4"><span className={product.active ? 'text-emerald-300' : 'text-amber-300'}>{product.active ? 'منشور' : 'مسودة'}</span></td>
+                      <td className="p-4"><div className={product.active && isSourceFresh(product.source_verified_at) ? 'text-emerald-300' : 'text-amber-300'}>{product.active && isSourceFresh(product.source_verified_at) ? 'منشور وسعره متحقق' : !isSourceFresh(product.source_verified_at) ? 'يحتاج إلى إعادة تحقق' : 'مسودة'}</div><div className="mt-1 text-[11px] text-slate-500">{product.source_verified_at ? new Date(product.source_verified_at).toLocaleDateString('ar-MR') : 'لم يتم التحقق'}</div></td>
                       <td className="p-4"><div className="flex items-center gap-2">
                         <button onClick={() => openEdit(product)} aria-label="تعديل المنتج" className="rounded-lg p-2 text-blue-300 hover:bg-white/10"><Edit2 className="h-4 w-4" /></button>
                         <a href={product.source_url} target="_blank" rel="noreferrer" aria-label="فتح المصدر الرسمي" className="rounded-lg p-2 text-cyan-300 hover:bg-white/10"><ExternalLink className="h-4 w-4" /></a>
