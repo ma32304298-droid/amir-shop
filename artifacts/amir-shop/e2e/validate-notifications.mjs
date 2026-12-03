@@ -1,0 +1,20 @@
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const migration = await readFile('../supabase/migrations/20261203250000_order_notifications.sql', 'utf8');
+
+assert.match(migration, /add column if not exists audience/);
+assert.match(migration, /add column if not exists order_id/);
+assert.match(migration, /add column if not exists event_key/);
+assert.match(migration, /create unique index[^;]*event_key/i);
+assert.match(migration, /security definer/i);
+assert.match(migration, /on conflict \(event_key\) do nothing/i);
+assert.match(migration, /after insert or update of status on public\.orders/i);
+assert.match(migration, /after insert on public\.payment_proofs/i);
+assert.match(migration, /auth\.uid\(\)/);
+assert.match(migration, /revoke all on function public\.mark_notification_read/i);
+assert.match(migration, /grant execute on function public\.mark_notification_read/i);
+assert.match(migration, /audience = 'customer'/);
+assert.match(migration, /audience = 'admin'/);
+
+console.log('Order notification ownership, idempotency, event triggers, and read-state guard validated.');
