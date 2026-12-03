@@ -60,16 +60,20 @@ All PRs below were confirmed open, Draft, and unmerged on 2026-12-03. Recheck cu
 | #13 | feature/order-notifications | feature/manual-digital-fulfillment | DB-driven customer/admin order notifications and notification center |
 | #14 | feature/catalog-price-freshness | feature/order-notifications | Published prices require source verification within 7 days |
 | #15 | feature/payment-account-safety | feature/catalog-price-freshness | Active receiving accounts require account number or HTTPS QR |
+| #16 | docs/project-status-memory | main | This durable handoff document |
 
 Key latest heads recorded:
 - #13: eb3d6c75860959730549161bbe81986ff8aac610
 - #14: 431535aacfaa6e25afa2c4c014e757bce202e048
 - #15: 59ce787cde7f0e84b58c02c6dcf2f177fac8fa05
+- #16: ff33b4698c12c9a92d826e016304cb9035c16559
 
 PR #15 workflow run 47222531643: both jobs succeeded on 2026-12-03:
 - build-and-typecheck: success
 - storefront-e2e: success (Chromium installed; browser tests completed)
 Static validators for workflow template, MRU pricing, catalog checkout, fulfillment, notifications, source freshness, and payment destinations all passed.
+
+PR #16 is an independent documentation-only Draft PR targeting main. Its mergeability was rechecked and is true. It is not merged. The file currently lives on branch docs/project-status-memory.
 
 At the last metadata check, PR #14 was mergeable; one earlier query briefly returned mergeable=false. Always refresh metadata rather than assuming. PR #13 head had changed since the earlier handoff; inspect the complete base/head chain and whether later stacked branches include the latest ancestor commits before any merge/rebase. Do not merge to fix this automatically.
 
@@ -82,24 +86,47 @@ PR links:
 - https://github.com/ma32304298-droid/amir-shop/pull/13
 - https://github.com/ma32304298-droid/amir-shop/pull/14
 - https://github.com/ma32304298-droid/amir-shop/pull/15
+- https://github.com/ma32304298-droid/amir-shop/pull/16
 
 ## 5. Catalog research — do not treat research as approved stock
 
-- Spotify official Mauritania page was found with reference prices: Individual $3.29/mo = 165 MRU; Student $1.69 = 85 MRU; Duo $4.49 = 225 MRU; Family $5.79 = 290 MRU. Research only; confirm current official pricing, eligibility, plan restrictions, and legitimate fulfillment before activation.
-- Garena Shop2Game MENA page showed Free Fire denominations, but MENA availability does not prove Mauritania eligibility or payment support. Do not seed as Mauritania until verified.
-- Garena support identifies official channels (PagoStore or in-game); country pricing/payment differs.
-- FC Mobile / eFootball Coda reseller pages previously showed US-region prices only; do not apply US prices to Mauritania.
+Research date: 2026-12-03. No product is activated or seeded by these findings.
+
+### Free Fire
+- Garena's Shop2Game MENA storefront currently shows 100+10 diamonds for US$1, 210+21 for US$2, 530+53 for US$5, 1,080+108 for US$10, and 2,200+220 for US$20. Source page: https://shop2game.com/?channel=299999&language=en
+- This is MENA-level pricing only. It does not establish that Mauritania is an eligible country or that any listed payment method works for Mauritanian buyers. Do not convert these prices into MRU or publish them until the country/account eligibility and checkout options are verified.
+- Garena regional official top-up pages show that payment methods and package availability are region-specific. No authoritative Mauritania-specific Garena price/checkout was verified.
+- A Mauritanian third-party service Bedel advertises Free Fire and PUBG top-ups with local wallets, but its public page alone does not prove publisher authorization. Treat it as an unverified lead, not an approved supplier.
+
+### PUBG Mobile
+- Midasbuy's own FAQ says users must select their country/region and that available local payment methods depend on region; purchases credit the game account directly. Official FAQ: https://cdn.midasbuy.com/oversea_web/faq/faq.html
+- Directly opening the genuine Midasbuy Mauritania route https://www.midasbuy.com/midasbuy/mr/buy/pubgm redirected to /midasbuy/mr/soon/pubgm, indicating service unavailable for this region at the time checked.
+- A search result on the misspelled domain midazbuy.com claimed MRU packages and Mauritania bank transfer. This is not the genuine Midasbuy domain and must be treated as suspicious/impersonation; never use it or its prices.
+- No verified Mauritania Midasbuy package pricing was found. Do not seed PUBG offers from the typo domain.
+
+### EA SPORTS FC Mobile
+- EA's official support says FC Points/Silver may be bought in-game, through its Coda-operated official webstore, or supported third-party providers. It lists supported countries for each online store.
+- Mauritania is absent from the official webstore and Codashop supported-country lists; Morocco is listed. Therefore do not use Coda webstore/Codashop regional pricing as Mauritania pricing. In-game purchase may still be possible; verify actual Mauritanian Google Play/App Store availability and price before offering.
+- Official EA support: https://help.ea.com/ar/articles/ea-sports-fc/fc-mobile/fc-mobile-points-and-silver/
+- Official EA announcement that Coda operates the webstore: https://www.ea.com/games/ea-sports-fc/fc-mobile/news/fc-mobile-webstore-launch
+
+### eFootball
+- Konami says coin prices vary by country/region. Recent currency/price announcements cover selected countries (including Algeria, Egypt, Nigeria and others), but no verified Mauritania-specific package price or authorized Mauritania reseller was found in this check.
+- Use the in-game store's actual Mauritania account/storefront price as the authoritative source if available; otherwise leave inactive.
+- Example official notice: https://www.konami.com/efootball/en-us/topic/news/6011
+
+### Other services
+- Spotify reference prices previously found on its official Mauritania page: Individual $3.29/mo = 165 MRU; Student $1.69 = 85 MRU; Duo $4.49 = 225 MRU; Family $5.79 = 290 MRU. Research only; recheck current official price, student eligibility, same-address rules, and legitimate fulfillment before activation.
 - Netflix search snippets and opened page were inconsistent/geolocated elsewhere; no verified Mauritania plan breakdown yet.
 - OpenAI pricing pages showed US prices and localization may vary. Mauritania was listed among supported countries; this does not establish a local price.
-- PUBG top-up domain must be the genuine midasbuy.com; do not use the typo domain midazbuy.com.
 - No catalog products or prices were activated/seeded.
 
 ## 6. Current blockers / next tasks
 
 1. Continue official-source research by product and country:
-   - Check whether Shop2Game/PagoStore actually offers Mauritania and what exact package prices/payment methods apply.
-   - Check genuine Midasbuy for Mauritania availability.
-   - Verify eFootball and FC Mobile authorized reseller coverage for Mauritania.
+   - Confirm whether Mauritania is selectable in Shop2Game/PagoStore and what exact packages/payment methods are actually offered.
+   - Find a genuine authorized Mauritania route for PUBG; genuine Midasbuy currently redirects the MR route to a "soon" page.
+   - Verify in-game local store prices for FC Mobile and eFootball; do not use Morocco/US prices for Mauritania.
    - Verify current official local prices for subscriptions and the permitted fulfillment method.
    - Store evidence/source URL, country/region, checked date, currency, package details, and fulfillment method. If any part is uncertain, leave product inactive.
 2. Review PR branch ancestry and latest heads for #13–#15; confirm stacked branches include all intended ancestor commits. No automatic rebase/merge.
@@ -111,10 +138,10 @@ PR links:
 ## 7. Conversation handoff protocol
 
 When a new ChatGPT conversation starts:
-1. Read this file first from the GitHub repository's default branch and inspect open PRs/current workflow runs for fresh truth.
-2. Do not rely on this file for volatile GitHub statuses without refreshing them.
+1. Read this file first from branch docs/project-status-memory until PR #16 is merged; after merge, read from main.
+2. Inspect open PRs/current workflow runs for fresh truth. Do not rely on this file for volatile GitHub statuses without refreshing them.
 3. Continue from the exact next task in section 6.
-4. After meaningful changes, update this file in a documentation branch/PR (not directly on main) with date, commit/PR links, test results, blockers, and next step.
+4. After meaningful changes, update this file in the documentation branch/PR (not directly on main) with date, commit/PR links, test results, blockers, and next step.
 5. Keep a short user-facing Arabic handoff summary: what changed, what passed, what remains, and the one next action.
 6. Do not ask the user to repeat requirements already written here.
 
