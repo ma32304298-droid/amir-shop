@@ -142,7 +142,7 @@ test('home category cards open the matching catalog filter', async ({ page }) =>
   await page.goto('/');
   await page.getByRole('link', { name: /اشتراكات الذكاء الاصطناعي/ }).click();
 
-  await expect(page).toHaveURL(/\\/catalog\\?category=ai_subscription$/);
+  await expect(page).toHaveURL(url => new URL(url).pathname === '/catalog' && new URL(url).searchParams.get('category') === 'ai_subscription');
   await expect(page.getByRole('button', { name: 'اشتراكات الذكاء الاصطناعي' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { name: 'لا توجد منتجات متاحة حاليًا' })).toBeVisible();
 });
