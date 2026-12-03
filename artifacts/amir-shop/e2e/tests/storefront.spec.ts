@@ -1,6 +1,31 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+
+const catalogProducts = [
+  {
+    id: 101,
+    slug: 'premium-app-monthly',
+    name: 'Premium App — شهر واحد',
+    category: 'app_subscription',
+    brand: 'Premium App',
+    description: 'اشتراك شهري تجريبي للاختبار',
+    image_url: null,
+    source_url: 'https://example.com/pricing',
+    source_price_usd: 4.99,
+    price_mru: 250,
+    region: 'Global',
+    platform: 'Android',
+    fulfillment_method: 'subscription',
+    customer_input_type: 'email',
+    customer_input_label: 'البريد الإلكتروني',
+    source_verified_at: '2026-12-03T12:00:00.000Z',
+    active: true,
+    created_at: '2026-12-03T12:00:00.000Z',
+    updated_at: '2026-12-03T12:00:00.000Z',
+  },
+];
+
 const games = [
   { id: 1, name: 'PUBG Mobile', slug: 'pubg-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 2, name: 'Free Fire', slug: 'free-fire', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
@@ -21,6 +46,15 @@ test.beforeEach(async ({ page }) => {
     });
   });
   await page.route('**/rest/v1/packages*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.route('**/rest/v1/catalog_products*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(catalogProducts) });
+  });
+  await page.route('**/rest/v1/payment_methods*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ id: 1, name: 'Bankily', code: 'bankily' }]) });
+  });
+  await page.route('**/rest/v1/payment_accounts*', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
 });
@@ -92,4 +126,22 @@ test('deep links to customer orders and admin login render the SPA', async ({ pa
 
   await page.goto('/admin');
   await expect(page.getByRole('heading', { name: 'دخول إدارة أمير شوب' })).toBeVisible();
+});
+
+
+test('public digital catalog shows only verified offers with MRU prices', async ({ page }) => {
+  await page.goto('/catalog');
+
+  await expect(page.getByRole('heading', { name: /الكتالوج الرقمي/ })).toBeVisible();
+  await expect(page.getByText('Premium App — شهر واحد')).toBeVisible();
+  await expect(page.getByText('250 MRU')).toBeVisible();
+  await expect(page.getByRole('link', { name: /تفاصيل المنتج|اطلب الآن/ })).toBeVisible();
+});
+
+test('catalog checkout stays blocked when no real payment receiving account is configured', async ({ page }) => {
+  await page.goto('/catalog/101/order');
+
+  await expect(page.getByRole('heading', { name: 'Premium App — شهر واحد' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText(/لا توجد وسيلة دفع مجهزة/);
+  await expect(page.getByRole('button', { name: /تأكيد الطلب/ })).toHaveCount(0);
 });

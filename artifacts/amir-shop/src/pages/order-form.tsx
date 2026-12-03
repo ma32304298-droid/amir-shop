@@ -25,6 +25,7 @@ export default function OrderForm() {
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<number | null>(null);
+  const [orderTotal, setOrderTotal] = useState<number | null>(null);
   const [pendingProofPath, setPendingProofPath] = useState<string | null>(null);
 
   // Proof upload fields
@@ -102,6 +103,7 @@ export default function OrderForm() {
     setSubmitting(true);
     try {
       let activeOrderId = orderId;
+      let activeOrderTotal = orderTotal;
       if (!activeOrderId) {
         const combinedNotes = notes.trim() || null;
         const { data: orderData, error: orderError } = await supabase.from('orders').insert({
@@ -114,10 +116,16 @@ export default function OrderForm() {
           notes: combinedNotes,
           currency: 'MRU',
           status: 'pending',
-        }).select('id').single();
+        }).select('id,total_amount').single();
         if (orderError) throw orderError;
         activeOrderId = orderData.id;
         setOrderId(activeOrderId);
+        activeOrderTotal = Number(orderData.total_amount);
+        setOrderTotal(activeOrderTotal);
+      }
+
+      if (activeOrderTotal === null || !Number.isFinite(activeOrderTotal) || activeOrderTotal <= 0) {
+        throw new Error('تعذر التحقق من إجمالي الطلب من الخادم. أعد المحاولة.');
       }
 
       let filePath = pendingProofPath;
@@ -136,7 +144,7 @@ export default function OrderForm() {
         const { error: proofError } = await supabase.from('payment_proofs').insert({
           order_id: activeOrderId,
           payment_method_id: Number(paymentMethodId),
-          amount: 0,
+          amount: activeOrderTotal,
           proof_url: filePath,
           status: 'pending',
         });
