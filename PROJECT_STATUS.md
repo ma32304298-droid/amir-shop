@@ -174,3 +174,12 @@ Live GitHub metadata was refreshed for PRs #13–#16:
 
 ### Next engineering action
 Repair the #13/#14 ancestry gap without losing either branch's changes. Before updating refs, inspect complete changed-file contents and build a new repair branch from the latest #13 head; merge the #14-only freshness changes into that branch with explicit preservation of the #13 CI workflow/package scripts. Rebase #15 only after the repaired #14 branch passes CI. Do not force-update existing PR branches unless the exact old/new SHAs and complete diff have been reviewed; do not merge any PR.
+
+
+### Free Fire official-channel verification update
+- Garena's current official support article (updated 2026-04-09) says Free Fire top-ups should be made only through PagoStore or the in-game store, and explicitly warns that payment methods and prices vary by country. It instructs users to select their country; if it is absent, it suggests the "Latin America" option. This does not prove that a Mauritanian account can be topped up successfully or that local wallets are accepted.
+- Official Garena article: https://ffsoporte.garena.com/hc/es-419/articles/360031231652--D%C3%B3nde-puedo-comprar-diamantes
+- Current official PagoStore search result resolves to "Resto de LATAM", shows packages such as 100+5 for US$0.99, 310+16 for US$2.99, 520+26 for US$4.99, 1,060+53 for US$9.99, and 2,180+109 for US$19.99; the displayed payment methods in that region are card/PayPal. This is a different regional catalog from the MENA Shop2Game offers and cannot be represented as Mauritania pricing without verifying account-region compatibility and checkout acceptance.
+- Official PagoStore: https://pagostore.garena.com/?app=100067&channel=250000
+- Official Shop2Game MENA page still shows 100+10 for US$1, 210+21 for US$2, 530+53 for US$5, 1,080+108 for US$10, and 2,200+220 for US$20, with Visa/Mastercard checkout. MENA is not evidence of Mauritania eligibility.
+- Decision: keep Free Fire inactive in the Mauritania catalog until the official country/region selection and checkout can be validated for a Mauritanian player account, and until a lawful fulfillment and local pricing path is confirmed.
