@@ -183,3 +183,23 @@ Repair the #13/#14 ancestry gap without losing either branch's changes. Before u
 - Official PagoStore: https://pagostore.garena.com/?app=100067&channel=250000
 - Official Shop2Game MENA page still shows 100+10 for US$1, 210+21 for US$2, 530+53 for US$5, 1,080+108 for US$10, and 2,200+220 for US$20, with Visa/Mastercard checkout. MENA is not evidence of Mauritania eligibility.
 - Decision: keep Free Fire inactive in the Mauritania catalog until the official country/region selection and checkout can be validated for a Mauritanian player account, and until a lawful fulfillment and local pricing path is confirmed.
+
+
+## 9. Feature-stack ancestry repair (2026-12-03)
+
+The #13 → #14 → #15 stack has now been repaired using GitHub Git objects and fast-forward branch-ref updates; no force push was used and no PR was merged.
+
+- PR #14 repair commit: `7d5900d4c631eacf25320694622e4af7b99a4637` ("Merge catalog price freshness onto latest order notifications"). It has both the latest #13 head `eb3d6c75860959730549161bbe81986ff8aac610` and the former #14 head `431535aacfaa6e25afa2c4c014e757bce202e048` as parents. The merged tree preserves the latest #13 notification validator/migration/UI and the #14 price-freshness changes. The #14 branch was advanced from its old head using expected_sha and force=false.
+- Compare latest #13 -> repaired #14: ahead 9, behind 0; the diff is exactly the six price-freshness files.
+- PR #15 repair commit: `971eb30875077b894ef37bf1d5ee244a8409c208` ("Merge payment destination safety onto repaired price freshness stack"). It has repaired #14 `7d5900d4c631eacf25320694622e4af7b99a4637` and old #15 head `59ce787cde7f0e84b58c02c6dcf2f177fac8fa05` as parents. The merged tree preserves both price freshness and payment destination safety. The #15 branch was advanced from its old head using expected_sha and force=false.
+- Compare repaired #14 -> repaired #15: ahead 7, behind 0; diff contains only the five payment-safety files.
+- Refreshed PR metadata: #14 and #15 remain open, Draft, unmerged, mergeable=true.
+
+### CI after ancestry repair
+- PR #14 run `47224951870` on head `7d5900d4c631eacf25320694622e4af7b99a4637`: build/typecheck passed; workflow, MRU pricing, catalog checkout, fulfillment, notifications, and price-freshness validators passed. Chromium installation / Playwright E2E was still running at the latest poll; do not mark the full run passed until both jobs complete.
+- PR #15 run `47225049771` on head `971eb30875077b894ef37bf1d5ee244a8409c208`: build and storefront E2E were running; no failures observed at the latest poll.
+- Do not merge #14/#15 until both repaired-stack workflows finish successfully and the PR chain is rechecked.
+
+### Current PR #16 documentation head
+- PR #16 is still open, Draft, unmerged. Its documentation branch contains the latest source research and ancestry repair notes. Latest documentation update commit: `63891c810cbb6436bdf1a7f1e65592697db8baf3`.
+- CI run `47224859997` on that documentation commit completed successfully.
