@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'wouter';
+import { Link, useLocation, useParams } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/lib/database.types';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Upload, X } from 'lucide-react';
@@ -35,6 +35,7 @@ function safeImage(value: string | null) {
 
 export default function CatalogOrderForm() {
   const { id } = useParams<{ id: string }>();
+  const [, setLocation] = useLocation();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -155,7 +156,7 @@ export default function CatalogOrderForm() {
         if (error) throw error;
       }
       toast.success('تم استلام الطلب وإثبات الدفع للمراجعة');
-      window.location.assign(`/orders/${activeOrderId}`);
+      setLocation(`/orders/${activeOrderId}`);
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : 'تعذر إرسال الطلب. حاول مرة أخرى.');
     } finally {
