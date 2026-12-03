@@ -155,3 +155,22 @@ When a new ChatGPT conversation starts:
 6. Do not ask the user to repeat requirements already written here.
 
 This document is a handoff snapshot, not proof that a live database migration, merge, deployment, or payment activation occurred.
+
+
+## 8. Fresh verification update (2026-12-03, later UTC check)
+
+Live GitHub metadata was refreshed for PRs #13–#16:
+- #13 remains open, Draft, unmerged, mergeable=true; head `eb3d6c75860959730549161bbe81986ff8aac610`.
+- #14 remains open, Draft, unmerged, mergeable=true; head `431535aacfaa6e25afa2c4c014e757bce202e048`.
+- #15 remains open, Draft, unmerged, mergeable=true; head `59ce787cde7f0e84b58c02c6dcf2f177fac8fa05`.
+- #16 remains open, Draft, unmerged, mergeable=true; head `140a59eec14875caa8758d4bb6b3591930b29e69`.
+- Rechecked compare #13 head -> #14 head: still diverged, #14 is 8 commits ahead and 6 behind; merge base remains `3f578d4d73ef1a1d09d04dd13cf12272d3dc54bf`. Do not merge #14/#15 until repaired and CI rerun.
+
+### Additional official-source checks
+- Genuine Tencent Midasbuy Mauritania PUBG route still redirects from `https://www.midasbuy.com/midasbuy/mr/buy/pubgm` to `/midasbuy/mr/soon/pubgm`; no purchasable Mauritania packages were visible. A similarly named `midazbuy.com` search result claims MRU prices and local bank transfer, but it is not the genuine `midasbuy.com` domain. Treat it as suspicious and never use its prices or payment claims.
+- EA's official FC Mobile Webstore announcement identifies Coda Payments as the authorized operator and lists supported countries; Mauritania is absent while Morocco is present. EA Help's current country list also omits Mauritania. Thus do not import Morocco prices or activate webstore/Coda FC Mobile offers for Mauritania. In-game store pricing still requires a real Mauritanian account/store check.
+- Official EA sources: https://www.ea.com/games/ea-sports-fc/fc-mobile/news/fc-mobile-webstore-launch and https://help.ea.com/ar/articles/ea-sports-fc/fc-mobile/webstore/
+- This research does not approve any new product, supplier, package, price, or payment destination.
+
+### Next engineering action
+Repair the #13/#14 ancestry gap without losing either branch's changes. Before updating refs, inspect complete changed-file contents and build a new repair branch from the latest #13 head; merge the #14-only freshness changes into that branch with explicit preservation of the #13 CI workflow/package scripts. Rebase #15 only after the repaired #14 branch passes CI. Do not force-update existing PR branches unless the exact old/new SHAs and complete diff have been reviewed; do not merge any PR.
