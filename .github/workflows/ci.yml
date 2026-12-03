@@ -49,6 +49,9 @@ jobs:
       - name: Validate MRU-only package pricing
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:pricing
+      - name: Validate catalog checkout security invariants
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:catalog-checkout
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
