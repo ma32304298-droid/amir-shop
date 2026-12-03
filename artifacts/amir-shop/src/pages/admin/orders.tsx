@@ -33,6 +33,7 @@ type Order = {
   packages?: { name: string; amount: string | null; price: number | null } | null;
 };
 type PaymentProof = { id: number; order_id: number; proof_url: string; signed_url?: string; status: string; created_at: string };
+type DeliveryRecord = { id: number; order_id: number; status: string; delivery_payload: string | null; customer_message: string | null; delivered_at: string | null };
 
 const orderStatusLabels: Record<string, string> = { pending: 'قيد مراجعة الدفع', paid: 'تم تأكيد الدفع', processing: 'قيد التنفيذ', completed: 'مكتمل', cancelled: 'ملغي', rejected: 'مرفوض' };
 
@@ -67,6 +68,12 @@ export default function AdminOrders() {
   const [orderProofs, setOrderProofs] = useState<PaymentProof[]>([]);
   const [loadingProofs, setLoadingProofs] = useState(false);
   const [updatingProofId, setUpdatingProofId] = useState<number | null>(null);
+  const [delivery, setDelivery] = useState<DeliveryRecord | null>(null);
+  const [deliveryPayload, setDeliveryPayload] = useState('');
+  const [customerMessage, setCustomerMessage] = useState('');
+  const [deliveryStatus, setDeliveryStatus] = useState<'draft' | 'delivered'>('draft');
+  const [loadingDelivery, setLoadingDelivery] = useState(false);
+  const [savingDelivery, setSavingDelivery] = useState(false);
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -103,6 +110,10 @@ export default function AdminOrders() {
     setUpdateStatus(order.status);
     setUpdateNotes(order.notes || '');
     setOrderProofs([]);
+    setDelivery(null);
+    setDeliveryPayload('');
+    setCustomerMessage('');
+    setDeliveryStatus('draft');
     setIsModalOpen(true);
 
     // Fetch payment proofs for this order
@@ -121,10 +132,25 @@ export default function AdminOrders() {
         }));
         setOrderProofs(withUrls);
       }
+      if (order.catalog_product_id) {
+        setLoadingDelivery(true);
+        const { data: deliveryData, error: deliveryError } = await supabase
+          .from('order_deliveries')
+          .select('*')
+          .eq('order_id', order.id)
+          .maybeSingle();
+        if (deliveryError) throw deliveryError;
+        const record = (deliveryData || null) as DeliveryRecord | null;
+        setDelivery(record);
+        setDeliveryPayload(record?.delivery_payload || '');
+        setCustomerMessage(record?.customer_message || '');
+        setDeliveryStatus(record?.status === 'delivered' ? 'delivered' : 'draft');
+      }
     } catch (err: any) {
-      console.error('Could not load proofs:', err.message);
+      console.error('Could not load order operations:', err.message);
     } finally {
       setLoadingProofs(false);
+      setLoadingDelivery(false);
     }
   };
 
@@ -165,6 +191,43 @@ export default function AdminOrders() {
       toast.error(err.message);
     } finally {
       setSavingStatus(false);
+    }
+  };
+
+  const handleSaveDelivery = async () => {
+    if (!selectedOrder?.catalog_product_id) return;
+    if (deliveryStatus === 'delivered' && delivery?.status !== 'delivered'
+      && !['paid', 'processing'].includes(selectedOrder.status)) {
+      toast.error('لا يمكن تسليم المنتج قبل اعتماد الدفع');
+      return;
+    }
+    if (deliveryStatus === 'delivered' && !deliveryPayload.trim() && !customerMessage.trim()) {
+      toast.error('أدخل كود التسليم أو رسالة توضح تنفيذ الخدمة');
+      return;
+    }
+    setSavingDelivery(true);
+    try {
+      const payload = {
+        delivery_payload: deliveryPayload.trim() || null,
+        customer_message: customerMessage.trim() || null,
+        status: deliveryStatus,
+        updated_at: new Date().toISOString(),
+      };
+      const result = delivery
+        ? await supabase.from('order_deliveries').update(payload).eq('id', delivery.id).select('*').single()
+        : await supabase.from('order_deliveries').insert({ ...payload, order_id: selectedOrder.id }).select('*').single();
+      if (result.error) throw result.error;
+      setDelivery(result.data as DeliveryRecord);
+      if (deliveryStatus === 'delivered') {
+        setSelectedOrder(previous => previous ? { ...previous, status: 'completed' } : previous);
+        setUpdateStatus('completed');
+      }
+      toast.success(deliveryStatus === 'delivered' ? 'تم حفظ التسليم وإكمال الطلب' : 'تم حفظ مسودة التسليم');
+      await fetchOrders();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'تعذر حفظ بيانات التسليم');
+    } finally {
+      setSavingDelivery(false);
     }
   };
 
@@ -354,6 +417,39 @@ export default function AdminOrders() {
                 )}
               </div>
 
+              {selectedOrder.catalog_product_id && (
+                <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/[0.04] p-4">
+                  <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-cyan-200">التسليم الرقمي</h3>
+                  {loadingDelivery ? (
+                    <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> تحميل بيانات التسليم...</div>
+                  ) : (
+                    <div className="flex flex-col gap-3">
+                      <div className="text-xs leading-5 text-slate-400">
+                        {delivery?.status === 'delivered'
+                          ? 'تم التسليم في ' + (delivery.delivered_at ? format(new Date(delivery.delivered_at), 'dd/MM/yyyy HH:mm') : '—')
+                          : 'يمكن حفظ مسودة داخلية، ولا تظهر بيانات التسليم للعميل حتى اعتماد التسليم.'}
+                      </div>
+                      <label className="flex flex-col gap-2 text-sm text-slate-200">كود أو بيانات التسليم
+                        <textarea rows={4} value={deliveryPayload} onChange={event => setDeliveryPayload(event.target.value)} className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-white outline-none focus:border-cyan-400" placeholder="أدخل الكود الرقمي أو بيانات الاشتراك هنا..." />
+                      </label>
+                      <label className="flex flex-col gap-2 text-sm text-slate-200">رسالة تظهر للعميل
+                        <textarea rows={2} value={customerMessage} onChange={event => setCustomerMessage(event.target.value)} className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-white outline-none focus:border-cyan-400" placeholder="مثال: تم تنفيذ الشحن بنجاح." />
+                      </label>
+                      <label className="flex flex-col gap-2 text-sm text-slate-200">حالة التسليم
+                        <select value={deliveryStatus} onChange={event => setDeliveryStatus(event.target.value as 'draft' | 'delivered')} className="w-full rounded-lg border border-white/10 bg-background px-3 py-2.5 text-white">
+                          <option value="draft">مسودة — لا تظهر للعميل</option>
+                          <option value="delivered" disabled={!['paid', 'processing', 'completed'].includes(selectedOrder.status) && delivery?.status !== 'delivered'}>تم التسليم — إظهار البيانات للعميل وإكمال الطلب</option>
+                        </select>
+                      </label>
+                      <button onClick={() => void handleSaveDelivery()} disabled={savingDelivery || loadingDelivery} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-3 font-bold text-white hover:bg-cyan-500 disabled:opacity-40">
+                        {savingDelivery ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                        حفظ بيانات التسليم
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Status & Notes */}
               <div className="flex flex-col gap-3">
                 <label className="text-sm font-medium text-white/80">{t('admin.orders.updateStatus')}</label>
@@ -365,7 +461,7 @@ export default function AdminOrders() {
                   <option value="pending">بانتظار مراجعة الدفع</option>
                   <option value="paid">تم تأكيد الدفع</option>
                   <option value="processing">قيد التنفيذ</option>
-                  <option value="completed">مكتمل</option>
+                  <option value="completed" disabled={Boolean(selectedOrder.catalog_product_id && delivery?.status !== "delivered")}>مكتمل</option>
                   <option value="rejected">مرفوض</option>
                   <option value="cancelled">ملغي</option>
                 </select>
