@@ -479,3 +479,36 @@ Official sources:
 - Grammarly official billing details: https://support.grammarly.com/hc/en-us/articles/115000090011-How-much-does-Grammarly-Pro-cost
 
 Do not seed or activate these plans until the exact customer account region, platform, payment path and authorized fulfillment method are validated. Annual prices are total prepaid amounts, not monthly charges. Grammarly is priced per seat; never create shared-account offers.
+
+
+## 17. Final CI and PR verification after validator-stack repair (2026-12-03)
+
+### All repaired feature-stack workflows passed
+| PR | Workflow run | Build/typecheck | Storefront E2E | Result |
+|---:|---:|---|---|---|
+| #8 | 47231438655 | Success | Success | Passed |
+| #9 | 47231517011 | Success | Success | Passed |
+| #10 | 47231537869 | Success | Success | Passed |
+| #11 | 47231550545 | Success | Success | Passed |
+| #12 | 47231556288 | Success | Success | Passed |
+| #13 | 47231563797 | Success | Success | Passed |
+| #14 | 47231576704 | Success | Success | Passed |
+| #15 | 47231586954 | Success | Success | Passed |
+| #17 | 47231594441 | Success | Success | Passed |
+
+- The corrected USD-to-MRU validator passed on #8 and #9, and all descendants passed their full build/typecheck and browser-test jobs.
+- PR #17's latest ancestry-repair head `43a701eb7f19206f40fc572d998de3c429799d2c` passed both CI jobs. The prior head `258a6955a570a7490250047fa193da2737fb3e1e` also passed run 47231122178, including all 9 browser tests.
+- PR #14 and #15 ancestry repair and E2E tests passed on their latest repaired heads.
+
+### Final GitHub state
+- PRs #8–#17 are all open, Draft, unmerged, and currently report mergeable=true.
+- PR #16 remains an independent documentation-only Draft PR, open and unmerged; latest docs head `ad7b1d8b1a058cfd9bc7e59b117651e4e8a5320c`.
+- Adjacent branch comparisons #8→#9→#10→#11→#12→#13→#14→#15→#17 all report ahead with behind=0. Diffs contain only the intended feature files for each PR.
+- The docs branch is 13 commits ahead of main, 0 behind, and its diff only adds `PROJECT_STATUS.md`.
+- No new workflow run was returned for the latest docs-only commit; the earlier docs CI run 47230440048 passed. The feature code CI is fully green as listed above.
+
+### Current development state and next work
+- Catalog category taxonomy and admin/public catalog UI are implemented; AI and social categories now have homepage cards and category-specific direct links into the filtered catalog.
+- The project still has no verified subscription SKU rows or live product seed data. This is intentional: researched prices are reference evidence, not proof of local eligibility or supplier/fulfillment authorization.
+- Continue verifying actual Mauritania-compatible subscriptions and game memberships, then create catalog offers only with exact SKU, source price, region, platform and lawful fulfillment evidence.
+- Do not merge any PR, deploy, apply live Supabase migrations, configure receiving accounts, or transfer ownership without explicit user approval.
