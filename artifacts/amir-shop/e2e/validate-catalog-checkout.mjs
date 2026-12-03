@@ -20,6 +20,7 @@ assert.match(checkout, /لا توجد وسيلة دفع مجهزة بحساب ا
 assert.match(checkout, /catalog_product_id: product\.id/);
 assert.match(checkout, /\.select\('id,total_amount,currency'\)/);
 assert.match(checkout, /amount,/);
+assert.match(checkout, /proofUploaded && orderId/);
 assert.doesNotMatch(checkout, /amount:\s*0/);
 assert.doesNotMatch(checkout, /total_amount:\s*product\.price_mru/);
 assert.match(migration, /new\.total_amount := v_price \* new\.quantity/);
