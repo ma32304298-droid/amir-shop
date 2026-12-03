@@ -65,8 +65,13 @@ begin
     raise exception 'Only an administrator may create or update delivery records';
   end if;
 
-  if tg_op = 'UPDATE' and new.order_id is distinct from old.order_id then
-    raise exception 'A delivery record cannot be moved to another order';
+  if tg_op = 'UPDATE' then
+    if new.order_id is distinct from old.order_id then
+      raise exception 'A delivery record cannot be moved to another order';
+    end if;
+    if old.status = 'delivered' and new.status is distinct from 'delivered' then
+      raise exception 'A delivered record cannot be changed back to draft';
+    end if;
   end if;
 
   select o.status
@@ -80,8 +85,11 @@ begin
   end if;
 
   if new.status = 'delivered' then
-    if not (tg_op = 'UPDATE' and old.status = 'delivered')
-       and v_order_status not in ('paid', 'processing') then
+    if tg_op = 'INSERT' then
+      if v_order_status not in ('paid', 'processing') then
+        raise exception 'An order must be paid before it can be delivered';
+      end if;
+    elsif old.status is distinct from 'delivered' and v_order_status not in ('paid', 'processing') then
       raise exception 'An order must be paid before it can be delivered';
     end if;
 
@@ -98,9 +106,6 @@ begin
       new.delivered_by := auth.uid();
     end if;
   else
-    if tg_op = 'UPDATE' and old.status = 'delivered' then
-      raise exception 'A delivered record cannot be changed back to draft';
-    end if;
     new.delivered_at := null;
     new.delivered_by := null;
   end if;
@@ -124,13 +129,20 @@ security invoker
 set search_path = pg_catalog, public
 as $delivery_complete$
 begin
-  if new.status = 'delivered'
-     and (tg_op = 'INSERT' or old.status is distinct from 'delivered') then
-    update public.orders
-       set status = 'completed',
-           updated_at = now()
-     where id = new.order_id
-       and status in ('paid', 'processing');
+  if new.status = 'delivered' then
+    if tg_op = 'INSERT' then
+      update public.orders
+         set status = 'completed',
+             updated_at = now()
+       where id = new.order_id
+         and status in ('paid', 'processing');
+    elsif old.status is distinct from 'delivered' then
+      update public.orders
+         set status = 'completed',
+             updated_at = now()
+       where id = new.order_id
+         and status in ('paid', 'processing');
+    end if;
   end if;
 
   return new;
