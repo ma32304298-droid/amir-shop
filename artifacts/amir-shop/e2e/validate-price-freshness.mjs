@@ -12,7 +12,7 @@ assert.match(migration, /create or replace function public\.enforce_order_price_
 assert.match(migration, /Catalog product price verification is stale or expired/i);
 assert.match(storefront, /source_verified_at/);
 assert.match(storefront, /7 \* 24 \* 60 \* 60 \* 1000/);
-assert.match(admin, /مصدر السعر/);
+assert.match(admin, /حالة التحقق والنشر/);
 assert.match(admin, /يحتاج إلى إعادة تحقق/);
 
 console.log('Seven-day catalog price freshness and checkout enforcement validated.');
