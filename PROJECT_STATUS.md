@@ -406,3 +406,50 @@ Use current non-promotional prices when a promotional banner has expired. Annual
 
 ### Next concrete work
 Continue authoritative price and membership research (including additional AI providers and game memberships), then inspect the complete #8/#9 pricing-validator history and plan a safe stacked-branch repair without rewriting or force-pushing any feature branch. Keep all unverified regional products inactive.
+
+
+## 15. Pricing-validator and stacked-branch ancestry repair (2026-12-03 late UTC)
+
+### Root cause
+- The old standalone CI failures on PR #8 (run 47196560460) and PR #9 (run 47197428542) came from an obsolete validator that required manual MRU price entry and explicitly rejected the agreed USD-to-MRU workflow.
+- The implemented pricing feature is correct for the current decision: admin enters the verified source USD price; `usdToMru` converts at 50 MRU/USD with upward rounding; the customer sees/owes MRU only.
+- Replaced the obsolete validator on both PR #8 and PR #9 with the canonical validator already used by passing PR #10. Confirmed the validator files on #8, #9 and #10 are byte-identical.
+
+### Safe fast-forward ancestry repair
+- PR #8 branch new head: `27af0ee239a5019995765c4ddf3a8e5fc2da3b85` (canonical validator commit).
+- PR #9 repair merge commit: `c36671ca41e2c9bd4b9fe83f76e2fe6d18749335`.
+- Propagated the new upstream ancestry through the stacked branches using merge commits whose first parent is the updated base branch and second parent is the prior child head. Each branch ref update used `force=false` and an exact expected old SHA; every ref update succeeded.
+- PR #10 repair commit: `d8e11d034eb1c855fc38b7f7d5f45b5fab890165`.
+- PR #11 repair commit: `796f67da913791465c4121186144f943a89794b6`.
+- PR #12 repair commit: `0a425875cc30ef93c7b7046e1706d9971a24f9aa`.
+- PR #13 repair commit: `74aefb60cbb05665e20fceda49770369ff9eb18e`.
+- PR #14 repair commit: `4f12bb3744e71bfba39c65042b775ea2bc8a8ccc`.
+- PR #15 repair commit: `60dea8fce3b42a1501a84c961827be13086fcec9`.
+- PR #17 ancestry-preserving repair commit: `43a701eb7f19206f40fc572d998de3c429799d2c`.
+- Recompared every adjacent base/head pair #8→#9→#10→#11→#12→#13→#14→#15→#17: every comparison is ahead with behind=0. Changed-file diffs remain limited to each PR's own feature files; #17 still differs from #15 only in the homepage, catalog filter and storefront E2E test.
+- All affected PRs remain open, Draft and unmerged; #8–#17 currently report mergeable=true. PR #16 remains an independent docs-only PR.
+
+### CI after repair
+New workflows triggered for the updated heads:
+- #8 run `47231438655`
+- #9 run `47231517011`
+- #10 run `47231537869`
+- #11 run `47231550545`
+- #12 run `47231556288`
+- #13 run `47231563797`
+- #14 run `47231576704`
+- #15 run `47231586954`
+- #17 run `47231594441`
+
+All nine were in progress at the time of this update. Recheck each before recording pass/fail. Previous successful runs on the pre-repair heads remain historical, not validation of these new merge commits.
+
+### Safety
+- No PR merged; no main branch update; no production deployment.
+- No Supabase live migration or data write.
+- No payment destination, product stock, or price was activated.
+- Branch updates were fast-forward-only with expected SHA leases; no force push.
+
+### Next
+1. Poll all nine workflows and fix any actual failures.
+2. If all pass, recheck PR #8–#17 metadata and branch comparisons.
+3. Continue source research and keep offers inactive until local eligibility and legitimate fulfillment are proven.
