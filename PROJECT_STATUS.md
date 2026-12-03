@@ -272,3 +272,14 @@ Sources:
 1. Add dedicated home-page cards / direct category navigation for AI subscriptions and social subscriptions if desired; current database and catalog filters already support those categories.
 2. Continue official USD price research for remaining subscriptions and game memberships.
 3. Keep all offers inactive until source, region/account eligibility, legal fulfillment, and current price are verified. No production seed, live migration, merge, or deployment.
+
+
+## 11. Catalog UI continuation (2026-12-03 late UTC)
+
+- Rechecked PRs #8–#16 against live GitHub: all remain open Draft and unmerged; PR #14 and #15 report mergeable=true. PR #16 remains open Draft and unmerged.
+- Rechecked CI after the repaired stack: PR #14 run 47224951870 completed success; PR #15 run 47225049771 completed success.
+- PR #9's admin catalog and public catalog already include the category taxonomy and source/price/region/fulfillment fields. No catalog product rows or seed migrations were added in that stack.
+- Added dedicated homepage cards for AI subscriptions and social-network digital services on branch feature/catalog-home-extra-categories.
+- Opened Draft PR #17: https://github.com/ma32304298-droid/amir-shop/pull/17 (base: feature/payment-account-safety, head commit: d21f73869d28d20f8164a605a450a99c65e654d8). It is UI-only, one file changed, and live PR metadata currently reports mergeable=true. No products/prices/DB rows, migrations, merge, or deployment were performed.
+- CI run for PR #17 was not yet visible when checked; do not report it as passed until a run completes.
+- Next: continue authoritative source research for the remaining membership/subscription plans; add actual catalog products only after exact SKU, USD price, source URL, region and legitimate fulfillment are verified. Keep all unverified offers inactive.
