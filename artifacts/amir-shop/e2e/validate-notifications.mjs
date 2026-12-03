@@ -15,7 +15,7 @@ assert.match(migration, /auth\.uid\(\)/);
 assert.match(migration, /revoke all on function public\.mark_notification_read/i);
 assert.match(migration, /grant execute on function public\.mark_notification_read/i);
 assert.match(migration, /audience = 'customer'/);
-assert.match(migration, /audience = 'admin'/);
+assert.match(migration, /audience = 'admin'/);\nassert.match(migration, /create or replace function private\\.record_order_status_event\\(\\)/i);\nconst historyRecorder = migration.match(/create or replace function private\\.record_order_status_event\\(\\)([\\s\\S]*?)\\$function\\$/i);\nassert.ok(historyRecorder, 'legacy order history recorder must be replaced');\nassert.match(historyRecorder[1], /insert into public\\.order_status_history/i);\nassert.doesNotMatch(historyRecorder[1], /insert into public\\.notifications/i);
 
 
 const component = await readFile('../src/components/notifications-center.tsx', 'utf8');
