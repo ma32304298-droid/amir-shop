@@ -63,9 +63,9 @@ export function NotificationsCenter() {
         return;
       }
       const { data: profile, error: profileError } = await supabase
-        .from('profiles').select('is_admin').eq('user_id', user.id).maybeSingle();
+        .from('profiles').select('is_admin, role').eq('user_id', user.id).maybeSingle();
       if (!alive) return;
-      const admin = !profileError && profile?.is_admin === true;
+      const admin = !profileError && (profile?.is_admin === true || profile?.role === 'admin');
       setUserId(user.id);
       setIsAdmin(admin);
       await load(user.id, admin);
