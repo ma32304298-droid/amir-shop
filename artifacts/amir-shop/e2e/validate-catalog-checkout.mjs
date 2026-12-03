@@ -2,12 +2,13 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const read = (path) => readFile(path, 'utf8');
-const [app, catalog, checkout, gameCheckout, migration] = await Promise.all([
+const [app, catalog, checkout, gameCheckout, migration, proofMigration] = await Promise.all([
   read('../src/App.tsx'),
   read('../src/pages/catalog.tsx'),
   read('../src/pages/catalog-order-form.tsx'),
   read('../src/pages/order-form.tsx'),
   read('../supabase/migrations/20261203210000_catalog_orders_compatibility.sql'),
+  read('../supabase/migrations/20261203230000_secure_payment_proof_submission.sql'),
 ]);
 
 assert.match(app, /<Route path="\/catalog" component={CatalogPage} \/>/);
