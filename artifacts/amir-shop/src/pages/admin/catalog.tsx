@@ -124,6 +124,15 @@ export default function AdminCatalog() {
       toast.error(error instanceof Error ? error.message : 'رابط المصدر غير صالح');
       return;
     }
+    const original = editingId ? products.find(product => product.id === editingId) : undefined;
+    const sourceChanged = Boolean(original && (
+      original.source_url !== form.source_url.trim() ||
+      Number(original.source_price_usd) !== usd
+    ));
+    if (sourceChanged && original && form.source_verified_at === toDateTimeLocal(original.source_verified_at)) {
+      toast.error('تغير رابط المصدر أو السعر؛ أعد التحقق من المصدر ثم حدّث تاريخ التحقق قبل الحفظ');
+      return;
+    }
     if (form.active && !form.source_verified_at) {
       toast.error('لا يمكن نشر منتج قبل تسجيل تاريخ التحقق من المصدر والسعر');
       return;
