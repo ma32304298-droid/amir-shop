@@ -10,8 +10,16 @@ import { format } from 'date-fns';
 type Order = {
   id: number;
   user_id: string;
-  game_id: number;
-  package_id: number;
+  game_id: number | null;
+  package_id: number | null;
+  catalog_product_id: number | null;
+  product_name_snapshot: string | null;
+  product_category_snapshot: string | null;
+  product_brand_snapshot: string | null;
+  product_source_price_usd_snapshot: number | null;
+  product_region_snapshot: string | null;
+  product_platform_snapshot: string | null;
+  fulfillment_method_snapshot: string | null;
   customer_identifier: string | null;
   whatsapp: string | null;
   currency: string;
@@ -42,7 +50,7 @@ export default function AdminOrders() {
     const term = searchTerm.trim().toLowerCase();
     return orders.filter(order => {
       const matchesStatus = filterStatus === 'all' || order.status === filterStatus;
-      const matchesSearch = !term || [String(order.id), order.customer_identifier || '', order.whatsapp || '', order.games?.name || '', order.packages?.name || '', order.status || ''].some(value => String(value).toLowerCase().includes(term));
+      const matchesSearch = !term || [String(order.id), order.customer_identifier || '', order.whatsapp || '', order.games?.name || order.product_name_snapshot || '', order.packages?.name || '', order.status || ''].some(value => String(value).toLowerCase().includes(term));
       return matchesStatus && matchesSearch;
     });
   }, [orders, searchTerm, filterStatus]);
@@ -212,8 +220,9 @@ export default function AdminOrders() {
                         {order.whatsapp && <div className="text-xs text-muted-foreground mt-0.5">📱 {order.whatsapp}</div>}
                       </td>
                       <td className="px-6 py-4">
-                        <div className="text-white font-medium">{order.games?.name}</div>
-                        <div className="text-secondary font-mono text-xs mt-1 bg-secondary/10 inline-block px-1.5 rounded">{order.packages?.amount} {order.packages?.name}</div>
+                        <div className="text-white font-medium">{order.product_name_snapshot || order.games?.name || '—'}</div>
+                        {order.packages && <div className="text-secondary font-mono text-xs mt-1 bg-secondary/10 inline-block px-1.5 rounded">{order.packages.amount} {order.packages.name}</div>}
+                        {order.product_category_snapshot && <div className="mt-1 text-xs text-slate-500">{order.product_category_snapshot}{order.product_region_snapshot ? ` • ${order.product_region_snapshot}` : ''}</div>}
                       </td>
                       <td className="px-6 py-4 text-white/80">{order.currency}</td>
                       <td className="px-6 py-4 text-muted-foreground text-xs whitespace-nowrap">
@@ -278,8 +287,9 @@ export default function AdminOrders() {
               <div className="p-4 rounded-xl bg-white/5 border border-white/10">
                 <h3 className="font-medium text-white/50 mb-3 text-xs uppercase tracking-wider">Package</h3>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Game:</span> <span className="text-white font-medium">{selectedOrder.games?.name}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Item:</span> <span className="text-secondary font-bold bg-secondary/10 px-2 rounded">{selectedOrder.packages?.amount} {selectedOrder.packages?.name}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Product:</span> <span className="text-white font-medium">{selectedOrder.product_name_snapshot || selectedOrder.games?.name || '—'}</span></div>
+                  {selectedOrder.packages && <div className="flex justify-between"><span className="text-muted-foreground">Package:</span> <span className="text-secondary font-bold bg-secondary/10 px-2 rounded">{selectedOrder.packages.amount} {selectedOrder.packages.name}</span></div>}
+                  {selectedOrder.product_category_snapshot && <div className="flex justify-between"><span className="text-muted-foreground">Category / region:</span> <span className="text-white">{selectedOrder.product_category_snapshot}{selectedOrder.product_region_snapshot ? ` / ${selectedOrder.product_region_snapshot}` : ''}</span></div>}
                   <div className="flex justify-between"><span className="text-muted-foreground">Price:</span> <span className="text-white font-bold">{selectedOrder.total_amount?.toLocaleString('fr-FR')} {selectedOrder.currency}</span></div>
                 </div>
               </div>
