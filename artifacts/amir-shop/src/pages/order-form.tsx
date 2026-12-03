@@ -124,6 +124,10 @@ export default function OrderForm() {
         setOrderTotal(activeOrderTotal);
       }
 
+      if (activeOrderTotal === null || !Number.isFinite(activeOrderTotal) || activeOrderTotal <= 0) {
+        throw new Error('تعذر التحقق من إجمالي الطلب من الخادم. أعد المحاولة.');
+      }
+
       let filePath = pendingProofPath;
       if (!filePath) {
         const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'png';
@@ -140,7 +144,7 @@ export default function OrderForm() {
         const { error: proofError } = await supabase.from('payment_proofs').insert({
           order_id: activeOrderId,
           payment_method_id: Number(paymentMethodId),
-          amount: activeOrderTotal ?? Number(pkg.price),
+          amount: activeOrderTotal,
           proof_url: filePath,
           status: 'pending',
         });
