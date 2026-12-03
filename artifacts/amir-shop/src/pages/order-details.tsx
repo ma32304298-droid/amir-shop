@@ -7,7 +7,12 @@ import { format } from 'date-fns';
 type OrderDetailsRecord = {
   id: number;
   user_id: string;
-  customer_identifier: string;
+  customer_identifier: string | null;
+  product_name_snapshot: string | null;
+  product_category_snapshot: string | null;
+  product_region_snapshot: string | null;
+  product_platform_snapshot: string | null;
+  fulfillment_method_snapshot: string | null;
   currency: string;
   total_amount: number;
   quantity: number;
@@ -61,7 +66,7 @@ export default function OrderDetails() {
       // Always scope the lookup by both order ID and authenticated owner.
       const { data, error: orderError } = await supabase
         .from('orders')
-        .select('id,user_id,customer_identifier,currency,total_amount,quantity,status,created_at,updated_at,games(name),packages(name,amount)')
+        .select('id,user_id,customer_identifier,product_name_snapshot,product_category_snapshot,product_region_snapshot,product_platform_snapshot,fulfillment_method_snapshot,currency,total_amount,quantity,status,created_at,updated_at,games(name),packages(name,amount)')
         .eq('id', parsedId)
         .eq('user_id', user.id)
         .maybeSingle();
@@ -148,9 +153,12 @@ export default function OrderDetails() {
               <h2 className="mb-4 font-bold text-white">ملخص الطلب</h2>
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">رقم الطلب</dt><dd className="font-mono text-white">#{order.id}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">اللعبة / الخدمة</dt><dd className="text-left text-white">{order.games?.name || '—'}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">الباقة</dt><dd className="text-left text-white">{order.packages ? `${order.packages.amount} ${order.packages.name}` : '—'}</dd></div>
-                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">معرّف اللاعب</dt><dd className="font-mono text-white">{order.customer_identifier}</dd></div>
+                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">المنتج</dt><dd className="text-left text-white">{order.product_name_snapshot || order.games?.name || '—'}</dd></div>
+                {order.packages && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">الباقة</dt><dd className="text-left text-white">{order.packages.amount} {order.packages.name}</dd></div>}
+                {order.product_category_snapshot && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">التصنيف / المنطقة</dt><dd className="text-left text-white">{order.product_category_snapshot}{order.product_region_snapshot ? ` • ${order.product_region_snapshot}` : ''}</dd></div>}
+                {order.product_platform_snapshot && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">المنصة</dt><dd className="text-left text-white">{order.product_platform_snapshot}</dd></div>}
+                {order.fulfillment_method_snapshot && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">طريقة التنفيذ</dt><dd className="text-left text-white">{order.fulfillment_method_snapshot}</dd></div>}
+                {order.customer_identifier && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">معرّف العميل</dt><dd className="font-mono text-white">{order.customer_identifier}</dd></div>}
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">الكمية</dt><dd className="text-white">{order.quantity}</dd></div>
                 <div className="flex justify-between gap-3 border-t border-white/10 pt-3"><dt className="font-bold text-white">الإجمالي</dt><dd className="font-black text-cyan-200">{money(order.total_amount, order.currency)}</dd></div>
               </dl>

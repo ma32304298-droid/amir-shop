@@ -285,13 +285,21 @@ export type Database = {
       }
       orders: {
         Row: {
+          catalog_product_id: number | null
           created_at: string
           currency: string
-          customer_identifier: string
-          game_id: number
+          customer_identifier: string | null
+          fulfillment_method_snapshot: string | null
+          game_id: number | null
           id: number
           notes: string | null
-          package_id: number
+          package_id: number | null
+          product_brand_snapshot: string | null
+          product_category_snapshot: string | null
+          product_name_snapshot: string | null
+          product_platform_snapshot: string | null
+          product_region_snapshot: string | null
+          product_source_price_usd_snapshot: number | null
           quantity: number
           status: string
           total_amount: number
@@ -301,13 +309,21 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          catalog_product_id?: number | null
           created_at?: string
           currency?: string
-          customer_identifier: string
-          game_id: number
+          customer_identifier?: string | null
+          fulfillment_method_snapshot?: string | null
+          game_id?: number | null
           id?: number
           notes?: string | null
-          package_id: number
+          package_id?: number | null
+          product_brand_snapshot?: string | null
+          product_category_snapshot?: string | null
+          product_name_snapshot?: string | null
+          product_platform_snapshot?: string | null
+          product_region_snapshot?: string | null
+          product_source_price_usd_snapshot?: number | null
           quantity?: number
           status?: string
           total_amount?: number
@@ -316,13 +332,21 @@ export type Database = {
           whatsapp?: string | null
         }
         Update: {
+          catalog_product_id?: number | null
           created_at?: string
           currency?: string
-          customer_identifier?: string
-          game_id?: number
+          customer_identifier?: string | null
+          fulfillment_method_snapshot?: string | null
+          game_id?: number | null
           id?: number
           notes?: string | null
-          package_id?: number
+          package_id?: number | null
+          product_brand_snapshot?: string | null
+          product_category_snapshot?: string | null
+          product_name_snapshot?: string | null
+          product_platform_snapshot?: string | null
+          product_region_snapshot?: string | null
+          product_source_price_usd_snapshot?: number | null
           quantity?: number
           status?: string
           total_amount?: number
@@ -331,6 +355,13 @@ export type Database = {
           whatsapp?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_catalog_product_id_fkey"
+            columns: ["catalog_product_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_products"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_game_id_fkey"
             columns: ["game_id"]

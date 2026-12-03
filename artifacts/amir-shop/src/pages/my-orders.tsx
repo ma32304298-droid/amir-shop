@@ -7,7 +7,10 @@ import { Link } from 'wouter';
 
 type Order = {
   id: number;
-  customer_identifier: string;
+  customer_identifier: string | null;
+  product_name_snapshot: string | null;
+  product_category_snapshot: string | null;
+  product_region_snapshot: string | null;
   currency: string;
   total_amount: number;
   status: string;
@@ -61,7 +64,7 @@ export default function MyOrders() {
       for (let offset = 0; offset < 5000; offset += batchSize) {
         const { data, error: queryError } = await supabase
           .from('orders')
-          .select('id,customer_identifier,currency,total_amount,status,created_at,games(name),packages(name,amount)')
+          .select('id,customer_identifier,product_name_snapshot,product_category_snapshot,product_region_snapshot,currency,total_amount,status,created_at,games(name),packages(name,amount)')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .range(offset, offset + batchSize - 1);
@@ -87,7 +90,7 @@ export default function MyOrders() {
     return orders.filter(order => {
       const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
       const matchesSearch = !term || [
-        String(order.id), order.customer_identifier || '', order.games?.name || '',
+        String(order.id), order.customer_identifier || '', order.product_name_snapshot || order.games?.name || '',
         order.packages?.name || '', order.packages?.amount || '',
       ].some(value => value.toLowerCase().includes(term));
       return matchesStatus && matchesSearch;
@@ -171,8 +174,8 @@ export default function MyOrders() {
                     {visibleOrders.map(order => (
                       <tr key={order.id} className="transition hover:bg-white/[.025]">
                         <td className="px-5 py-4 font-mono text-white">#{order.id}</td>
-                        <td className="px-5 py-4 text-slate-200">{order.games?.name || '—'}</td>
-                        <td className="px-5 py-4 text-slate-200">{order.packages?.amount} {order.packages?.name}</td>
+                        <td className="px-5 py-4 text-slate-200">{order.product_name_snapshot || order.games?.name || '—'}</td>
+                        <td className="px-5 py-4 text-slate-200">{order.packages ? `${order.packages.amount} ${order.packages.name}` : order.product_category_snapshot || '—'}{order.product_region_snapshot ? ` • ${order.product_region_snapshot}` : ''}</td>
                         <td className="px-5 py-4 font-mono text-slate-300">{order.customer_identifier}</td>
                         <td className="px-5 py-4 font-semibold text-white">{Number(order.total_amount || 0).toLocaleString('fr-FR')} {order.currency}</td>
                         <td className="whitespace-nowrap px-5 py-4 text-slate-400">{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm')}</td>
