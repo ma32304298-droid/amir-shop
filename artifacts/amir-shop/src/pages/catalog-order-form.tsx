@@ -49,6 +49,7 @@ export default function CatalogOrderForm() {
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<number | null>(null);
+  const [proofUploaded, setProofUploaded] = useState(false);
   const [orderTotal, setOrderTotal] = useState<number | null>(null);
   const [pendingProofPath, setPendingProofPath] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -155,6 +156,7 @@ export default function CatalogOrderForm() {
         });
         if (error) throw error;
       }
+      setProofUploaded(true);
       toast.success('تم استلام الطلب وإثبات الدفع للمراجعة');
       setLocation(`/orders/${activeOrderId}`);
     } catch (cause) {
@@ -185,7 +187,7 @@ export default function CatalogOrderForm() {
 
       <section className="rounded-2xl border border-white/10 bg-[#11111b] p-5 sm:p-7">
         <Link href="/catalog" className="mb-6 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white"><ArrowRight className="h-4 w-4" /> العودة للكتالوج</Link>
-        {orderId ? (
+        {proofUploaded && orderId ? (
           <div className="py-8 text-center"><CheckCircle2 className="mx-auto mb-4 h-10 w-10 text-emerald-300" /><h2 className="text-xl font-bold text-white">تم تسجيل طلبك</h2><p className="mt-2 text-sm text-slate-400">رقم الطلب #{orderId}. إثبات الدفع قيد المراجعة.</p><Link href={`/orders/${orderId}`} className="mt-5 inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white">متابعة الطلب</Link></div>
         ) : (
           <>
