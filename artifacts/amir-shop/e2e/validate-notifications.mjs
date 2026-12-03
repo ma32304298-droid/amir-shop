@@ -17,7 +17,7 @@ assert.match(migration, /grant execute on function public\.mark_notification_rea
 assert.match(migration, /audience = 'customer'/);
 assert.match(migration, /audience = 'admin'/);
 assert.match(migration, /create or replace function private\.record_order_status_event\(\)/i);
-const historyRecorder = migration.match(/create or replace function private\.record_order_status_event\(\)([\s\S]*?)\$function\$/i);
+const historyRecorder = migration.match(/create or replace function private\.record_order_status_event\(\)[\s\S]*?as \$function\$([\s\S]*?)\$function\$;/i);
 assert.ok(historyRecorder, 'legacy order history recorder must be replaced');
 assert.match(historyRecorder[1], /insert into public\.order_status_history/i);
 assert.doesNotMatch(historyRecorder[1], /insert into public\.notifications/i);
