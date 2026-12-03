@@ -189,6 +189,43 @@ $mark_notification_read$;
 revoke all on function public.mark_notification_read(bigint) from public, anon;
 grant execute on function public.mark_notification_read(bigint) to authenticated;
 
+-- Replace the earlier generic notification side effect while preserving
+-- append-only order history. The new emit_order_notification trigger above is
+-- now the single source of customer-facing order status notifications.
+create or replace function private.record_order_status_event()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, auth
+as $function$
+declare
+  v_source text;
+begin
+  if tg_op = 'INSERT' then
+    insert into public.order_status_history
+      (order_id, user_id, old_status, new_status, changed_by, change_source)
+    values
+      (new.id, new.user_id, null, new.status, auth.uid(), 'system');
+    return new;
+  end if;
+
+  if new.status is distinct from old.status then
+    v_source := case
+      when auth.uid() is null then 'system'
+      when (select private.is_admin()) then 'admin'
+      else 'customer'
+    end;
+
+    insert into public.order_status_history
+      (order_id, user_id, old_status, new_status, changed_by, change_source)
+    values
+      (new.id, new.user_id, old.status, new.status, auth.uid(), v_source);
+  end if;
+
+  return new;
+end;
+$function$;
+
 comment on column public.notifications.event_key is
   'Unique idempotency key for database-generated order and payment notifications.';
 comment on column public.notifications.audience is
