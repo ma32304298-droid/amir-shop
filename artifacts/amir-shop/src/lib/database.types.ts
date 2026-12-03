@@ -215,31 +215,51 @@ export type Database = {
       }
       notifications: {
         Row: {
+          audience: string
           created_at: string
+          event_key: string | null
           id: number
           is_read: boolean
+          kind: string
           message: string
+          order_id: number | null
           title: string
           user_id: string | null
         }
         ComputedFields: never
         Insert: {
+          audience?: string
           created_at?: string
+          event_key?: string | null
           id?: never
           is_read?: boolean
+          kind?: string
           message: string
+          order_id?: number | null
           title: string
           user_id?: string | null
         }
         Update: {
+          audience?: string
           created_at?: string
+          event_key?: string | null
           id?: never
           is_read?: boolean
+          kind?: string
           message?: string
+          order_id?: number | null
           title?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       order_status_history: {
         Row: {
@@ -675,6 +695,7 @@ export type Database = {
     Functions: {
       bootstrap_first_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       calculate_package_price: { Args: { package_id: number }; Returns: number }
+      mark_notification_read: { Args: { p_notification_id: number }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
