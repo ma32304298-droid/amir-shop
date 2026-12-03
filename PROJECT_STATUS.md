@@ -88,6 +88,15 @@ PR links:
 - https://github.com/ma32304298-droid/amir-shop/pull/15
 - https://github.com/ma32304298-droid/amir-shop/pull/16
 
+
+
+### Branch ancestry check (2026-12-03)
+GitHub compare results:
+- PR #13 head eb3d6c75860959730549161bbe81986ff8aac610 is 16 commits ahead of PR #12 head bfda3730d4d307b480fd9990e56f07cca4ab5896.
+- PR #14 head 431535aacfaa6e25afa2c4c014e757bce202e048 is DIVERGED from the latest PR #13 head: 8 commits ahead and 6 behind, merge base 3f578d4d73ef1a1d09d04dd13cf12272d3dc54bf. This means PR #14 does not include six commits now present in PR #13.
+- PR #15 head 59ce787cde7f0e84b58c02c6dcf2f177fac8fa05 is 6 commits ahead of PR #14 head with no commits behind.
+- Do not merge PR #14/#15 until this ancestry divergence is resolved and CI is rerun on the corrected stack. No rebase/force-push was performed.
+
 ## 5. Catalog research — do not treat research as approved stock
 
 Research date: 2026-12-03. No product is activated or seeded by these findings.
