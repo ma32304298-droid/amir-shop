@@ -6,9 +6,9 @@ const storefront = await readFile('../src/pages/catalog.tsx', 'utf8');
 const admin = await readFile('../src/pages/admin/catalog.tsx', 'utf8');
 
 assert.match(migration, /interval '7 days'/i);
-assert.match(migration, /source_verified_at\s*<=\s*now\(\)/i);
-assert.match(migration, /source_verified_at\s*>=\s*now\(\)\s*-\s*interval '7 days'/i);
-assert.match(migration, /create or replace function public\.enforce_order_price_snapshot/i);
+assert.match(migration, /source_verified_at\s*>\s*now\(\)/i);
+assert.match(migration, /source_verified_at\s*<\s*now\(\)\s*-\s*interval '7 days'/i);
+assert.match(migration, /create or replace function public\.guard_catalog_order_price_freshness/i);
 assert.match(migration, /Catalog product price verification is stale or expired/i);
 assert.match(storefront, /source_verified_at/);
 assert.match(storefront, /7 \* 24 \* 60 \* 60 \* 1000/);
