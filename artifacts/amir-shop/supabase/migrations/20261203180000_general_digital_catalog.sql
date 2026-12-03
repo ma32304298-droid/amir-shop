@@ -72,7 +72,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = pg_catalog, public
-as $
+as $catalog_guard$
 begin
   if tg_op = 'UPDATE'
      and (
@@ -90,7 +90,7 @@ begin
   new.updated_at := now();
   return new;
 end;
-$;
+$catalog_guard$;
 
 revoke all on function public.guard_catalog_product_verification() from public, anon, authenticated;
 
