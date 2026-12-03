@@ -339,7 +339,7 @@ export default function AdminOrders() {
               <div className="p-4 rounded-xl bg-white/5 border border-white/10">
                 <h3 className="font-medium text-white/50 mb-3 text-xs uppercase tracking-wider">Player Info</h3>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">Player ID:</span> <span className="font-mono text-white">{selectedOrder.customer_identifier}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">بيانات العميل:</span> <span className="font-mono text-white">{selectedOrder.customer_identifier}</span></div>
                   {selectedOrder.whatsapp && (
                     <div className="flex justify-between"><span className="text-muted-foreground">WhatsApp:</span> <span className="text-white">{selectedOrder.whatsapp}</span></div>
                   )}
@@ -353,6 +353,8 @@ export default function AdminOrders() {
                   <div className="flex justify-between"><span className="text-muted-foreground">Product:</span> <span className="text-white font-medium">{selectedOrder.product_name_snapshot || selectedOrder.games?.name || '—'}</span></div>
                   {selectedOrder.packages && <div className="flex justify-between"><span className="text-muted-foreground">Package:</span> <span className="text-secondary font-bold bg-secondary/10 px-2 rounded">{selectedOrder.packages.amount} {selectedOrder.packages.name}</span></div>}
                   {selectedOrder.product_category_snapshot && <div className="flex justify-between"><span className="text-muted-foreground">Category / region:</span> <span className="text-white">{selectedOrder.product_category_snapshot}{selectedOrder.product_region_snapshot ? ` / ${selectedOrder.product_region_snapshot}` : ''}</span></div>}
+                  {selectedOrder.product_platform_snapshot && <div className="flex justify-between"><span className="text-muted-foreground">Platform:</span> <span className="text-white">{selectedOrder.product_platform_snapshot}</span></div>}
+                  {selectedOrder.fulfillment_method_snapshot && <div className="flex justify-between"><span className="text-muted-foreground">Fulfillment:</span> <span className="text-white">{selectedOrder.fulfillment_method_snapshot}</span></div>}
                   <div className="flex justify-between"><span className="text-muted-foreground">Price:</span> <span className="text-white font-bold">{selectedOrder.total_amount?.toLocaleString('fr-FR')} {selectedOrder.currency}</span></div>
                 </div>
               </div>
