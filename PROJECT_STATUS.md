@@ -925,3 +925,20 @@ No supplier account was created, contacted, or connected. No customer account, p
 - Live migration history still ends at `20261201113557 secure_owner_email_bootstrap`; PR #8–#27 catalog/RLS/hosting feature migrations have not been applied.
 - Supabase advisors complete: security and health checks no findings; performance advisor still reports 10 duplicate permissive policy warnings (same tables targeted by PR #25), 1 unindexed FK info, and 13 unused-index info items. Security advisor also reports two informational RLS-enabled/no-policy tables (`admin_bootstrap_tokens`, `audit_logs`), intentionally inaccessible under current policy model. Do not add broad access policies merely to silence info warnings.
 - No live DB writes performed. Store remains not ready for live orders until owner admin, genuine receiver accounts, verified products, and controlled integration tests are set up.
+
+
+## 39. Latest PR and documentation CI refresh (2026-12-04 22:05 UTC)
+
+- Refreshed GitHub metadata: PR #16 (documentation), #25 (RLS consolidation), #26 (admin price-draft save-before-promote fix), and #27 (Vercel static SPA hosting config) are all open, Draft, unmerged, and currently mergeable.
+- PR #16 latest head remains `ccbec427905efa2c5df1c06cf2f278f9ba078f6f`; workflow run `47431588986` completed SUCCESS (build/typecheck job).
+- PR #27 latest head remains `7389c5c4a925a161c30410e5164ae970625c804c`; workflow run `47431196254` completed SUCCESS. This confirms the owner Vercel runbook commit is CI-green.
+- PR #26 CI remains green on `1a5e6ee08d72d753079a6e02cb96889c47482261`; PR #25 is the RLS consolidation ancestor and has its previously recorded passing CI.
+- PR #27 remains stacked atop #26; no merge, production deploy, Vercel project creation, Supabase live migration, or payment configuration has occurred.
+
+### Remaining engineering gaps to address before owner launch
+- Admin price-draft workflow currently offers review/save/promote logic but still needs a usability/security review for listing, filtering, source evidence display, freshness/region/platform/supplier/fulfillment verification, safe inactive-product creation, and recoverable error states. Do not weaken RPC promotion gates.
+- CI browser tests rely on mocked Supabase REST fixtures. Add a dedicated migration/integration test plan using isolated Supabase local/test project and explicit anon/customer/admin roles before any live migration.
+- Recheck the full stacked PR ancestry and all CI after any new feature branch; keep branches Draft/unmerged.
+- Owner tasks remain account recovery, verified first-admin setup, genuine payment receiving destinations, supplier and fulfillment verification, test purchases, and explicit approval for merge/launch.
+
+No source code or live service changed in this status refresh.
