@@ -630,3 +630,16 @@ The owner supplied a complete 10-section price list and explicitly instructed th
 - Account sharing / profile offers are not authorized for automatic catalog activation. Prefer direct top-up, user-owned account activation, or official redeemable codes; do not collect customer passwords. For "account ready" offers, leave inactive pending proof of authorized supply and clear account ownership/security policy.
 - Every item should start inactive until the admin verifies the exact SKU, source link, region/platform and fulfillment route. Keep the current 7-day freshness enforcement.
 - No live catalog rows were inserted as part of documenting this owner-approved list.
+
+## 22. Owner-approved catalog scope & PR #18 (2026-12-04)
+
+- The owner has supplied the exact retail USD/MRU price list for Free Fire, FC Mobile, PUBG Mobile, Mobile Legends, Roblox, eFootball, Supercell games, TikTok Coins, Telegram Premium, Discord Nitro, Shahid, Netflix, YouTube Premium, Spotify, ChatGPT Plus, Google AI Pro, Canva Pro and CapCut Pro. See section 21 for the complete transcription.
+- For the actual catalog, use the owner-provided USD price values and generated MRU formula `ceil(USD × 50)`; this is the owner-approved selling price, distinct from third-party or regional pricing research. Keep the supplied promotional price (e.g. first month) separate from recurring price.
+- New draft PR #18: https://github.com/ma32304298-droid/amir-shop/pull/18
+  - Branch: `feature/user-confirmed-catalog-prices`
+  - Base: `feature/payment-account-safety`
+  - Adds admin and storefront catalog filters for `streaming_subscription` and `design_subscription`; expands the SQL category constraint; adds a Playwright test.
+  - Latest head: `939ab52056a145d8a1498eea47ba290d83bbdae3`
+  - Open, Draft, unmerged. CI not yet verified.
+- Do not seed the full price list automatically into production. First prepare inactive catalog draft SKUs with exact package/term/bonus/region/source and fulfillment notes. For ranges, create separate offers only if the SKU distinction is clear. Keep shared-account/profile offers inactive pending legitimate supplier and account-security verification.
+- No PR merge, live Supabase migration, or production deployment occurred.
