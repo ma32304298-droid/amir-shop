@@ -862,3 +862,10 @@ No PR merged, no live migration applied, no deployment, and no product promoted/
 
 ### PR #16 documentation CI completion (2026-12-04 21:53 UTC)
 - Current documentation branch head `894f4839f3205af2a099bab09175dcc054340218` workflow run `47430816617` completed build/typecheck SUCCESS. Documentation changes are in the open Draft PR #16, not merged to main.
+
+
+### PR #27 corrected-head CI progress (2026-12-04 21:54 UTC)
+- New run `47430932787` started on head `f0e9f53427c9e56f4c7822295c7e59ed25b4718e` after the path fix.
+- Build/typecheck succeeded, including the new Vercel build with empty PORT and BASE_PATH.
+- All existing security/pricing/admin/RLS validators and the new Vercel hosting validator passed.
+- Chromium install is currently in progress; Playwright storefront tests are still pending. No final CI success claimed yet.
