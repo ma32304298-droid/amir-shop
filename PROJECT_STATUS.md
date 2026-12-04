@@ -551,3 +551,42 @@ Official sources:
 
 ### Scope / safety
 These reference rows are documentation only. No catalog products were inserted, no prices activated, no Supabase live changes and no deployments were made.
+
+
+## 19. Further official subscription research (2026-12-04)
+
+Conversion: `ceil(USD × 50)`; all MRU figures are whole new ouguiya.
+
+| Category | Service / tier | Term / billing | USD | MRU | Notes |
+|---|---|---|---:|---:|---|
+| AI subscription | X Subscription Plus | Monthly | $8 | 400 | Official plan; includes base usage |
+| AI subscription | X Subscription Plus | Annual | $80 | 4,000 | Official annual price |
+| AI subscription | X Subscription Premium | Monthly | $30 | 1,500 | Includes Grok Bot |
+| AI subscription | X Subscription Premium | Annual | $300 | 15,000 | Includes Grok Bot |
+| AI subscription | X Subscription Super | Monthly | $100 | 5,000 | Higher usage |
+| AI subscription | X Subscription Super | Annual | $1,000 | 50,000 | Higher usage |
+| AI subscription | X Subscription Ultra | Monthly | $200 | 10,000 | Highest listed tier |
+| AI subscription | X Subscription Ultra | Annual | $2,000 | 100,000 | Highest listed tier |
+| AI subscription | Perplexity Pro | Annual-billed monthly equivalent | $17/mo | 850/mo equivalent | Official page currently labels annual billing |
+| Creative app | Canva Pro | Monthly | $18 | 900 | US list price; temporary first-months promotions excluded |
+| Creative app | Canva Business | Monthly per seat | $25 | 1,250 | US list price per person |
+| Game membership | Nintendo Switch Online Individual | Annual | $19.99 | 1,000 | US |
+| Game membership | Nintendo Switch Online Family | Annual | $34.99 | 1,750 | Up to 8 Nintendo accounts |
+| Game membership | Nintendo Switch Online + Expansion Pack Individual | Annual | $49.99 | 2,500 | US |
+| Game membership | Nintendo Switch Online + Expansion Pack Family | Annual | $79.99 | 4,000 | Up to 8 Nintendo accounts |
+
+Official sources:
+- X Subscription pricing: https://docs.grok.com/x-subscription/pricing
+- Perplexity Pro: https://www.perplexity.ai/pro
+- Canva US pricing: https://www.canva.com/pricing/?locale=en-US
+- Nintendo Switch Online: https://www.nintendo.com/us/online/
+
+Notes:
+- X's new subscription plans bundle X benefits and Grok-related usage. Keep the plan name exactly as sold; do not relabel the whole bundle as standalone Grok.
+- Perplexity's displayed $17 is a monthly equivalent for annual billing, not a month-to-month price. The exact annual checkout total should be verified before creating a prepaid annual SKU.
+- Canva's current 50% introductory promotion is temporary and eligibility-limited. Use the non-promotional US list price for the reference catalog. Canva Business is priced per seat; no shared-account access.
+- Nintendo's US site warns that membership is not available in all countries. Country/account eligibility must be checked before activation.
+- Discord Nitro page did not expose an authoritative numerical price in the fetched official page, so no price was added.
+- Ubisoft+ and other console memberships remain research-needed; do not infer a price from third-party resellers.
+
+No catalog rows were inserted or activated. These are documented reference prices only.
