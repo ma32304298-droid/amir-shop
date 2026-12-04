@@ -826,3 +826,12 @@ The `/admin/price-drafts` form allowed an admin to edit the review fields, then 
 
 ### Safety
 No PR merged, no live migration applied, no deployment, and no product promoted/activated in the database. This is an app/UI behavior fix only.
+
+
+## 34. Additional checkout/order operations review (2026-12-04 21:42 UTC)
+
+- Reviewed catalog listing and checkout code, customer order details/history, admin order operations, the order price-snapshot migration, private proof submission, proof-review-to-order-status trigger, catalog product RLS/price schema, and owner price draft staging.
+- Client checkout creates a pending order from product ID/required customer input; PostgreSQL calculates MRU total and immutable product snapshots from the active catalog row. Proof amount is tied to the order total, proof path is user/order scoped, and payment proof review synchronizes pending orders to paid/rejected through DB trigger.
+- Catalog UI filters active rows by source timestamp no older than seven days; database triggers separately reject stale active product updates and stale catalog order inserts. Admin status updates cannot change commercial order identity or price snapshots; catalog completion requires a delivered fulfillment record.
+- Browser E2E tests use mocked Supabase REST fixtures and explicitly do not write to production. They cover RTL Arabic storefront, mobile nav, language switch, no legacy package checkout without valid MRU price, digital catalog display, no checkout without configured receiving account, and serious/critical automated accessibility checks.
+- This review is source inspection plus existing CI; it does not replace DB integration tests with authenticated customer/admin roles or live migration validation. No app/database state changed during review.
