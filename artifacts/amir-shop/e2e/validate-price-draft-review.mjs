@@ -16,7 +16,7 @@ assert.match(migration, /region_evidence_url is null/);
 assert.match(migration, /platform_evidence_url is null/);
 assert.match(migration, /supplier_evidence_url is null/);
 assert.match(migration, /fulfillment_evidence_url is null/);
-assert.match(migration, /source_verified_at, active\\s*\\)\\s*values[\\s\\S]*false/);
+assert.match(migration, /source_verified_at, active\s*\)\s*values[\s\S]*false/);
 assert.match(migration, /revoke all on function public\.admin_list_catalog_price_drafts\(\) from public, anon/);
 assert.match(migration, /grant execute on function public\.admin_list_catalog_price_drafts\(\) to authenticated/);
 assert.match(migration, /grant execute on function public\.admin_promote_catalog_price_draft\(bigint,text,text,text\) to authenticated/);
