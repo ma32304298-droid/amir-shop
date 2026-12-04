@@ -898,3 +898,21 @@ No PR merged, no live migration applied, no deployment, and no product promoted/
 ### Decision
 - No product was activated, no supplier approved, no price seeded into public catalog, and no payment/fulfillment promise changed by this research.
 - Correct/annotate the private owner price draft during a later catalog-data revision; do not silently reinterpret the 88 owner-provided price inputs as verified retail quotes.
+
+
+## 37. Mauritania local supplier / competitor research leads (2026-12-04)
+
+These are market leads and published catalog references only. They are not publisher-authorized supplier approvals, proof of wholesale terms, or stock commitments. Do not seed/activate products based on competitor listings alone.
+
+- **Chenguity Store** (`https://chenguity.store/`): Mauritanian digital storefront, Bankily payment, claims direct ID-based top-up and local delivery. Free Fire listing states prices last updated 2026-11-26: 110 diamonds 46 MRU, 231 92 MRU, 583 230 MRU, 1,188 459 MRU, 2,420 912 MRU, Weekly Lite 50 MRU. It advertises a no-password ID top-up path, but provider authorization, wholesale margin, refund/SLA, and reseller terms remain unverified. Product page: https://chenguity.store/free-fire/top-up ; terms/about: https://chenguity.store/fr/about .
+- **Bedel / Bedel Charge** (`https://bedel.mr/`): local Mauritanian software company advertises PUBG UC, Free Fire diamonds, console/Steam/Apple gift balances, Netflix/Shahid/Anghami with Bankily, Masrivi and Sedad; its guides also list services such as ChatGPT, Facebook/TikTok Ads and Odoo. Public pages do not disclose the store's wholesale/reseller agreement or itemized current prices. Treat as a possible supplier/competitor to investigate, not approved source. Guides: https://bedel.mr/en/guides .
+- **Gifty MR (Digi Wave SARL)**: Google Play listing describes Mauritanian gift cards/subscriptions and local Bankily/Masrivi/Sedad payment, with code delivery after confirmation. App listing shows a very small initial download footprint; operational reliability, inventory, source of codes, wholesale availability and legal terms need due diligence. https://play.google.com/store/apps/details?hl=en_US&id=com.digiwave.giftmr .
+- **RimCarte**: advertises Bankily/Masrivi/Sedad and local digital codes/subscriptions; some displayed Canva offer claims 200 MRU monthly / 2,000 MRU annual but was sold out in the inspected page. No reseller authorization or wholesale arrangement verified. https://rimcarte.com/produits/canva .
+- **Master Store**: public listing advertises many AI/app/game offers but often labels fulfillment as ready accounts or stock-checking; this is not a clean supply chain for Amir Shop and must not be copied without verifying ownership transfer, account terms, credentials policy, and vendor source. https://masterstore.website/ .
+
+### Free Fire decision
+- Official Garena support says diamonds should be bought through official PagoStore/in-game channels and prices/payment methods vary by country: https://ffsoporte.garena.com/hc/es-419/articles/360031231652--D%C3%B3nde-puedo-comprar-diamantes .
+- Shop2Game's live page is currently clearly labeled MENA and shows card checkout; a region parameter `MA` resolves to Morocco, not Mauritania. Thus its MENA/Morocco prices do not establish Mauritanian official pricing or local Bankily compatibility.
+- Chenguity's public MRU price list is a plausible local retail benchmark but not proof of Garena authorization. Keep the offer draft inactive until supplier terms, direct delivery reliability, player region compatibility and actual test fulfillment are confirmed.
+
+No supplier account was created, contacted, or connected. No customer account, product price, public catalog row, payment receiver, or fulfillment workflow changed.
