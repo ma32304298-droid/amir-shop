@@ -858,3 +858,7 @@ No PR merged, no live migration applied, no deployment, and no product promoted/
 - First CI run `47430769107` on earlier PR #27 head passed the normal build and the Vercel static-host build with empty PORT/BASE_PATH. All pre-existing validators passed.
 - New hosting validator failed only because its relative path to root `vercel.json` was one directory too shallow when run from `artifacts/amir-shop/e2e` (ENOENT). No application build failure was observed.
 - Corrected validator path to `../../../vercel.json` on branch `feature/vercel-static-hosting-config`; latest head now `f0e9f53427c9e56f4c7822295c7e59ed25b4718e`. Awaiting fresh CI on this head; do not mark PR #27 green yet.
+
+
+### PR #16 documentation CI completion (2026-12-04 21:53 UTC)
+- Current documentation branch head `894f4839f3205af2a099bab09175dcc054340218` workflow run `47430816617` completed build/typecheck SUCCESS. Documentation changes are in the open Draft PR #16, not merged to main.
