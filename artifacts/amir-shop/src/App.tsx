@@ -15,6 +15,7 @@ import AdminDashboard from '@/pages/admin/dashboard';
 import AdminGames from '@/pages/admin/games';
 import AdminPackages from '@/pages/admin/packages';
 import AdminCatalog from '@/pages/admin/catalog';
+import AdminPriceDraftReview from '@/pages/admin/price-draft-review';
 import AdminOrders from '@/pages/admin/orders';
 import NotFound from '@/pages/not-found';
 import AccountPage from '@/pages/account';
@@ -45,6 +46,7 @@ function MainRouter() {
         <Route path="/admin/games" component={AdminGames} />
         <Route path="/admin/packages" component={AdminPackages} />
         <Route path="/admin/catalog" component={AdminCatalog} />
+        <Route path="/admin/price-drafts" component={AdminPriceDraftReview} />
         <Route path="/admin/orders" component={AdminOrders} />
         <Route path="/admin/payments" component={AdminPayments} />
         <Route path="/admin/customers" component={AdminCustomers} />

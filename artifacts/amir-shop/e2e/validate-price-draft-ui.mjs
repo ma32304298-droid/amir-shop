@@ -1,0 +1,17 @@
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const root='../src';
+const page=await readFile(root+'/pages/admin/price-draft-review.tsx','utf8');
+const app=await readFile(root+'/App.tsx','utf8');
+const nav=await readFile(root+'/components/admin-layout.tsx','utf8');
+const types=await readFile(root+'/lib/database.types.ts','utf8');
+assert.ok(app.includes('Route path="/admin/price-drafts" component={AdminPriceDraftReview}'));
+assert.ok(nav.includes("href: '/admin/price-drafts'"));
+assert.ok(page.includes("supabase.rpc('admin_list_catalog_price_drafts')"));
+assert.ok(page.includes("supabase.rpc('admin_review_catalog_price_draft'"));
+assert.ok(page.includes("supabase.rpc('admin_promote_catalog_price_draft'"));
+assert.ok(!page.includes("from('catalog_price_drafts')"),'browser must not query private staging table directly');
+for(const value of ['region_review','platform_review','supplier_review','fulfillment_review','source_verified_at','region_evidence_url','supplier_evidence_url','fulfillment_evidence_url','غير مفعّلة']) assert.ok(page.includes(value),'UI missing review guard: '+value);
+assert.ok(page.includes('7*24*60*60*1000'),'UI must require fresh source evidence');
+for(const value of ['admin_list_catalog_price_drafts','admin_review_catalog_price_draft','admin_promote_catalog_price_draft']) assert.ok(types.includes(value),'database types missing RPC '+value);
+console.log('Admin price review UI is routed, typed, RPC-only and guarded by complete review evidence plus freshness.');

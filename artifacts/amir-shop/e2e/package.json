@@ -9,6 +9,8 @@
     "validate:fulfillment": "node validate-fulfillment.mjs",
     "validate:notifications": "node validate-notifications.mjs",
     "validate:price-freshness": "node validate-price-freshness.mjs",
-    "validate:payment-accounts": "node validate-payment-accounts.mjs"
+    "validate:payment-accounts": "node validate-payment-accounts.mjs",
+    "validate:price-draft-review": "node validate-price-draft-review.mjs",
+    "validate:price-draft-ui": "node validate-price-draft-ui.mjs"
   }
 }
