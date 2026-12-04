@@ -125,70 +125,70 @@
     },
     {
       "brand": "FC Mobile",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "Starter Supply · 30 days",
       "usd": 1.99,
       "mru": 100
     },
     {
       "brand": "FC Mobile",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "Elite Supply · 30 days",
       "usd": 4.99,
       "mru": 250
     },
     {
       "brand": "FC Mobile",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "Star Pass normal",
       "usd": 9.99,
       "mru": 500
     },
     {
       "brand": "FC Mobile",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "Star Pass Bundle",
       "usd": 19.99,
       "mru": 1000
     },
     {
       "brand": "PUBG Mobile",
-      "category": "game_subscription",
+      "category": "game_topup",
       "packageName": "60 UC",
       "usd": 0.99,
       "mru": 50
     },
     {
       "brand": "PUBG Mobile",
-      "category": "game_subscription",
+      "category": "game_topup",
       "packageName": "325 UC (300+25 bonus)",
       "usd": 4.99,
       "mru": 250
     },
     {
       "brand": "PUBG Mobile",
-      "category": "game_subscription",
+      "category": "game_topup",
       "packageName": "660 UC (600+60 bonus)",
       "usd": 9.99,
       "mru": 500
     },
     {
       "brand": "PUBG Mobile",
-      "category": "game_subscription",
+      "category": "game_topup",
       "packageName": "1,800 UC (1,500+300 bonus)",
       "usd": 24.99,
       "mru": 1250
     },
     {
       "brand": "PUBG Mobile",
-      "category": "game_subscription",
+      "category": "game_topup",
       "packageName": "3,850 UC (3,000+850 bonus)",
       "usd": 49.99,
       "mru": 2500
     },
     {
       "brand": "PUBG Mobile",
-      "category": "game_subscription",
+      "category": "game_topup",
       "packageName": "8,100 UC (6,000+2,100 bonus)",
       "usd": 99.99,
       "mru": 5000
@@ -265,28 +265,28 @@
     },
     {
       "brand": "Mobile Legends",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "Weekly Diamond Pass · 220 diamonds",
       "usd": 1.99,
       "mru": 100
     },
     {
       "brand": "Mobile Legends",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "Starlight monthly",
       "usd": 4.99,
       "mru": 250
     },
     {
       "brand": "Mobile Legends",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "Starlight Plus",
       "usd": 9.99,
       "mru": 500
     },
     {
       "brand": "Mobile Legends",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "Twilight Pass",
       "usd": 9.99,
       "mru": 500
@@ -328,21 +328,21 @@
     },
     {
       "brand": "Roblox Premium",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "450 monthly",
       "usd": 4.99,
       "mru": 250
     },
     {
       "brand": "Roblox Premium",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "1,000 monthly",
       "usd": 9.99,
       "mru": 500
     },
     {
       "brand": "Roblox Premium",
-      "category": "game_topup",
+      "category": "game_subscription",
       "packageName": "2,200 monthly",
       "usd": 19.99,
       "mru": 1000
@@ -461,35 +461,35 @@
     },
     {
       "brand": "Telegram Premium",
-      "category": "social_topup",
+      "category": "app_subscription",
       "packageName": "1 month",
       "usd": 4.99,
       "mru": 250
     },
     {
       "brand": "Telegram Premium",
-      "category": "social_topup",
+      "category": "app_subscription",
       "packageName": "3 months",
       "usd": 11.99,
       "mru": 600
     },
     {
       "brand": "Telegram Premium",
-      "category": "social_topup",
+      "category": "app_subscription",
       "packageName": "1 year",
       "usd": 35.99,
       "mru": 1800
     },
     {
       "brand": "Discord Nitro Basic",
-      "category": "social_topup",
+      "category": "app_subscription",
       "packageName": "monthly",
       "usd": 2.99,
       "mru": 150
     },
     {
       "brand": "Discord Nitro",
-      "category": "social_topup",
+      "category": "app_subscription",
       "packageName": "monthly",
       "usd": 9.99,
       "mru": 500
