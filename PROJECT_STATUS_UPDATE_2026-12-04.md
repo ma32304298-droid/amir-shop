@@ -44,3 +44,11 @@ This dated addendum supplements `PROJECT_STATUS.md` and the earlier 16:45 update
 - Cause: validator's inactive-only SQL regex expected `active,` but migration's INSERT columns end with `active)`. Corrected the check to match the INSERT column list and false value.
 - Fix commit: f42453b3ca15d759cd58e812e3a0a95fe170783e. Latest head CI has not yet returned.
 - No live Supabase migration, merge, deployment or activation.
+
+## Admin price review UI checkpoint
+
+- PR #19 latest known head: `60a451563354dd16add3fff251f621c28bae63eb`, Draft/open/unmerged, mergeable=true.
+- Added Arabic review screen `/admin/price-drafts`, admin sidebar link, typed RPC declarations, native datetime input, static UI validator, and CI invocation.
+- Hardened RPC SQL: strict HTTPS pattern, null-safe status/slug validation; promotion still requires four verified statuses, complete evidence, fresh source, and inserts inactive public product.
+- Earlier run `47380278689` passed full CI on `f42453b3...`, before UI/types/new validator/SQL hardening. Workflow lookup for latest head has not returned a new run; current changes remain pending CI.
+- No Supabase live migration, merge, deployment, public promotion or activation.
