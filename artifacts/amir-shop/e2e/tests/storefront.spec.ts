@@ -154,3 +154,14 @@ test('catalog checkout stays blocked when no real payment receiving account is c
   await expect(page.getByRole('status')).toContainText(/لا توجد وسيلة دفع مجهزة/);
   await expect(page.getByRole('button', { name: /تأكيد الطلب/ })).toHaveCount(0);
 });
+
+test('catalog exposes separate streaming and creative subscription filters', async ({ page }) => {
+  await page.goto('/catalog');
+
+  await expect(page.getByRole('button', { name: 'اشتراكات البث والترفيه' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'اشتراكات التصميم والإبداع' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'اشتراكات البث والترفيه' }).click();
+  await expect(page.getByRole('button', { name: 'اشتراكات البث والترفيه' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'لا توجد منتجات متاحة حاليًا' })).toBeVisible();
+});
