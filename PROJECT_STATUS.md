@@ -809,3 +809,20 @@ Reviewed the current PR #25 feature-stack migration definitions (read-only; no S
 - Notification triggers generate fixed database-derived text, use unique event keys for idempotency, and customer mark-read RPC checks auth.uid plus customer audience/ownership.
 - Catalog activation/order insert both enforce source verification within seven days and reject future timestamps; payment receiver activation requires a non-empty account number or HTTPS QR.
 - These SQL definitions and existing static invariants appear aligned with the intended access model in this review; actual migration execution, role-level integration tests and post-migration Supabase advisors remain required before merge. No security guarantee is inferred from static inspection alone.
+
+
+## 33. Admin price-draft promotion stale-review bug fixed in PR #26 (2026-12-04 21:38 UTC)
+
+### Bug found
+The `/admin/price-drafts` form allowed an admin to edit the review fields, then press “Create inactive product” without first pressing “Save review”. The promotion RPC reads the saved private draft record, not the unsaved client form state. This could lead to a confusing failed promotion or the backend evaluating older evidence while the UI showed new values.
+
+### Fix and regression guard
+- Created branch `feature/admin-price-draft-promote-save-fix` stacked directly on PR #25 head `b35f93f4e5e5bc51239e08222ee6b8bd52206c1f`.
+- Extracted the review update RPC into `persistReview()`.
+- Both Save and Promote now use the same persistence helper; Promote saves current values first and aborts if that save fails, then calls the guarded promotion RPC.
+- Added a static regression assertion to `validate-price-draft-ui.mjs` requiring the promotion handler to await `persistReview()` before the promotion RPC.
+- Verified directly that the validator's handler regex matches the current source and that the promote handler contains the awaited persistence call and RPC.
+- Draft PR #26: https://github.com/ma32304298-droid/amir-shop/pull/26, base PR #25 branch, head `1a5e6ee08d72d753079a6e02cb96889c47482261`. Open/Draft/unmerged. GitHub workflow run lookup had not returned a run at this status update; do not claim CI passed until the run/jobs are confirmed.
+
+### Safety
+No PR merged, no live migration applied, no deployment, and no product promoted/activated in the database. This is an app/UI behavior fix only.
