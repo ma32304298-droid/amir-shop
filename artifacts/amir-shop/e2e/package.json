@@ -12,6 +12,7 @@
     "validate:payment-accounts": "node validate-payment-accounts.mjs",
     "validate:price-draft-review": "node validate-price-draft-review.mjs",
     "validate:price-draft-ui": "node validate-price-draft-ui.mjs",
-    "validate:rls-consolidation": "node validate-rls-consolidation.mjs"
+    "validate:rls-consolidation": "node validate-rls-consolidation.mjs",
+    "validate:hosting-config": "node validate-hosting-config.mjs"
   }
 }
