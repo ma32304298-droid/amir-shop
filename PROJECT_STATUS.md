@@ -590,3 +590,19 @@ Notes:
 - Ubisoft+ and other console memberships remain research-needed; do not infer a price from third-party resellers.
 
 No catalog rows were inserted or activated. These are documented reference prices only.
+
+
+## 20. Current handoff checkpoint (2026-12-04 01:xx UTC)
+
+- Added current official reference price research for ChatGPT Plus, Claude Pro, Google AI Pro/Ultra, Spotify, Xbox Game Pass, X Subscription, Perplexity Pro, Canva and Nintendo Switch Online in sections 18–19.
+- Rechecked all conversions against `ceil(USD × 50)`; the MRU values in the new tables are correct. For fractional values such as $19.99, the displayed whole MRU amount is rounded up.
+- Re-audited the schema and UI: game memberships, app memberships and AI subscriptions already have separate catalog categories (`game_subscription`, `app_subscription`, `ai_subscription`) in the admin form, SQL constraint and public catalog filter. No extra duplicate category is required.
+- Rechecked PR #8–#17: all remain open, Draft, unmerged and mergeable=true. No branch was merged.
+- Docs PR #16 now points to `15d321bcde9aea8441a8f8d99aa781ca64ac003f`; docs branch is 17 commits ahead of main and 0 behind, with only `PROJECT_STATUS.md` changed. No workflow run was returned yet for this docs-only head.
+- Feature PR #17 remains at `43a701eb7f19206f40fc572d998de3c429799d2c`, with the previously recorded successful CI run `47231594441`.
+- No product rows were inserted, no live Supabase migration was applied, no deployment occurred, and no payment destination was changed.
+
+### Next tasks
+1. Continue official-source research for remaining subscriptions (e.g. Ubisoft+, more streaming/app memberships) and distinguish monthly billing from annual-prepaid offers.
+2. Check Mauritania/account-country support for each service before creating active product rows.
+3. Once a SKU has official price, region, platform, and a legitimate fulfillment route, add it as an inactive catalog draft for review; only activate after fresh verification.
