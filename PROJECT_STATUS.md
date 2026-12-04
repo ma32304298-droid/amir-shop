@@ -782,3 +782,12 @@ GitHub compare confirms the current sequential feature branches have no missing 
 - PR #16 documentation PR run 47428585674 is still in progress at the time of this check; no conclusion claimed.
 
 All feature PRs listed remain Draft/unmerged; ancestry and green CI are evidence for review, not approval to merge. No live migrations or deploys.
+
+
+## 30. Admin bootstrap, README launch checklist, and Vercel connection check (2026-12-04 21:35 UTC)
+
+- Read the live feature-stack owner-bootstrap migration and admin login. First-admin bootstrap checks authenticated user ID, verified email against the configured owner identity, and absence of any existing admin; an advisory transaction lock serializes concurrent first-admin attempts. Once configured, bootstrap is permanently closed. No owner account/profile has been created.
+- README launch checklist is accurate as a manual runbook: use public Supabase URL/anon key only in frontend, verify admin/non-admin access, configure real products and receiving accounts, run a test order, check order/proof isolation, verify email sender domain, and review mobile RTL/production settings before owner-approved deployment.
+- Vercel connector currently lists team amir (amir-86ce) and can see the GitHub repository ma32304298-droid/amir-shop, default branch main; however, list_projects returns zero projects for both the connected user and team. Thus repository access is verified, but a Vercel project/deployment is not currently visible through this connection. Do not claim a deployment exists or create one without explicit launch approval.
+- Documentation PR #16 run 47428585674 has build/typecheck success; it is a documentation branch, so no storefront browser job was scheduled.
+- No Auth account, project, domain, environment variable, migration, payment destination, PR merge, or deployment was created/changed.
