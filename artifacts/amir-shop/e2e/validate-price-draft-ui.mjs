@@ -15,3 +15,8 @@ for(const value of ['region_review','platform_review','supplier_review','fulfill
 assert.ok(page.includes('7*24*60*60*1000'),'UI must require fresh source evidence');
 for(const value of ['admin_list_catalog_price_drafts','admin_review_catalog_price_draft','admin_promote_catalog_price_draft']) assert.ok(types.includes(value),'database types missing RPC '+value);
 console.log('Admin price review UI is routed, typed, RPC-only and guarded by complete review evidence plus freshness.');
+
+// Promotion must persist the current form state first; otherwise the server promotes stale saved evidence.
+const promoteBody=page.match(/const promote=async\(\)=>\{([\s\S]*?)\};\nconst textField/);
+assert.ok(promoteBody,'Promotion handler must remain explicitly testable');
+assert.ok(promoteBody[1].includes('await persistReview()'),'Promotion must save current review form to the private staging record before invoking the promote RPC');
