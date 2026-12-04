@@ -20,3 +20,7 @@ console.log('Admin price review UI is routed, typed, RPC-only and guarded by com
 const promoteBody=page.match(/const promote=async\(\)=>\{([\s\S]*?)\};\nconst textField/);
 assert.ok(promoteBody,'Promotion handler must remain explicitly testable');
 assert.ok(promoteBody[1].includes('await persistReview()'),'Promotion must save current review form to the private staging record before invoking the promote RPC');
+
+
+// Admin draft inventory must be searchable and filterable so a large private price list remains reviewable.
+for(const value of ['draftSearch','draftCategoryFilter','draftStateFilter','visibleDrafts','لا توجد مسودات تطابق البحث']) assert.ok(page.includes(value),'Admin draft list missing usability feature: '+value);
