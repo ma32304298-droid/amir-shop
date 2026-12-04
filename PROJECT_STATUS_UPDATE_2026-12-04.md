@@ -1,21 +1,24 @@
-# Amir Shop status update — 2026-12-04 16:45 UTC
+# Amir Shop status update — 2026-12-04 17:05 UTC
 
-This is a dated supplement to `PROJECT_STATUS.md`; the canonical handoff file remains unchanged in this commit.
+This dated addendum supplements `PROJECT_STATUS.md` and the earlier 16:45 update.
 
-## Live GitHub verification
-- PR #16: open, Draft, unmerged, mergeable=true; docs branch `docs/project-status-memory`, latest head at check `b3e4816640ef5269f8cdc0383ef1e410d283f2b1`.
-- PR #17: open, Draft, unmerged, mergeable=true; head `43a701eb7f19206f40fc572d998de3c429799d2c`.
-- PR #18: open, Draft, unmerged; head before category correction `62c3d21daaa6bbf8ee7a97ea8c75ea397bc176a7`; latest corrected head `c59cea70d662d2581b925e3c92d2f9290bb4845d`. Metadata reports mergeable=false at the latest check; investigate base/head ancestry before any merge or retarget.
-- PR #18 CI run `47378625439` on `62c3d21...` completed successfully: build/typecheck and Playwright storefront E2E passed; all security validators listed in the workflow passed. The corrected head has not yet produced a workflow run.
+## Current GitHub / PR #18
+- PR #18 remains open, Draft, and unmerged: https://github.com/ma32304298-droid/amir-shop/pull/18
+- Feature branch: `feature/user-confirmed-catalog-prices`
+- Latest head after two follow-up commits: `30068a17ffe44147773ca8d7e10cc15c1304c105`
+- Latest GitHub branch list confirms the branch is present and `main` remains at `ada2fbec26464251b6d98fe0fedb6f17169709bb`.
+- CI run `47379359175` on `c59cea70...`: build/typecheck completed success; static/security validation steps completed success; Playwright job was still installing Chromium and browser tests had not started at last inspection.
+- No workflow run was returned for latest JSON-only commit `30068a17...`; latest head is not fully CI-verified.
 
-## Review finding and change
-- Reviewed PR #18 diff and 88 owner-approved staging entries. A category-semantic mismatch was found: PUBG UC bundles were labeled game subscriptions; FC Mobile supply/pass SKUs, Mobile Legends passes and Roblox Premium memberships were labeled game top-ups; Telegram/Discord premium subscriptions were labeled social top-ups.
-- Added migration `artifacts/amir-shop/supabase/migrations/20261204130000_correct_owner_price_draft_categories.sql` on branch `feature/user-confirmed-catalog-prices`, commit `c59cea70d662d2581b925e3c92d2f9290bb4845d`.
-- Correction maps PUBG UC packages to `game_topup`; FC Mobile memberships/passes, Mobile Legends passes and Roblox Premium to `game_subscription`; Telegram Premium and Discord Nitro to `app_subscription`.
-- The migration only corrects private staging rows. No public catalog product is created or activated.
+## Follow-up category consistency
+- Corrected private staging migration: `artifacts/amir-shop/supabase/migrations/20261204130000_correct_owner_price_draft_categories.sql`, commit `c59cea70d662d2581b925e3c92d2f9290bb4845d`.
+- Updated `catalog/owner-approved-price-draft.json` in commit `30068a17ffe44147773ca8d7e10cc15c1304c105` so its 88 price entries use consistent categories:
+  - PUBG UC packs `game_topup`
+  - FC Mobile supplies/passes, Mobile Legends passes and Roblox Premium `game_subscription`
+  - Telegram Premium and Discord Nitro `app_subscription`
+- JSON parsed successfully after update and still contains 88 entries. USD→MRU prices were preserved; only category fields changed.
+- These are draft catalog classifications, not proof of regional availability or approved supply.
 
-## Safety / remaining validation
-- No PR merged, no Supabase live migration applied, no production deployment, no payment destination changes or ownership changes.
-- Must run CI on corrected PR #18 head, then inspect whether mergeability=false is caused by base ancestry. Do not merge or change base automatically.
-- The owner-provided 88-price JSON draft currently retains the prior category labels; update its category values consistently in a follow-up after validating migration and schema expectations.
-- Keep supplier, region, platform, and lawful fulfillment reviews pending; account-sharing/profile plans remain non-activatable without authorized supply and security review.
+## Safety / next
+- No merge, live Supabase migration, production deployment, owner/account change, payment destination update, or public product activation.
+- Next: inspect completion of run `47379359175`, get CI triggered for latest head, then investigate PR mergeability/base ancestry and perform code/schema review of admin staging workflow. Keep supplier, region, platform and fulfillment checks pending.
