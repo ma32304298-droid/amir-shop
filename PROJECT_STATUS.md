@@ -942,3 +942,13 @@ No supplier account was created, contacted, or connected. No customer account, p
 - Owner tasks remain account recovery, verified first-admin setup, genuine payment receiving destinations, supplier and fulfillment verification, test purchases, and explicit approval for merge/launch.
 
 No source code or live service changed in this status refresh.
+
+
+## 40. Admin private price-draft usability PR opened (2026-12-04 22:10 UTC)
+
+- Created Draft PR #28: https://github.com/ma32304298-droid/amir-shop/pull/28, branch `feature/admin-price-draft-search-filter`, stacked on PR #27 head `7389c5c4a925a161c30410e5164ae970625c804c`.
+- Latest PR #28 head: `9df27144cef4db7c46e609cb56703d9e68bf0e33`; changed files are the admin price-draft review page and its existing static UI validator.
+- Added local search across brand/package/category/source item number; category and state filters (private draft vs already promoted inactive product); visible filtered/total count; and an explicit empty-results row. All filtering operates on admin-loaded data locally; no new database/RPC or public catalog path.
+- Validator now asserts these controls exist alongside the pre-existing RPC-only access, fresh evidence, and save-before-promote safety guards.
+- PR #28 currently open, Draft, unmerged, mergeable=true. At this update no workflow run/status check has surfaced for its head; CI is pending/unverified. Do not claim tests pass until GitHub Actions confirms.
+- No live Supabase changes, migrations, PR merges, or deployments.
