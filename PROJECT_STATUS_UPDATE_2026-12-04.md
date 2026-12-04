@@ -37,3 +37,10 @@ This dated addendum supplements `PROJECT_STATUS.md` and the earlier 16:45 update
 - Added static security validator and CI step. PR #19 workflow not yet returned at this update; pending verification.
 - No live Supabase migration, product activation, merge, or deployment.
 - Next: verify PR #19 CI, inspect SQL/RPC safety, then build an admin interface only after backend security review.
+
+## PR #19 CI first pass — validator fix
+
+- Initial run 47380113531: build still in progress at last poll; existing static validators passed; new private-draft validator failed, so Chromium/Playwright were skipped.
+- Cause: validator's inactive-only SQL regex expected `active,` but migration's INSERT columns end with `active)`. Corrected the check to match the INSERT column list and false value.
+- Fix commit: f42453b3ca15d759cd58e812e3a0a95fe170783e. Latest head CI has not yet returned.
+- No live Supabase migration, merge, deployment or activation.
