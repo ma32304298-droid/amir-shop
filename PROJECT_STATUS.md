@@ -799,3 +799,13 @@ All feature PRs listed remain Draft/unmerged; ancestry and green CI are evidence
 - Verified exact 88 JSON products vs 88 SQL seed rows: source-list item number, brand, corrected category, package label, USD owner price, and computed MRU `ceil(USD × 50)` all match. Zero mismatches found.
 - Applied the category correction migration's intended ranges during comparison (PUBG UC top-ups, game passes/memberships, and app memberships). The SQL seed remains private draft data; it is not live or public catalog content.
 - No files or database rows changed in this audit.
+
+
+## 32. Checkout, payment-proof, fulfillment, notifications and freshness SQL review (2026-12-04 21:45 UTC)
+
+Reviewed the current PR #25 feature-stack migration definitions (read-only; no SQL applied):
+- Payment-proof insert trigger requires auth, order ownership, pending initial state, DB-calculated order total, user/order-scoped proof path, and an active method + active receiver. On update, proof identity/amount/path/reference are immutable and review is admin-only.
+- Delivery records are admin-managed; customer SELECT requires delivered status and own order. Delivery trigger requires paid/processing order, delivery content, blocks moving records between orders or reverting delivered to draft, and completion trigger marks the order complete only after delivery. Catalog-order completion guard requires a delivered record.
+- Notification triggers generate fixed database-derived text, use unique event keys for idempotency, and customer mark-read RPC checks auth.uid plus customer audience/ownership.
+- Catalog activation/order insert both enforce source verification within seven days and reject future timestamps; payment receiver activation requires a non-empty account number or HTTPS QR.
+- These SQL definitions and existing static invariants appear aligned with the intended access model in this review; actual migration execution, role-level integration tests and post-migration Supabase advisors remain required before merge. No security guarantee is inferred from static inspection alone.
