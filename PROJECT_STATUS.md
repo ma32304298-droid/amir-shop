@@ -791,3 +791,11 @@ All feature PRs listed remain Draft/unmerged; ancestry and green CI are evidence
 - Vercel connector currently lists team amir (amir-86ce) and can see the GitHub repository ma32304298-droid/amir-shop, default branch main; however, list_projects returns zero projects for both the connected user and team. Thus repository access is verified, but a Vercel project/deployment is not currently visible through this connection. Do not claim a deployment exists or create one without explicit launch approval.
 - Documentation PR #16 run 47428585674 has build/typecheck success; it is a documentation branch, so no storefront browser job was scheduled.
 - No Auth account, project, domain, environment variable, migration, payment destination, PR merge, or deployment was created/changed.
+
+
+## 31. Owner price draft ↔ SQL seed consistency audit (2026-12-04 21:40 UTC)
+
+- Parsed `catalog/owner-approved-price-draft.json` and the private staging migration seed tuples from the current PR #25 stack.
+- Verified exact 88 JSON products vs 88 SQL seed rows: source-list item number, brand, corrected category, package label, USD owner price, and computed MRU `ceil(USD × 50)` all match. Zero mismatches found.
+- Applied the category correction migration's intended ranges during comparison (PUBG UC top-ups, game passes/memberships, and app memberships). The SQL seed remains private draft data; it is not live or public catalog content.
+- No files or database rows changed in this audit.
