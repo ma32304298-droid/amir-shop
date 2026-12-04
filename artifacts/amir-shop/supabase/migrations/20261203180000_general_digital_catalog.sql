@@ -11,7 +11,9 @@ create table if not exists public.catalog_products (
     'ai_subscription',
     'social_topup',
     'gift_card',
-    'digital_code'
+    'digital_code',
+    'streaming_subscription',
+    'design_subscription'
   )),
   brand text,
   description text,
