@@ -749,3 +749,36 @@ The owner supplied a complete 10-section price list and explicitly instructed th
 - No PR merged; no production deploy; no live migration applied; no account ownership, payment destination, admin bootstrap, or product activation changes.
 - Next work: comprehensive app/schema review and controlled SQL validation plan; recheck the full PR ancestry stack (#18 → #19 → #25) and verify no missing base commits; continue official supplier/region/fulfillment verification and owner setup checklist.
 - Store remains not launch-ready: no admin Auth profile, no active receiving payment accounts, and no live public verified digital catalog.
+
+
+## 29. Complete PR stack ancestry and CI matrix (2026-12-04 21:30 UTC)
+
+### Branch ancestry verification
+GitHub compare confirms the current sequential feature branches have no missing ancestor commits:
+- PR #8 pricing → #9 general catalog: #9 is 11 commits ahead, 0 behind.
+- PR #9 → #10 catalog order snapshots: 7 ahead, 0 behind.
+- PR #10 → #11 storefront checkout: 18 ahead, 0 behind.
+- PR #11 → #12 manual fulfillment: 13 ahead, 0 behind.
+- PR #12 → #13 notifications: 17 ahead, 0 behind.
+- PR #13 → #14 price freshness: 10 ahead, 0 behind.
+- PR #14 → #15 payment destination guard: 8 ahead, 0 behind.
+- PR #15 → #18 owner price staging/categories: 27 ahead, 0 behind.
+- PR #18 → #19 admin draft review: 24 ahead, 0 behind.
+- PR #19 → #25 RLS consolidation: 4 ahead, 0 behind.
+
+### Current head CI matrix
+- PR #8 run 47231438655: success
+- PR #9 run 47231517011: success
+- PR #10 run 47231537869: success
+- PR #11 run 47231550545: success
+- PR #12 run 47231556288: success
+- PR #13 run 47231563797: success
+- PR #14 run 47231576704: success
+- PR #15 run 47231586954: success
+- PR #17 run 47231594441: success (historical/superseded PR; do not merge)
+- PR #18 run 47379564235: success
+- PR #19 run 47386057991: success
+- PR #25 run 47386416222: success
+- PR #16 documentation PR run 47428585674 is still in progress at the time of this check; no conclusion claimed.
+
+All feature PRs listed remain Draft/unmerged; ancestry and green CI are evidence for review, not approval to merge. No live migrations or deploys.
