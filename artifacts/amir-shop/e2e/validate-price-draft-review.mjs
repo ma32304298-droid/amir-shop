@@ -18,7 +18,7 @@ for (const evidence of ['region_evidence_url','platform_evidence_url','supplier_
   assert.ok(migration.includes(evidence + ' is null'), 'promotion must require ' + evidence);
 }
 assert.ok(migration.includes("interval '7 days'"), 'source verification must expire after 7 days');
-assert.ok(migration.includes('source_verified_at,') && migration.includes('active)') && migration.includes('false'), 'promotion must create inactive product');
+assert.ok(migration.includes('source_verified_at, active') && migration.includes('source_verified_at,\\n    false'), 'promotion must map active column to false');
 assert.ok(migration.includes('false'), 'promotion must create inactive product');
 assert.ok(migration.includes('revoke all on function public.admin_list_catalog_price_drafts() from public, anon'));
 assert.ok(migration.includes('grant execute on function public.admin_list_catalog_price_drafts() to authenticated'));
