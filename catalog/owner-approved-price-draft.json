@@ -75,13 +75,6 @@
       "mru": 550
     },
     {
-      "brand": "Free Fire",
-      "category": "game_topup",
-      "packageName": "Booyah Pass · 310–520 diamonds",
-      "usd": 4.99,
-      "mru": 250
-    },
-    {
       "brand": "FC Mobile",
       "category": "game_topup",
       "packageName": "40 FC Points",
@@ -636,6 +629,20 @@
       "usd": 9.99,
       "mru": 500,
       "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_subscription",
+      "packageName": "Booyah Pass · 310 diamonds",
+      "usd": 2.99,
+      "mru": 150
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_subscription",
+      "packageName": "Booyah Pass · 520 diamonds",
+      "usd": 4.99,
+      "mru": 250
     }
   ]
 }
