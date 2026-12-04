@@ -693,6 +693,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_catalog_price_drafts: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_review_catalog_price_draft: { Args: { p_draft_id: number; p_region_review: string; p_platform_review: string; p_supplier_review: string; p_fulfillment_review: string; p_source_url: string | null; p_source_verified_at: string | null; p_verified_region: string | null; p_verified_platform: string | null; p_supplier_name: string | null; p_region_evidence_url: string | null; p_platform_evidence_url: string | null; p_supplier_evidence_url: string | null; p_fulfillment_evidence_url: string | null; p_fulfillment_method: string; p_customer_input_type: string; p_customer_input_label: string | null; p_review_notes: string | null }; Returns: boolean }
+      admin_promote_catalog_price_draft: { Args: { p_draft_id: number; p_slug: string; p_image_url?: string | null; p_description?: string | null }; Returns: number }
       bootstrap_first_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       calculate_package_price: { Args: { package_id: number }; Returns: number }
       mark_notification_read: { Args: { p_notification_id: number }; Returns: boolean }
