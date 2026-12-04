@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const config=JSON.parse(await readFile('../../vercel.json','utf8'));
+const config=JSON.parse(await readFile('../../../vercel.json','utf8'));
 const vite=await readFile('../vite.config.ts','utf8');
 assert.equal(config.framework,'vite');
 assert.equal(config.installCommand,'pnpm install --frozen-lockfile');
