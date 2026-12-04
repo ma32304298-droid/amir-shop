@@ -16,6 +16,8 @@ const categories = [
   ['social_topup', 'شحن خدمات التواصل'],
   ['gift_card', 'بطاقات الهدايا'],
   ['digital_code', 'أكواد رقمية'],
+  ['streaming_subscription', 'اشتراكات البث والترفيه'],
+  ['design_subscription', 'اشتراكات التصميم والإبداع'],
 ] as const;
 
 const deliveryMethods = [
