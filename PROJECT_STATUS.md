@@ -841,3 +841,14 @@ No PR merged, no live migration applied, no deployment, and no product promoted/
 - Workflow run `47430279199` completed SUCCESS on exact PR #26 head `1a5e6ee08d72d753079a6e02cb96889c47482261`.
 - Build/typecheck passed; all static validators passed including new save-before-promote assertion; Chromium installation and storefront Playwright tests passed.
 - Updated PR #26 body to include completed CI evidence. PR remains open, Draft, unmerged, mergeable=true.
+
+
+## 35. Vercel hosting config brought into latest feature stack (2026-12-04 21:50 UTC)
+
+- Found PR #7 hosting fix was an open Draft branch outside the current #8–#26 stack. The latest Vite config still required PORT and BASE_PATH at build time, which could prevent static-host builds when Vercel does not inject those values.
+- Created PR #27 stacked on PR #26, preserving the current app/security fixes. GitHub compare confirms PR #27 is 5 commits ahead and 0 behind PR #26.
+- Included the previously CI-tested Vite hosting adjustment: optional PORT with validated integer range, BASE_PATH defaults to `/`, local dev/preview fallback ports remain 5173/4173.
+- Added root `vercel.json`: pnpm workspace install/build, output directory `artifacts/amir-shop/dist/public`, Vite framework, SPA rewrite to `/index.html` for Wouter deep links.
+- Added a hosting config validator and CI steps to build Amir Shop with empty PORT/BASE_PATH and validate Vercel output/rewrite settings.
+- PR #27: https://github.com/ma32304298-droid/amir-shop/pull/27, open/Draft/unmerged. Latest head `aa024f5e78613e7f7b3cb3e084c52d99f92a90e2`; workflow lookup had not surfaced a run yet. Await fresh CI before calling this validated.
+- This prepares repository configuration only. Vercel connector still sees no project for the repo/team, and no project/environment/deployment was created.
