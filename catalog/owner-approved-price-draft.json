@@ -1,0 +1,641 @@
+{
+  "schemaVersion": 1,
+  "status": "owner-approved-retail-price-draft",
+  "ownerApprovedAt": "2026-12-04",
+  "currency": {
+    "source": "USD",
+    "storefront": "MRU",
+    "mruPerUsd": 50,
+    "rounding": "ceil"
+  },
+  "activationPolicy": "draft_only_until_region_platform_supplier_and_fulfillment_are_verified",
+  "accountPolicy": "no_customer_password_collection_or_shared_account_offers_without_verified_authorized_supply",
+  "products": [
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "100 diamonds",
+      "usd": 0.99,
+      "mru": 50
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "310 diamonds",
+      "usd": 2.99,
+      "mru": 150
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "520 diamonds",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "1,060 diamonds",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "2,180 diamonds",
+      "usd": 19.99,
+      "mru": 1000
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "5,600 diamonds",
+      "usd": 49.99,
+      "mru": 2500
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "Weekly Lite · 100 diamonds",
+      "usd": 0.49,
+      "mru": 25
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "Weekly · 450 diamonds",
+      "usd": 1.99,
+      "mru": 100
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "Monthly · 2,600 diamonds",
+      "usd": 10.99,
+      "mru": 550
+    },
+    {
+      "brand": "Free Fire",
+      "category": "game_topup",
+      "packageName": "Booyah Pass · 310–520 diamonds",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "40 FC Points",
+      "usd": 0.39,
+      "mru": 20
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "100 FC Points",
+      "usd": 0.99,
+      "mru": 50
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "520 Points (500+20 bonus)",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "1,070 Points (1,000+70 bonus)",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "2,200 Points (2,000+200 bonus)",
+      "usd": 19.99,
+      "mru": 1000
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "5,750 Points (5,000+750 bonus)",
+      "usd": 49.99,
+      "mru": 2500
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "12,000 Points (10,000+2,000 bonus)",
+      "usd": 99.99,
+      "mru": 5000
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "Starter Supply · 30 days",
+      "usd": 1.99,
+      "mru": 100
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "Elite Supply · 30 days",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "Star Pass normal",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "FC Mobile",
+      "category": "game_topup",
+      "packageName": "Star Pass Bundle",
+      "usd": 19.99,
+      "mru": 1000
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "60 UC",
+      "usd": 0.99,
+      "mru": 50
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "325 UC (300+25 bonus)",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "660 UC (600+60 bonus)",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "1,800 UC (1,500+300 bonus)",
+      "usd": 24.99,
+      "mru": 1250
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "3,850 UC (3,000+850 bonus)",
+      "usd": 49.99,
+      "mru": 2500
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "8,100 UC (6,000+2,100 bonus)",
+      "usd": 99.99,
+      "mru": 5000
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "Prime monthly",
+      "usd": 0.99,
+      "mru": 50
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "Prime Plus monthly",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "Prime Plus first month",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "Royale Pass · 600 UC",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "PUBG Mobile",
+      "category": "game_subscription",
+      "packageName": "Elite Pass Plus · 1,800 UC",
+      "usd": 24.99,
+      "mru": 1250
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "86 diamonds (78+8)",
+      "usd": 1.99,
+      "mru": 100
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "172 diamonds (156+16)",
+      "usd": 3.99,
+      "mru": 200
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "257 diamonds (234+23)",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "706 diamonds (625+81)",
+      "usd": 14.99,
+      "mru": 750
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "2,195 diamonds (1,860+335)",
+      "usd": 39.99,
+      "mru": 2000
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "Weekly Diamond Pass · 220 diamonds",
+      "usd": 1.99,
+      "mru": 100
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "Starlight monthly",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "Starlight Plus",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "Mobile Legends",
+      "category": "game_topup",
+      "packageName": "Twilight Pass",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "Roblox",
+      "category": "game_topup",
+      "packageName": "500 Robux (400+100)",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "Roblox",
+      "category": "game_topup",
+      "packageName": "1,000 Robux (800+200)",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "Roblox",
+      "category": "game_topup",
+      "packageName": "2,000 Robux (1,700+300)",
+      "usd": 19.99,
+      "mru": 1000
+    },
+    {
+      "brand": "Roblox",
+      "category": "game_topup",
+      "packageName": "5,250 Robux (4,500+750)",
+      "usd": 49.99,
+      "mru": 2500
+    },
+    {
+      "brand": "Roblox",
+      "category": "game_topup",
+      "packageName": "11,000 Robux (10,000+1,000)",
+      "usd": 99.99,
+      "mru": 5000
+    },
+    {
+      "brand": "Roblox Premium",
+      "category": "game_topup",
+      "packageName": "450 monthly",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "Roblox Premium",
+      "category": "game_topup",
+      "packageName": "1,000 monthly",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "Roblox Premium",
+      "category": "game_topup",
+      "packageName": "2,200 monthly",
+      "usd": 19.99,
+      "mru": 1000
+    },
+    {
+      "brand": "eFootball",
+      "category": "game_topup",
+      "packageName": "100 coins",
+      "usd": 0.99,
+      "mru": 50
+    },
+    {
+      "brand": "eFootball",
+      "category": "game_topup",
+      "packageName": "300 coins",
+      "usd": 2.99,
+      "mru": 150
+    },
+    {
+      "brand": "eFootball",
+      "category": "game_topup",
+      "packageName": "500 coins",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "eFootball",
+      "category": "game_topup",
+      "packageName": "1,040 coins",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "eFootball",
+      "category": "game_topup",
+      "packageName": "2,130 coins",
+      "usd": 19.99,
+      "mru": 1000
+    },
+    {
+      "brand": "eFootball",
+      "category": "game_topup",
+      "packageName": "5,700 coins",
+      "usd": 49.99,
+      "mru": 2500
+    },
+    {
+      "brand": "Clash of Clans",
+      "category": "game_subscription",
+      "packageName": "Gold Pass",
+      "usd": 6.99,
+      "mru": 350
+    },
+    {
+      "brand": "Brawl Stars",
+      "category": "game_subscription",
+      "packageName": "Brawl Pass",
+      "usd": 6.99,
+      "mru": 350
+    },
+    {
+      "brand": "Brawl Stars",
+      "category": "game_subscription",
+      "packageName": "Brawl Pass Plus",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "Clash Royale",
+      "category": "game_subscription",
+      "packageName": "Diamond Pass",
+      "usd": 11.99,
+      "mru": 600
+    },
+    {
+      "brand": "TikTok Coins",
+      "category": "social_topup",
+      "packageName": "70 coins",
+      "usd": 0.99,
+      "mru": 50
+    },
+    {
+      "brand": "TikTok Coins",
+      "category": "social_topup",
+      "packageName": "350 coins",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "TikTok Coins",
+      "category": "social_topup",
+      "packageName": "700 coins",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "TikTok Coins",
+      "category": "social_topup",
+      "packageName": "1,400 coins",
+      "usd": 19.99,
+      "mru": 1000
+    },
+    {
+      "brand": "TikTok Coins",
+      "category": "social_topup",
+      "packageName": "3,500 coins",
+      "usd": 49.99,
+      "mru": 2500
+    },
+    {
+      "brand": "TikTok Coins",
+      "category": "social_topup",
+      "packageName": "7,000 coins",
+      "usd": 99.99,
+      "mru": 5000
+    },
+    {
+      "brand": "Telegram Premium",
+      "category": "social_topup",
+      "packageName": "1 month",
+      "usd": 4.99,
+      "mru": 250
+    },
+    {
+      "brand": "Telegram Premium",
+      "category": "social_topup",
+      "packageName": "3 months",
+      "usd": 11.99,
+      "mru": 600
+    },
+    {
+      "brand": "Telegram Premium",
+      "category": "social_topup",
+      "packageName": "1 year",
+      "usd": 35.99,
+      "mru": 1800
+    },
+    {
+      "brand": "Discord Nitro Basic",
+      "category": "social_topup",
+      "packageName": "monthly",
+      "usd": 2.99,
+      "mru": 150
+    },
+    {
+      "brand": "Discord Nitro",
+      "category": "social_topup",
+      "packageName": "monthly",
+      "usd": 9.99,
+      "mru": 500
+    },
+    {
+      "brand": "Shahid VIP",
+      "category": "streaming_subscription",
+      "packageName": "monthly · profile/user",
+      "usd": 3.99,
+      "mru": 200,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Shahid VIP",
+      "category": "streaming_subscription",
+      "packageName": "monthly · profile/user",
+      "usd": 4.99,
+      "mru": 250,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Shahid VIP",
+      "category": "streaming_subscription",
+      "packageName": "monthly · full account",
+      "usd": 7.99,
+      "mru": 400,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Shahid VIP",
+      "category": "streaming_subscription",
+      "packageName": "monthly · full account",
+      "usd": 9.99,
+      "mru": 500,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Shahid VIP + Sports",
+      "category": "streaming_subscription",
+      "packageName": "monthly",
+      "usd": 13.99,
+      "mru": 700,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Shahid VIP + Sports",
+      "category": "streaming_subscription",
+      "packageName": "monthly",
+      "usd": 14.99,
+      "mru": 750,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Netflix UHD",
+      "category": "streaming_subscription",
+      "packageName": "monthly · private profile",
+      "usd": 3.99,
+      "mru": 200,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Netflix UHD",
+      "category": "streaming_subscription",
+      "packageName": "monthly · private profile",
+      "usd": 4.99,
+      "mru": 250,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Netflix",
+      "category": "streaming_subscription",
+      "packageName": "monthly · full 4-screen account",
+      "usd": 14.99,
+      "mru": 750,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Netflix",
+      "category": "streaming_subscription",
+      "packageName": "monthly · full 4-screen account",
+      "usd": 17.99,
+      "mru": 900,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "YouTube Premium Individual",
+      "category": "streaming_subscription",
+      "packageName": "monthly",
+      "usd": 13.99,
+      "mru": 700,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Spotify Individual",
+      "category": "streaming_subscription",
+      "packageName": "monthly",
+      "usd": 5.99,
+      "mru": 300,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Spotify Individual",
+      "category": "streaming_subscription",
+      "packageName": "monthly",
+      "usd": 10.99,
+      "mru": 550,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "ChatGPT Plus",
+      "category": "ai_subscription",
+      "packageName": "monthly",
+      "usd": 20,
+      "mru": 1000,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Google AI Pro / Gemini Advanced",
+      "category": "ai_subscription",
+      "packageName": "monthly",
+      "usd": 19.99,
+      "mru": 1000,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "Canva Pro",
+      "category": "design_subscription",
+      "packageName": "monthly",
+      "usd": 12.99,
+      "mru": 650,
+      "deliveryReviewRequired": true
+    },
+    {
+      "brand": "CapCut Pro",
+      "category": "design_subscription",
+      "packageName": "monthly",
+      "usd": 9.99,
+      "mru": 500,
+      "deliveryReviewRequired": true
+    }
+  ]
+}
