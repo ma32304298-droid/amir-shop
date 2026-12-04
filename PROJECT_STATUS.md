@@ -682,3 +682,13 @@ The owner supplied a complete 10-section price list and explicitly instructed th
 3. Only after RPC security and tests are verified, add an Arabic admin UI that uses the RPCs and never queries catalog_price_drafts directly.
 4. Keep all product rows inactive and require a separate human activation after regional supply and fulfillment validation.
 5. Do not merge PR #18/#19, apply live migrations, or deploy without explicit user approval.
+
+## 25. PR #19 CI first pass and validator correction (2026-12-04 16:55 UTC)
+
+- PR #19 initial CI run 47380113531 started on head d881f315f83d6ad1600064d626773933551afd76.
+- Build/typecheck was still in progress at the last job poll; no conclusion yet.
+- All existing static validators passed in the storefront-e2e job up to the new private-draft validator, which failed. Chromium and browser tests were skipped due to that failure.
+- Investigated the new validator: the inactive-only SQL assertion incorrectly matched `active,` although the INSERT column list ends in `active)`. Corrected the assertion to match `source_verified_at, active) values ... false`.
+- Corrected validator commit: f42453b3ca15d759cd58e812e3a0a95fe170783e. PR #19 now points to this latest head and is still Draft/open/unmerged/mergeable=true.
+- A workflow run for the corrected head has not yet been returned; latest CI remains pending. Do not claim PR #19 tests passed.
+- No live migration, merge, deploy, public product creation or activation occurred.
