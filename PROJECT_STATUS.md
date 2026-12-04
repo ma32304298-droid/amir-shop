@@ -876,3 +876,9 @@ No PR merged, no live migration applied, no deployment, and no product promoted/
 - Both jobs passed: build/typecheck including static-host build with blank PORT/BASE_PATH; all validators; Chromium install; storefront Playwright browser suite.
 - PR #27 remains open, Draft, unmerged, mergeable=true. PR #26 remains open, Draft, unmerged, mergeable=true. Stack compare #26 → #27: 6 ahead, 0 behind.
 - No merge, Vercel project, env vars, deploy, or Supabase mutation.
+
+
+### Vercel owner runbook added (2026-12-04 21:57 UTC)
+- Added `docs/VERCEL_OWNER_SETUP.md` to PR #27 branch. It specifies repository-root Vercel project settings, pnpm build/output path, SPA deep-link handling, required public Supabase frontend env vars, secrets that must never be exposed as VITE values, Preview-first validation, and owner approval required before Production/domain launch.
+- Current PR #27 head advanced to `7389c5c4a925a161c30410e5164ae970625c804c`; a new workflow run had not surfaced at this exact check. Recheck CI before marking the latest commit green.
+- This is documentation/config only; no Vercel project or deployment created.
