@@ -64,6 +64,9 @@ jobs:
       - name: Validate payment account destinations
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:payment-accounts
+      - name: Validate private catalog price draft review RPCs
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:price-draft-review
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
