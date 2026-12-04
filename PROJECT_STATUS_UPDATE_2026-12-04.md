@@ -7,7 +7,7 @@ This dated addendum supplements `PROJECT_STATUS.md` and the earlier 16:45 update
 - Feature branch: `feature/user-confirmed-catalog-prices`
 - Latest head after two follow-up commits: `30068a17ffe44147773ca8d7e10cc15c1304c105`
 - Latest GitHub branch list confirms the branch is present and `main` remains at `ada2fbec26464251b6d98fe0fedb6f17169709bb`.
-- CI run `47379359175` on `c59cea70...`: build/typecheck completed success; static/security validation steps completed success; Playwright job was still installing Chromium and browser tests had not started at last inspection.
+- CI run `47379359175` on `c59cea70...`: build/typecheck completed success; static/security validation steps completed success; Playwright job later ended cancelled during Chromium install; storefront browser tests were skipped. Thus CI is incomplete despite build/typecheck and static/security checks passing.
 - No workflow run was returned for latest JSON-only commit `30068a17...`; latest head is not fully CI-verified.
 
 ## Follow-up category consistency
@@ -22,3 +22,8 @@ This dated addendum supplements `PROJECT_STATUS.md` and the earlier 16:45 update
 ## Safety / next
 - No merge, live Supabase migration, production deployment, owner/account change, payment destination update, or public product activation.
 - Next: inspect completion of run `47379359175`, get CI triggered for latest head, then investigate PR mergeability/base ancestry and perform code/schema review of admin staging workflow. Keep supplier, region, platform and fulfillment checks pending.
+
+
+## Admin workflow design finding
+- Reviewed current admin catalog page and private staging-table migration. The existing UI only manages public `catalog_products`; it has no draft catalog review screen.
+- `catalog_price_drafts` has RLS enabled and all client roles revoked with no client-facing policy. Do not query it directly from the browser/admin client. A future review UI must use a tightly scoped server-side/admin-only operation and require all region/platform/supplier/fulfillment reviews before any public-product creation. No such endpoint or activation flow has been added in this phase.
