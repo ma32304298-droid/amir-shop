@@ -606,3 +606,27 @@ No catalog rows were inserted or activated. These are documented reference price
 1. Continue official-source research for remaining subscriptions (e.g. Ubisoft+, more streaming/app memberships) and distinguish monthly billing from annual-prepaid offers.
 2. Check Mauritania/account-country support for each service before creating active product rows.
 3. Once a SKU has official price, region, platform, and a legitimate fulfillment route, add it as an inactive catalog draft for review; only activate after fresh verification.
+
+## 21. Owner-provided exact store price list (2026-12-04)
+
+The owner supplied a complete 10-section price list and explicitly instructed that these exact prices be used as the store's chosen retail prices, at 1 USD = 50 MRU. Treat this as approved pricing input, not as independently verified official prices. It overrides conflicting researched reference-price tables for the actual store catalog. Keep source/region availability and lawful fulfillment checks separate; the list is not proof that every SKU is currently purchasable in Mauritania.
+
+### Approved store price list (exact user-provided MRU)
+- Free Fire diamonds: 100/$0.99/50; 310/$2.99/150; 520/$4.99/250; 1,060/$9.99/500; 2,180/$19.99/1,000; 5,600/$49.99/2,500. Memberships: Weekly Lite/$0.49/25; Weekly/$1.99/100; Monthly 2,600 diamonds/$10.99/550. Booyah Pass via 310 or 520 diamond bundle/$2.99–$4.99/150–250.
+- FC Mobile FC Points: 40/$0.39/20; 100/$0.99/50; 520 (500+20 bonus)/$4.99/250; 1,070 (1,000+70)/$9.99/500; 2,200 (2,000+200)/$19.99/1,000; 5,750 (5,000+750)/$49.99/2,500; 12,000 (10,000+2,000)/$99.99/5,000. Memberships: Starter Supply 30 days/$1.99/100; Elite Supply 30 days/$4.99/250; Star Pass/$9.99/500; Star Pass Bundle/$19.99/1,000.
+- PUBG Mobile UC: 60/$0.99/50; 325 (300+25)/$4.99/250; 660 (600+60)/$9.99/500; 1,800 (1,500+300)/$24.99/1,250; 3,850 (3,000+850)/$49.99/2,500; 8,100 (6,000+2,100)/$99.99/5,000. Memberships: Prime monthly/$0.99/50; Prime Plus monthly/$9.99/500 or first month $4.99/250; Royale Pass 600 UC/$9.99/500; Elite Pass Plus 1,800 UC/$24.99/1,250.
+- Mobile Legends: 86 (78+8)/$1.99/100; 172 (156+16)/$3.99/200; 257 (234+23)/$4.99/250; 706 (625+81)/$14.99/750; 2,195 (1,860+335)/$39.99/2,000. Memberships: Weekly Diamond Pass 220/$1.99/100; Starlight monthly/$4.99/250; Starlight Plus/$9.99/500; Twilight Pass/$9.99/500.
+- Roblox Robux: 500 (400+100 bonus)/$4.99/250; 1,000 (800+200)/$9.99/500; 2,000 (1,700+300)/$19.99/1,000; 5,250 (4,500+750)/$49.99/2,500; 11,000 (10,000+1,000)/$99.99/5,000. Premium monthly: 450/$4.99/250; 1,000/$9.99/500; 2,200/$19.99/1,000.
+- eFootball coins: 100/$0.99/50; 300/$2.99/150; 500/$4.99/250; 1,040/$9.99/500; 2,130/$19.99/1,000; 5,700/$49.99/2,500.
+- Supercell: Clash of Clans Gold Pass/$6.99/350; Brawl Stars Brawl Pass/$6.99/350; Brawl Pass Plus/$9.99/500; Clash Royale Diamond Pass/$11.99/600.
+- TikTok Coins: 70/$0.99/50; 350/$4.99/250; 700/$9.99/500; 1,400/$19.99/1,000; 3,500/$49.99/2,500; 7,000/$99.99/5,000. Telegram Premium: 1 month/$4.99/250; 3 months/$11.99/600; 12 months/$35.99/1,800. Discord Nitro Basic monthly/$2.99/150; Nitro monthly/$9.99/500.
+- Streaming: Shahid VIP monthly profile/user $3.99–$4.99/200–250; full account $7.99–$9.99/400–500; VIP + Sports $13.99–$14.99/700–750. Netflix private UHD profile $3.99–$4.99/200–250; full 4-screen account $14.99–$17.99/750–900. YouTube Premium Individual monthly/$13.99/700. Spotify Individual monthly $5.99–$10.99/300–550.
+- AI/design: ChatGPT Plus monthly/$20/1,000; Google AI Pro/Gemini Advanced monthly/$19.99/1,000; Canva Pro monthly/$12.99/650; CapCut Pro monthly/$9.99/500.
+
+### Catalog implementation requirements from owner price list
+- Use the owner-provided exact USD price as `source_price_usd` and the DB's generated MRU price as `ceil(USD × 50)`. If a range is given, create separate selectable SKUs for low/high prices only when package type/region/account-sharing distinctions are explicit; otherwise keep it as a range quote and do not pretend it is one fixed SKU.
+- For first-month promos, create a separate promo SKU with explicit "first month only" term and conditions; do not confuse with recurring regular monthly price.
+- Product names must show game/app, package/quantity, bonus, membership/pass, duration, and fulfillment type where relevant.
+- Account sharing / profile offers are not authorized for automatic catalog activation. Prefer direct top-up, user-owned account activation, or official redeemable codes; do not collect customer passwords. For "account ready" offers, leave inactive pending proof of authorized supply and clear account ownership/security policy.
+- Every item should start inactive until the admin verifies the exact SKU, source link, region/platform and fulfillment route. Keep the current 7-day freshness enforcement.
+- No live catalog rows were inserted as part of documenting this owner-approved list.
