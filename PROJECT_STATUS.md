@@ -835,3 +835,9 @@ No PR merged, no live migration applied, no deployment, and no product promoted/
 - Catalog UI filters active rows by source timestamp no older than seven days; database triggers separately reject stale active product updates and stale catalog order inserts. Admin status updates cannot change commercial order identity or price snapshots; catalog completion requires a delivered fulfillment record.
 - Browser E2E tests use mocked Supabase REST fixtures and explicitly do not write to production. They cover RTL Arabic storefront, mobile nav, language switch, no legacy package checkout without valid MRU price, digital catalog display, no checkout without configured receiving account, and serious/critical automated accessibility checks.
 - This review is source inspection plus existing CI; it does not replace DB integration tests with authenticated customer/admin roles or live migration validation. No app/database state changed during review.
+
+
+### PR #26 CI completion update (2026-12-04 21:48 UTC)
+- Workflow run `47430279199` completed SUCCESS on exact PR #26 head `1a5e6ee08d72d753079a6e02cb96889c47482261`.
+- Build/typecheck passed; all static validators passed including new save-before-promote assertion; Chromium installation and storefront Playwright tests passed.
+- Updated PR #26 body to include completed CI evidence. PR remains open, Draft, unmerged, mergeable=true.
