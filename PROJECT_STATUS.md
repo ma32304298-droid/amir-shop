@@ -692,3 +692,25 @@ The owner supplied a complete 10-section price list and explicitly instructed th
 - Corrected validator commit: f42453b3ca15d759cd58e812e3a0a95fe170783e. PR #19 now points to this latest head and is still Draft/open/unmerged/mergeable=true.
 - A workflow run for the corrected head has not yet been returned; latest CI remains pending. Do not claim PR #19 tests passed.
 - No live migration, merge, deploy, public product creation or activation occurred.
+ 
+## 26. Admin price-draft review UI and hardening (2026-12-04, latest GitHub check)
+ 
+- PR #19 remains open, Draft, unmerged; branch `feature/admin-price-draft-review`, base `feature/user-confirmed-catalog-prices` at `30068a17...`; latest head `60a451563354dd16add3fff251f621c28bae63eb`. Metadata mergeable=true at the latest refresh.
+- CI run `47380278689` succeeded on earlier head `f42453b3...`: build/typecheck, all current static validators, Chromium install, and storefront Playwright tests passed.
+- Since that CI run, added:
+  - Arabic admin review page `src/pages/admin/price-draft-review.tsx` at route `/admin/price-drafts`.
+  - Admin sidebar navigation link.
+  - Supabase Database types for three review RPCs.
+  - Static UI integration validator `validate-price-draft-ui.mjs`, registered in e2e package and CI.
+  - Native date/time input for source verification.
+  - Stronger SQL validation: HTTPS values reject whitespace/empty host, null review statuses and null slug rejected.
+- Newest head workflow run lookup currently returns no run; do not claim latest UI/SQL hardening is CI-tested yet. Prior successful run predates UI/type/workflow additions.
+- PR description updated to document scope and validation caveat.
+- Supabase documentation review confirms RLS must remain enabled on exposed tables and role grants/policies should be narrow. Draft staging remains private; admin RPC checks `private.is_admin()`.
+- No live DB migration applied, no public product promoted/activated, no merge/deploy.
+ 
+### Remaining work
+1. Obtain a CI result for current PR #19 head; resolve build/static/browser failures in the feature branch.
+2. SQL still needs controlled execution/review against the target schema; live Supabase currently lacks the new staging table because the migration stack is unmerged/unapplied.
+3. Continue comprehensive app review: catalog checkout and order snapshot integrity, admin payment/account safety, owner bootstrap, delivery access control, customer notifications, locale/mobile/accessibility and deploy build configuration.
+4. Finish with a readiness report, leaving only real owner credentials/payment destinations/Supabase account recovery and explicit merge/deploy steps to the owner.
