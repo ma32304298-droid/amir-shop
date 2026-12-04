@@ -654,3 +654,31 @@ The owner supplied a complete 10-section price list and explicitly instructed th
 - Latest commits on feature branch: `1177f6e833393596b3df34ac33d52ea2063a6913` (price staging migration) and `72e23d90449d685e32ac7179c8a2345063b94ef5` (inactive game placeholders).
 - No migration was applied to Supabase, no live rows were inserted, no product was activated, no PR was merged, and no production deployment occurred.
 - CI for these latest commits remains unverified; previous workflow lookup returned no runs for the exact commits.
+
+
+## 24. Admin price-draft review RPC implementation (2026-12-04 16:50 UTC)
+
+### CI recheck on PR #18 latest head
+- PR #18 head 30068a17ffe44147773ca8d7e10cc15c1304c105 is open, Draft, unmerged, mergeable=true at latest metadata check.
+- Workflow run 47379564235 completed SUCCESS on this exact head.
+- build-and-typecheck: success; pnpm install and Vite build passed.
+- storefront-e2e: success; static validators (workflow, MRU pricing, catalog checkout, fulfillment, notifications, price freshness, payment account safety) passed; Chromium installed; Playwright storefront tests passed.
+
+### PR #19 implementation
+- New branch feature/admin-price-draft-review starts exactly from PR #18 head 30068a17...
+- Draft PR #19: https://github.com/ma32304298-droid/amir-shop/pull/19
+- Current head: d881f315f83d6ad1600064d626773933551afd76; base feature/user-confirmed-catalog-prices at 30068a17...; open, Draft, unmerged. Initial mergeable metadata false; refresh after CI/review.
+- Added migration 20261204140000_admin_price_draft_review_rpc.sql with admin-only SECURITY DEFINER RPCs to list private draft rows, record review states/evidence, and promote a fully reviewed draft to a public catalog product.
+- Review evidence fields include source URL/freshness, verified region/platform, supplier identity, and evidence URLs for region/platform/supplier/fulfillment.
+- Promotion requires all four review states verified, complete evidence, HTTPS source, and source verification within 7 days. It creates catalog_products.active=false; no automatic publication.
+- Direct anon/authenticated table grants remain revoked. RPCs check private.is_admin(), revoke public/anon execution, and grant authenticated execution only.
+- Added validate-price-draft-review.mjs, registered validate:price-draft-review in e2e package, and added CI step.
+- Latest head has not yet returned a workflow run; no CI result is claimed for PR #19.
+- SQL static validator is an initial safeguard, not a substitute for migration execution/review against a controlled database. No live Supabase migration was applied.
+
+### Next
+1. Wait/check PR #19 CI; inspect any failures and fix in the feature branch.
+2. Review SQL function signature/grants, private.is_admin() compatibility, and catalog product constraints; add DB-level tests or local Supabase migration checks if environment allows.
+3. Only after RPC security and tests are verified, add an Arabic admin UI that uses the RPCs and never queries catalog_price_drafts directly.
+4. Keep all product rows inactive and require a separate human activation after regional supply and fulfillment validation.
+5. Do not merge PR #18/#19, apply live migrations, or deploy without explicit user approval.
