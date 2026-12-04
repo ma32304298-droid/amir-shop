@@ -714,3 +714,19 @@ The owner supplied a complete 10-section price list and explicitly instructed th
 2. SQL still needs controlled execution/review against the target schema; live Supabase currently lacks the new staging table because the migration stack is unmerged/unapplied.
 3. Continue comprehensive app review: catalog checkout and order snapshot integrity, admin payment/account safety, owner bootstrap, delivery access control, customer notifications, locale/mobile/accessibility and deploy build configuration.
 4. Finish with a readiness report, leaving only real owner credentials/payment destinations/Supabase account recovery and explicit merge/deploy steps to the owner.
+
+
+## 27. Draft RLS policy consolidation PR #20 (2026-12-04 17:10 UTC)
+
+- Live Supabase read-only inspection confirmed 10 `multiple_permissive_policies` performance warnings across games, orders, packages, payment_accounts, payment_methods, payment_proofs and profiles. Security advisor currently reports no security findings; health check complete/no findings.
+- Inspected actual `pg_policies` rows and confirmed current `private.is_admin()` is SECURITY DEFINER, STABLE, search_path pg_catalog/public, and checks the authenticated user's `profiles.is_admin=true`.
+- Confirmed authenticated profile UPDATE column grants are limited to `display_name` and `phone`; `is_admin` and `role` are not client-updateable.
+- Added migration `20261204150000_consolidate_permissive_rls_policies.sql` on branch `feature/consolidated-rls-policies`: merges SELECT/INSERT policy conditions to avoid redundant permissive policies while preserving active-only anonymous storefront reads, owner-only customer records, pending-only customer order creation, and admin-only write paths. No grants are added.
+- Added static validator `validate-rls-consolidation.mjs`, registered in e2e package and CI.
+- Draft PR #20: https://github.com/ma32304298-droid/amir-shop/pull/20, base PR #19 branch, latest head `0ef79d16864c771f7cc642a0d3cf72a95d63bbff`. Open/Draft/unmerged; initial mergeable metadata false.
+- CI for PR #20 latest head has not returned; static policy validation and controlled SQL migration testing remain pending. No migration applied to live Supabase.
+
+### Current project readiness observations
+- Live Supabase migration history contains the security/admin/bootstrap/order/payment/notification migrations through `20261201113557 secure_owner_email_bootstrap`; digital catalog schema and staging tables are not live yet.
+- Live Supabase security advisor: complete, no findings at warning/critical threshold. Health advisor: complete, no findings. Performance advisor has 10 duplicate permissive policy warnings, 1 unindexed FK info item, 13 unused index info items. The RLS consolidation draft addresses the 10 duplicate-policy warnings only; index recommendations should be considered after workload and query evidence, not blindly applied.
+- No Auth users/admin profiles, no active payment receiving accounts, no catalog product offers currently active. Storefront must remain closed to purchases until owner setup, verified stock and genuine receiving accounts are configured.
