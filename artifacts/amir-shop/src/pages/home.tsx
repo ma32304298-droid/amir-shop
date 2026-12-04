@@ -22,6 +22,12 @@ const gameArtwork: Record<string, string> = {
   'free fire': 'catalog/free-fire.svg',
   'efootball': 'catalog/efootball.svg',
   'fc mobile': 'catalog/fc-mobile.svg',
+  'mobile legends': 'catalog/mobile-legends.svg',
+  'mobile legends: bang bang': 'catalog/mobile-legends.svg',
+  'roblox': 'catalog/roblox.svg',
+  'clash of clans': 'catalog/clash-of-clans.svg',
+  'brawl stars': 'catalog/brawl-stars.svg',
+  'clash royale': 'catalog/clash-royale.svg',
 };
 
 function asset(path: string) {
