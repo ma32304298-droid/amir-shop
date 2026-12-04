@@ -916,3 +916,12 @@ These are market leads and published catalog references only. They are not publi
 - Chenguity's public MRU price list is a plausible local retail benchmark but not proof of Garena authorization. Keep the offer draft inactive until supplier terms, direct delivery reliability, player region compatibility and actual test fulfillment are confirmed.
 
 No supplier account was created, contacted, or connected. No customer account, product price, public catalog row, payment receiver, or fulfillment workflow changed.
+
+
+## 38. Fresh read-only Supabase readiness/advisor check (2026-12-04 21:58 UTC)
+
+- Read-only SQL confirms: 0 Auth users, 0 admin profiles, 0 active payment receiving accounts, 4 active payment method records.
+- A combined count query against `catalog_products`/`catalog_price_drafts` failed because those relations do not exist on the live DB yet. This confirms the current staging/catalog migrations remain unmerged/unapplied; it is not a product count of zero from existing tables.
+- Live migration history still ends at `20261201113557 secure_owner_email_bootstrap`; PR #8–#27 catalog/RLS/hosting feature migrations have not been applied.
+- Supabase advisors complete: security and health checks no findings; performance advisor still reports 10 duplicate permissive policy warnings (same tables targeted by PR #25), 1 unindexed FK info, and 13 unused-index info items. Security advisor also reports two informational RLS-enabled/no-policy tables (`admin_bootstrap_tokens`, `audit_logs`), intentionally inaccessible under current policy model. Do not add broad access policies merely to silence info warnings.
+- No live DB writes performed. Store remains not ready for live orders until owner admin, genuine receiver accounts, verified products, and controlled integration tests are set up.
