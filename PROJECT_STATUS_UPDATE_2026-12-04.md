@@ -27,3 +27,13 @@ This dated addendum supplements `PROJECT_STATUS.md` and the earlier 16:45 update
 ## Admin workflow design finding
 - Reviewed current admin catalog page and private staging-table migration. The existing UI only manages public `catalog_products`; it has no draft catalog review screen.
 - `catalog_price_drafts` has RLS enabled and all client roles revoked with no client-facing policy. Do not query it directly from the browser/admin client. A future review UI must use a tightly scoped server-side/admin-only operation and require all region/platform/supplier/fulfillment reviews before any public-product creation. No such endpoint or activation flow has been added in this phase.
+
+
+## Admin price draft review work — 2026-12-04 16:50 UTC
+
+- PR #18 latest head 30068a17ffe44147773ca8d7e10cc15c1304c105 CI run 47379564235 completed successfully, including Chromium installation and storefront Playwright tests.
+- Created PR #19 Draft: https://github.com/ma32304298-droid/amir-shop/pull/19, branch feature/admin-price-draft-review, based on PR #18 head.
+- Added admin-only list/review/promote RPC migration for private catalog_price_drafts. Review stores HTTPS evidence and requires region, platform, supplier, fulfillment, and fresh source verification. Promotion inserts a public catalog product inactive; it does not publish.
+- Added static security validator and CI step. PR #19 workflow not yet returned at this update; pending verification.
+- No live Supabase migration, product activation, merge, or deployment.
+- Next: verify PR #19 CI, inspect SQL/RPC safety, then build an admin interface only after backend security review.
