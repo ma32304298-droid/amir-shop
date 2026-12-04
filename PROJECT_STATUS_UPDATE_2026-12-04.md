@@ -52,3 +52,12 @@ This dated addendum supplements `PROJECT_STATUS.md` and the earlier 16:45 update
 - Hardened RPC SQL: strict HTTPS pattern, null-safe status/slug validation; promotion still requires four verified statuses, complete evidence, fresh source, and inserts inactive public product.
 - Earlier run `47380278689` passed full CI on `f42453b3...`, before UI/types/new validator/SQL hardening. Workflow lookup for latest head has not returned a new run; current changes remain pending CI.
 - No Supabase live migration, merge, deployment, public promotion or activation.
+
+
+## RLS performance cleanup checkpoint — PR #20
+
+- Read-only Supabase advisor results: security/health checks complete, no findings; performance reports 10 duplicate permissive policies, 1 unindexed FK, 13 unused indexes.
+- Confirmed `private.is_admin()` security-definer helper and profile column UPDATE grants limited to display_name/phone; role and is_admin cannot be client-updated.
+- Created Draft PR #20 https://github.com/ma32304298-droid/amir-shop/pull/20 with migration consolidating duplicate policies while preserving active-only anon reads, owner scoped data, pending-only user order creation, and admin-only management. No grants widened.
+- Static validator and CI step added. Latest CI not yet returned; controlled SQL migration test pending. Live Supabase untouched.
+- Current live project has no Auth admin, no active payment destinations, and no live digital catalog products/staging table; store cannot be launched until owner setup and genuine supply/payment configuration.
