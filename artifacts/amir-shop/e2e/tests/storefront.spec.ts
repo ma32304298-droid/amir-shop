@@ -31,6 +31,11 @@ const games = [
   { id: 2, name: 'Free Fire', slug: 'free-fire', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 3, name: 'eFootball', slug: 'efootball', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 4, name: 'FC Mobile', slug: 'fc-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 5, name: 'Mobile Legends: Bang Bang', slug: 'mobile-legends', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 6, name: 'Roblox', slug: 'roblox', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 7, name: 'Clash of Clans', slug: 'clash-of-clans', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 8, name: 'Brawl Stars', slug: 'brawl-stars', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 9, name: 'Clash Royale', slug: 'clash-royale', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -71,6 +76,23 @@ test('Arabic storefront loads and renders the mocked game catalog', async ({ pag
   await expect(page.getByText('FC Mobile', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+});
+
+test('newly added games use their own artwork instead of generic fallback', async ({ page }) => {
+  await page.goto('/');
+
+  const artwork = [
+    ['Mobile Legends: Bang Bang', 'mobile-legends.svg'],
+    ['Roblox', 'roblox.svg'],
+    ['Clash of Clans', 'clash-of-clans.svg'],
+    ['Brawl Stars', 'brawl-stars.svg'],
+    ['Clash Royale', 'clash-royale.svg'],
+  ] as const;
+
+  for (const [name, image] of artwork) {
+    const card = page.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    await expect(card.locator('img')).toHaveAttribute('src', new RegExp(image));
+  }
 });
 
 test('mobile navigation opens and reaches the customer account page', async ({ page }) => {
@@ -138,10 +160,30 @@ test('public digital catalog shows only verified offers with MRU prices', async 
   await expect(page.getByRole('link', { name: /تفاصيل المنتج|اطلب الآن/ })).toBeVisible();
 });
 
+test('home category cards open the matching catalog filter', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /اشتراكات الذكاء الاصطناعي/ }).click();
+
+  await expect(page).toHaveURL(url => new URL(url).pathname === '/catalog' && new URL(url).searchParams.get('category') === 'ai_subscription');
+  await expect(page.getByRole('button', { name: 'اشتراكات الذكاء الاصطناعي' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'لا توجد منتجات متاحة حاليًا' })).toBeVisible();
+});
+
 test('catalog checkout stays blocked when no real payment receiving account is configured', async ({ page }) => {
   await page.goto('/catalog/101/order');
 
   await expect(page.getByRole('heading', { name: 'Premium App — شهر واحد' })).toBeVisible();
   await expect(page.getByRole('status')).toContainText(/لا توجد وسيلة دفع مجهزة/);
   await expect(page.getByRole('button', { name: /تأكيد الطلب/ })).toHaveCount(0);
+});
+
+test('catalog exposes separate streaming and creative subscription filters', async ({ page }) => {
+  await page.goto('/catalog');
+
+  await expect(page.getByRole('button', { name: 'اشتراكات البث والترفيه' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'اشتراكات التصميم والإبداع' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'اشتراكات البث والترفيه' }).click();
+  await expect(page.getByRole('button', { name: 'اشتراكات البث والترفيه' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'لا توجد منتجات متاحة حاليًا' })).toBeVisible();
 });

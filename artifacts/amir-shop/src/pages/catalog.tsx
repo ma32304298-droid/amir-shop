@@ -13,6 +13,8 @@ const categories = [
   ['app_subscription', 'اشتراكات التطبيقات'],
   ['ai_subscription', 'اشتراكات الذكاء الاصطناعي'],
   ['social_topup', 'خدمات التواصل'],
+  ['streaming_subscription', 'اشتراكات البث والترفيه'],
+  ['design_subscription', 'اشتراكات التصميم والإبداع'],
   ['gift_card', 'بطاقات الهدايا'],
   ['digital_code', 'الأكواد الرقمية'],
 ] as const;
@@ -47,7 +49,12 @@ export default function CatalogPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [category, setCategory] = useState<(typeof categories)[number][0]>('all');
+  const [category, setCategory] = useState<(typeof categories)[number][0]>(() => {
+    const requested = new URLSearchParams(window.location.search).get('category');
+    return categories.some(([key]) => key === requested)
+      ? requested as (typeof categories)[number][0]
+      : 'all';
+  });
   const [search, setSearch] = useState('');
 
   useEffect(() => {

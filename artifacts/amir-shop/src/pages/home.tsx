@@ -10,9 +10,11 @@ type Game = Database['public']['Tables']['games']['Row'];
 
 const categoryCards = [
   { title: 'شحن الألعاب', subtitle: 'PUBG Mobile • Free Fire • eFootball • FC Mobile', image: 'catalog/game-memberships.svg', icon: Gamepad2, status: 'تجهيز الباقات', href: '#games', tone: 'from-violet-500/25 to-cyan-500/10' },
-  { title: 'اشتراكات الألعاب', subtitle: 'عضويات ومزايا الألعاب', image: 'catalog/game-memberships.svg', icon: Layers3, status: 'تصفح الكتالوج', href: '/catalog', tone: 'from-fuchsia-500/25 to-violet-500/10' },
-  { title: 'اشتراكات التطبيقات', subtitle: 'خدمات رقمية مختارة', image: 'catalog/app-subscriptions.svg', icon: Smartphone, status: 'تصفح الكتالوج', href: '/catalog', tone: 'from-cyan-500/25 to-blue-500/10' },
-  { title: 'بطاقات الهدايا والأكواد', subtitle: 'أكواد رقمية حسب المنطقة', image: 'catalog/gift-cards.svg', icon: Gift, status: 'تصفح الكتالوج', href: '/catalog', tone: 'from-emerald-500/25 to-lime-500/10' },
+  { title: 'اشتراكات الألعاب', subtitle: 'عضويات ومزايا الألعاب', image: 'catalog/game-memberships.svg', icon: Layers3, status: 'تصفح الكتالوج', href: '/catalog?category=game_subscription', tone: 'from-fuchsia-500/25 to-violet-500/10' },
+  { title: 'اشتراكات التطبيقات', subtitle: 'خدمات وتطبيقات رقمية مختارة', image: 'catalog/app-subscriptions.svg', icon: Smartphone, status: 'تصفح الكتالوج', href: '/catalog?category=app_subscription', tone: 'from-cyan-500/25 to-blue-500/10' },
+  { title: 'اشتراكات الذكاء الاصطناعي', subtitle: 'مساعدات وأدوات ذكاء اصطناعي', image: 'catalog/app-subscriptions.svg', icon: Sparkles, status: 'تصفح الكتالوج', href: '/catalog?category=ai_subscription', tone: 'from-indigo-500/25 to-cyan-500/10' },
+  { title: 'خدمات التواصل الاجتماعي', subtitle: 'خدمات رقمية وحسابات مميزة', image: 'catalog/app-subscriptions.svg', icon: Smartphone, status: 'تصفح الكتالوج', href: '/catalog?category=social_topup', tone: 'from-sky-500/25 to-violet-500/10' },
+  { title: 'بطاقات الهدايا والأكواد', subtitle: 'أكواد رقمية حسب المنطقة', image: 'catalog/gift-cards.svg', icon: Gift, status: 'تصفح الكتالوج', href: '/catalog?category=gift_card', tone: 'from-emerald-500/25 to-lime-500/10' },
 ];
 
 const gameArtwork: Record<string, string> = {
@@ -20,6 +22,12 @@ const gameArtwork: Record<string, string> = {
   'free fire': 'catalog/free-fire.svg',
   'efootball': 'catalog/efootball.svg',
   'fc mobile': 'catalog/fc-mobile.svg',
+  'mobile legends': 'catalog/mobile-legends.svg',
+  'mobile legends: bang bang': 'catalog/mobile-legends.svg',
+  'roblox': 'catalog/roblox.svg',
+  'clash of clans': 'catalog/clash-of-clans.svg',
+  'brawl stars': 'catalog/brawl-stars.svg',
+  'clash royale': 'catalog/clash-royale.svg',
 };
 
 function asset(path: string) {
