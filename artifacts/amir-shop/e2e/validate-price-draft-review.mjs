@@ -22,4 +22,5 @@ assert.match(migration, /grant execute on function public\.admin_list_catalog_pr
 assert.match(migration, /grant execute on function public\.admin_promote_catalog_price_draft\(bigint,text,text,text\) to authenticated/);
 assert.doesNotMatch(migration, /grant select on public\.catalog_price_drafts to anon, authenticated/);
 
-console.log('Private draft RPCs require admin identity, HTTPS evidence, fresh source checks and inactive-only promotion.');
+assert.ok(migration.includes("!~ '^https://[^[:space:]]+
+"),'HTTPS URL validation must reject whitespace/empty host');\nassert.ok(migration.includes('p_region_review is null or p_region_review not in'),'RPC must reject null review states');\nassert.ok(migration.includes('p_slug is null or p_slug !~'),'RPC must reject null slugs');\n\nconsole.log('Private draft RPCs require admin identity, strict HTTPS evidence, fresh source checks and inactive-only promotion.');
