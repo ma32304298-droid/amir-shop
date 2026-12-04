@@ -512,3 +512,42 @@ Do not seed or activate these plans until the exact customer account region, pla
 - The project still has no verified subscription SKU rows or live product seed data. This is intentional: researched prices are reference evidence, not proof of local eligibility or supplier/fulfillment authorization.
 - Continue verifying actual Mauritania-compatible subscriptions and game memberships, then create catalog offers only with exact SKU, source price, region, platform and lawful fulfillment evidence.
 - Do not merge any PR, deploy, apply live Supabase migrations, configure receiving accounts, or transfer ownership without explicit user approval.
+
+
+## 18. Additional official subscription prices and membership-category audit (2026-12-04)
+
+### Newly verified USD reference prices
+Conversion rule: 1 USD = 50 MRU, with `ceil(USD × 50)`. Prices below are reference prices from official US storefronts, not Mauritania-specific quotes. Do not activate without checking account country, platform and permitted fulfillment.
+
+| Category | Service / tier | Billing term | USD | MRU | Region |
+|---|---|---|---:|---:|---|
+| AI subscription | ChatGPT Plus | Monthly | $20.00 | 1,000 | US reference |
+| AI subscription | Claude Pro | Monthly | $20.00 | 1,000 | US reference; supported locations only |
+| AI subscription | Google AI Pro | Monthly | $19.99 | 1,000 | US reference |
+| AI subscription | Google AI Pro | Annual prepaid | $199.99 | 10,000 | US reference |
+| AI subscription | Google AI Ultra | Monthly | $99.99 | 5,000 | US reference |
+| Music subscription | Spotify Premium Individual | Monthly | $12.99 | 650 | US reference |
+| Music subscription | Spotify Premium Student | Monthly | $6.99 | 350 | US reference; student verification required |
+| Game membership | Xbox Game Pass Essential | Monthly | $9.99 | 500 | US reference |
+| Game membership | Xbox Game Pass Premium | Monthly | $14.99 | 750 | US reference |
+| Game membership | Xbox Game Pass Ultimate | Monthly | $22.99 | 1,150 | US reference |
+| Game membership | PC Game Pass | Monthly | $13.99 | 700 | US reference |
+
+Official sources:
+- ChatGPT Plus: https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus
+- Claude Pro: https://support.claude.com/en/articles/8325606-what-is-the-pro-plan
+- Google AI plans: https://one.google.com/about/google-ai-plans/
+- Spotify US plans: https://www.spotify.com/us/premium/
+- Xbox pricing update: https://news.xbox.com/en-us/2026/04/21/xbox-game-pass-update/
+- Xbox plan descriptions/prices: https://news.xbox.com/en-us/2025/12/19/getting-started-with-xbox-cloud-gaming/
+
+### Membership category audit
+- The catalog already has separate `game_subscription`, `app_subscription`, and `ai_subscription` categories in the admin UI, public catalog filters, and database constraint.
+- The admin product form supports official USD source price, source URL, region, platform, fulfillment method and customer input requirements.
+- The storefront displays only active products with source verification from the previous 7 days. There are currently no live seeded offers, by design.
+- Game memberships belong under `game_subscription`; application memberships under `app_subscription`; AI memberships under `ai_subscription`. Do not add duplicate categories or change the live schema just to rename these sections.
+- Spotify is categorized as an app subscription (music service). Xbox Game Pass is a game subscription. Student tiers require verified eligibility and must not be sold as generally available.
+- Google AI Pro annual total is prepaid once per year; do not present it as a monthly amount. Annual and monthly SKUs must be separate catalog entries.
+
+### Scope / safety
+These reference rows are documentation only. No catalog products were inserted, no prices activated, no Supabase live changes and no deployments were made.
