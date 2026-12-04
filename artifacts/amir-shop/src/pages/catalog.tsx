@@ -13,6 +13,8 @@ const categories = [
   ['app_subscription', 'اشتراكات التطبيقات'],
   ['ai_subscription', 'اشتراكات الذكاء الاصطناعي'],
   ['social_topup', 'خدمات التواصل'],
+  ['streaming_subscription', 'اشتراكات البث والترفيه'],
+  ['design_subscription', 'اشتراكات التصميم والإبداع'],
   ['gift_card', 'بطاقات الهدايا'],
   ['digital_code', 'الأكواد الرقمية'],
 ] as const;
