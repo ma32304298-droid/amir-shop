@@ -31,6 +31,11 @@ const games = [
   { id: 2, name: 'Free Fire', slug: 'free-fire', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 3, name: 'eFootball', slug: 'efootball', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 4, name: 'FC Mobile', slug: 'fc-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 5, name: 'Mobile Legends: Bang Bang', slug: 'mobile-legends', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 6, name: 'Roblox', slug: 'roblox', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 7, name: 'Clash of Clans', slug: 'clash-of-clans', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 8, name: 'Brawl Stars', slug: 'brawl-stars', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 9, name: 'Clash Royale', slug: 'clash-royale', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -71,6 +76,23 @@ test('Arabic storefront loads and renders the mocked game catalog', async ({ pag
   await expect(page.getByText('FC Mobile', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+});
+
+test('newly added games use their own artwork instead of generic fallback', async ({ page }) => {
+  await page.goto('/');
+
+  const artwork = [
+    ['Mobile Legends: Bang Bang', 'mobile-legends.svg'],
+    ['Roblox', 'roblox.svg'],
+    ['Clash of Clans', 'clash-of-clans.svg'],
+    ['Brawl Stars', 'brawl-stars.svg'],
+    ['Clash Royale', 'clash-royale.svg'],
+  ] as const;
+
+  for (const [name, image] of artwork) {
+    const card = page.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    await expect(card.locator('img')).toHaveAttribute('src', new RegExp(image));
+  }
 });
 
 test('mobile navigation opens and reaches the customer account page', async ({ page }) => {
