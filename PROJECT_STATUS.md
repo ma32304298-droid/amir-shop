@@ -869,3 +869,10 @@ No PR merged, no live migration applied, no deployment, and no product promoted/
 - Build/typecheck succeeded, including the new Vercel build with empty PORT and BASE_PATH.
 - All existing security/pricing/admin/RLS validators and the new Vercel hosting validator passed.
 - Chromium install is currently in progress; Playwright storefront tests are still pending. No final CI success claimed yet.
+
+
+### PR #27 full CI success (2026-12-04 21:56 UTC)
+- Corrected head `f0e9f53427c9e56f4c7822295c7e59ed25b4718e` workflow run `47430932787` completed SUCCESS.
+- Both jobs passed: build/typecheck including static-host build with blank PORT/BASE_PATH; all validators; Chromium install; storefront Playwright browser suite.
+- PR #27 remains open, Draft, unmerged, mergeable=true. PR #26 remains open, Draft, unmerged, mergeable=true. Stack compare #26 → #27: 6 ahead, 0 behind.
+- No merge, Vercel project, env vars, deploy, or Supabase mutation.
