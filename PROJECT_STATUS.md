@@ -730,3 +730,22 @@ The owner supplied a complete 10-section price list and explicitly instructed th
 - Live Supabase migration history contains the security/admin/bootstrap/order/payment/notification migrations through `20261201113557 secure_owner_email_bootstrap`; digital catalog schema and staging tables are not live yet.
 - Live Supabase security advisor: complete, no findings at warning/critical threshold. Health advisor: complete, no findings. Performance advisor has 10 duplicate permissive policy warnings, 1 unindexed FK info item, 13 unused index info items. The RLS consolidation draft addresses the 10 duplicate-policy warnings only; index recommendations should be considered after workload and query evidence, not blindly applied.
 - No Auth users/admin profiles, no active payment receiving accounts, no catalog product offers currently active. Storefront must remain closed to purchases until owner setup, verified stock and genuine receiving accounts are configured.
+
+
+## 28. PR #19/#25 full CI and RLS policy review (2026-12-04 21:25 UTC)
+
+### Current GitHub state
+- PR #19 https://github.com/ma32304298-droid/amir-shop/pull/19 remains open, Draft, unmerged, mergeable=true. Branch `feature/admin-price-draft-review`; head `0d7136dc50a43bcf936b82282c9d496897916453`; base PR #18 head `30068a17ffe44147773ca8d7e10cc15c1304c105`.
+- PR #19 CI run `47386057991` completed SUCCESS on exact latest head: build/typecheck passed; all static validators passed (price conversion, checkout security, manual fulfillment, notifications, source freshness, payment destinations, private RPCs, admin UI); Chromium install and storefront Playwright browser tests passed.
+- PR #25 https://github.com/ma32304298-droid/amir-shop/pull/25 remains open, Draft, unmerged, mergeable=true. Branch `feature/consolidated-rls-policies-final-stack`; head `b35f93f4e5e5bc51239e08222ee6b8bd52206c1f`; base PR #19 exact head `0d7136dc50a43bcf936b82282c9d496897916453`.
+- PR #25 CI run `47386416222` completed SUCCESS on exact latest head: build/typecheck, all prior validators, new RLS consolidation validator, Chromium install, and storefront Playwright browser tests passed.
+
+### Read-only live policy comparison
+- Queried live `pg_policies` for games, orders, packages, payment_accounts, payment_methods, payment_proofs and profiles. Current policies match the expected names/conditions in the draft migration; no live policy was altered.
+- Draft migration drops the existing admin ALL policy plus duplicated storefront/owner policies, then recreates separate role-specific SELECT and admin INSERT/UPDATE/DELETE policies or owner-scoped INSERT/UPDATE. Admin checks use `private.is_admin()`; owner checks use `(select auth.uid())`; order creation remains pending-only for customers.
+- Static CI and read-only policy comparison passed, but this is not a controlled database migration execution. Keep SQL migration review and post-migration advisor check outstanding before merge.
+
+### Safety / next
+- No PR merged; no production deploy; no live migration applied; no account ownership, payment destination, admin bootstrap, or product activation changes.
+- Next work: comprehensive app/schema review and controlled SQL validation plan; recheck the full PR ancestry stack (#18 → #19 → #25) and verify no missing base commits; continue official supplier/region/fulfillment verification and owner setup checklist.
+- Store remains not launch-ready: no admin Auth profile, no active receiving payment accounts, and no live public verified digital catalog.
