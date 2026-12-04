@@ -643,3 +643,14 @@ The owner supplied a complete 10-section price list and explicitly instructed th
   - Open, Draft, unmerged. CI not yet verified.
 - Do not seed the full price list automatically into production. First prepare inactive catalog draft SKUs with exact package/term/bonus/region/source and fulfillment notes. For ranges, create separate offers only if the SKU distinction is clear. Keep shared-account/profile offers inactive pending legitimate supplier and account-security verification.
 - No PR merge, live Supabase migration, or production deployment occurred.
+
+
+## 23. Price staging implementation checkpoint (2026-12-04)
+
+- Added `catalog/owner-approved-price-draft.json` on feature branch `feature/user-confirmed-catalog-prices`, containing 88 individual owner-approved package/price entries across the supplied game, social, streaming, AI and design categories. Exact USD/MRU amounts retained; arithmetic validation confirmed every MRU entry equals `ceil(USD × 50)`.
+- Free Fire Booyah Pass price range was split into separate 310-diamond/$2.99/150 MRU and 520-diamond/$4.99/250 MRU draft options.
+- Added migration `20261204120000_owner_price_catalog_staging.sql` to create a private staging table `catalog_price_drafts` and seed all 88 draft entries. It has RLS enabled and no client policies/grants; staged prices are not public products and do not activate storefront listings. Requires review before migration.
+- Added migration `20261204121500_add_new_catalog_games_inactive.sql` to add Mobile Legends, Roblox, Clash of Clans, Brawl Stars and Clash Royale as inactive placeholders only, using a case-insensitive NOT EXISTS check to avoid duplicate names.
+- Latest commits on feature branch: `1177f6e833393596b3df34ac33d52ea2063a6913` (price staging migration) and `72e23d90449d685e32ac7179c8a2345063b94ef5` (inactive game placeholders).
+- No migration was applied to Supabase, no live rows were inserted, no product was activated, no PR was merged, and no production deployment occurred.
+- CI for these latest commits remains unverified; previous workflow lookup returned no runs for the exact commits.
