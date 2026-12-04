@@ -852,3 +852,9 @@ No PR merged, no live migration applied, no deployment, and no product promoted/
 - Added a hosting config validator and CI steps to build Amir Shop with empty PORT/BASE_PATH and validate Vercel output/rewrite settings.
 - PR #27: https://github.com/ma32304298-droid/amir-shop/pull/27, open/Draft/unmerged. Latest head `aa024f5e78613e7f7b3cb3e084c52d99f92a90e2`; workflow lookup had not surfaced a run yet. Await fresh CI before calling this validated.
 - This prepares repository configuration only. Vercel connector still sees no project for the repo/team, and no project/environment/deployment was created.
+
+
+### PR #27 first CI failure and test-path correction (2026-12-04 21:52 UTC)
+- First CI run `47430769107` on earlier PR #27 head passed the normal build and the Vercel static-host build with empty PORT/BASE_PATH. All pre-existing validators passed.
+- New hosting validator failed only because its relative path to root `vercel.json` was one directory too shallow when run from `artifacts/amir-shop/e2e` (ENOENT). No application build failure was observed.
+- Corrected validator path to `../../../vercel.json` on branch `feature/vercel-static-hosting-config`; latest head now `f0e9f53427c9e56f4c7822295c7e59ed25b4718e`. Awaiting fresh CI on this head; do not mark PR #27 green yet.
