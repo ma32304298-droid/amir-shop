@@ -1,10 +1,14 @@
 -- Add newly requested game brands as inactive placeholders only.
 -- Admin must review image, SKU availability, fulfillment and pricing before activation.
 insert into public.games (name, image, active)
-values
-  ('Mobile Legends: Bang Bang', null, false),
-  ('Roblox', null, false),
-  ('Clash of Clans', null, false),
-  ('Brawl Stars', null, false),
-  ('Clash Royale', null, false)
-on conflict (name) do nothing;
+select seed.name, null, false
+from (values
+  ('Mobile Legends: Bang Bang'),
+  ('Roblox'),
+  ('Clash of Clans'),
+  ('Brawl Stars'),
+  ('Clash Royale')
+) as seed(name)
+where not exists (
+  select 1 from public.games existing where lower(existing.name) = lower(seed.name)
+);
