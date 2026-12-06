@@ -27,7 +27,7 @@ import { track } from "@/lib/analytics/tracker";
 import { cn } from "@/lib/utils";
 
 /**
- * Live chat widget (v1.18.0) — pengunjung ↔ Nexa Bot (agent AI) ↔ pemilik.
+ * Live chat widget (v1.18.0) — pengunjung ↔ مساعد أمير الذكي (AI personal assistant) ↔ pemilik.
  *
  * Desain ulang penuh: panel kaca premium dengan maskot robot (mata mengikuti
  * kursor, animasi lompat), jawaban bot dirender sebagai MARKDOWN, dan agent
@@ -67,10 +67,10 @@ type FillDataAction = {
 type BotActionDto = AddToCartAction | FillDataAction;
 
 const QUICK_CHIPS: { label: string; text: string }[] = [
-  { label: "Daftar game", text: "daftar game" },
-  { label: "Cara top up", text: "cara top up" },
-  { label: "Termurah", text: "rekomendasi termurah" },
-  { label: "Pesan contoh", text: "pesan 2000 diamonds free fire" },
+  { label: "الألعاب المتاحة", text: "ما الألعاب المتاحة للشحن؟" },
+  { label: "كيف أشحن؟", text: "اشرح لي طريقة الشحن خطوة بخطوة" },
+  { label: "أرخص باقة", text: "اقترح أرخص باقة متاحة" },
+  { label: "ساعدني أطلب", text: "ساعدني في اختيار باقة وإنشاء طلب" },
 ];
 
 const idrFmt = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
@@ -337,7 +337,7 @@ export function ChatWidget() {
         throw new Error(json.error?.message ?? "Gagal mengubah mode AI.");
       }
       setAiMode(json.data.aiAutoReply);
-      toast.success(json.data.aiAutoReply ? "Nexa Bot aktif kembali" : "AI dimatikan", {
+      toast.success(json.data.aiAutoReply ? "المساعد الذكي عاد للعمل" : "AI dimatikan", {
         description: json.data.aiAutoReply
           ? "Pesanmu langsung dijawab instan oleh asisten AI."
           : "Pesanmu akan dijawab oleh admin — mohon tunggu ya.",
@@ -566,7 +566,7 @@ export function ChatWidget() {
           <motion.div
             key="chat-panel"
             role="dialog"
-            aria-label="Obrolan dengan Nexa Bot"
+            aria-label="الدردشة مع مساعد أمير"
             initial={reduced ? { opacity: 1 } : { opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
@@ -592,7 +592,7 @@ export function ChatWidget() {
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-sm font-semibold tracking-tight">Nexa Bot</p>
+                <p className="truncate font-display text-sm font-semibold tracking-tight">مساعد أمير الذكي</p>
                 <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span
                     aria-hidden="true"
@@ -608,7 +608,7 @@ export function ChatWidget() {
                 type="button"
                 aria-label={aiMode ? "Matikan jawaban AI — biarkan admin menjawab" : "Nyalakan jawaban AI Nexa Bot"}
                 aria-pressed={aiMode}
-                title={aiMode ? "Nexa Bot menjawab instan — ketuk untuk mematikan" : "Dijawab admin — ketuk untuk menyalakan Nexa Bot"}
+                title={aiMode ? "المساعد الذكي يرد فورًا — اضغط لإيقافه" : "الرد من الإدارة — اضغط لتفعيل المساعد"}
                 onClick={() => void toggleAi()}
                 disabled={aiBusy}
                 className={cn(
@@ -681,7 +681,7 @@ export function ChatWidget() {
                   <RobotAvatar size={72} mood="alert" trackPointer />
                   <div>
                     <p className="font-display text-base font-semibold tracking-tight">
-                      Halo{name.trim() ? `, ${name.trim().split(" ")[0]}` : ""}! Saya Nexa Bot
+                      أهلًا{name.trim() ? `، ${name.trim().split(" ")[0]}` : ""}! أنا مساعد أمير الذكي
                     </p>
                     <p className="mx-auto mt-1.5 max-w-[290px] text-[13px] leading-relaxed text-muted-foreground">
                       Agent AI NEXA STORE — tanya harga, minta rekomendasi, atau{" "}
@@ -729,7 +729,7 @@ export function ChatWidget() {
                               transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
                             />
                           ))}
-                          <span className="sr-only">Nexa Bot sedang mengetik</span>
+                          <span className="sr-only">مساعد أمير يكتب الآن</span>
                         </span>
                       </div>
                     </div>
@@ -823,7 +823,7 @@ export function ChatWidget() {
           <motion.button
             key="chat-fab"
             type="button"
-            aria-label="Buka obrolan dengan Nexa Bot"
+            aria-label="افتح الدردشة مع مساعد أمير"
             aria-expanded={false}
             initial={reduced ? undefined : { opacity: 0, scale: 0.6, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

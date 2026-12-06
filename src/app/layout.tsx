@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Space_Grotesk, Noto_Sans_Arabic, Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -15,6 +15,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const notoArabic = Noto_Sans_Arabic({ variable: "--font-arabic", subsets: ["arabic", "latin"], display: "swap" });
+
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
@@ -26,15 +30,16 @@ export const metadata: Metadata = {
     template: `%s · ${APP_NAME}`,
   },
   description:
-    "Top up Valorant, PUBG, Genshin Impact, Mobile Legends, dan game lain di Nexa Store. Pilih nominal, isi data akun, pesan langsung via WhatsApp.",
+    "متجر أمير شوب للشحن الرقمي في موريتانيا. اختر الباقة، أرسل طلبك، وتابع مع المساعد الشخصي أو الإدارة عبر الدردشة.",
   keywords: [
     "شحن ألعاب",
     "Amir Shop",
     "موريتانيا",
-    "valorant points",
-    "pubg uc",
-    "mobile legends diamonds",
-    "top up murah",
+    "PUBG Mobile UC",
+    "Free Fire diamonds",
+    "eFootball coins",
+    "FC Mobile points",
+    "شحن ألعاب موريتانيا",
   ],
   openGraph: {
     title: `${APP_NAME} · شحن رقمي موريتاني`,
@@ -82,7 +87,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${notoArabic.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}
         data-app-version={APP_VERSION}
       >
         <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT }} />
