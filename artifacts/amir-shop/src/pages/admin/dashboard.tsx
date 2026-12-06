@@ -146,10 +146,10 @@ export default function AdminDashboard() {
   }, []);
 
   const statCards = useMemo(() => [
-    { label: 'إجمالي الطلبات', value: stats.totalOrders, icon: ShoppingCart, tone: 'text-violet-300', bg: 'bg-violet-500/10', border: 'border-violet-500/20' },
+    { label: 'إجمالي الطلبات', value: stats.totalOrders, icon: ShoppingCart, tone: 'text-[#d7b86f]', bg: 'bg-[#c6a15b]/10', border: 'border-[#c6a15b]/20' },
     { label: 'طلبات قيد المراجعة', value: stats.pendingOrders, icon: Clock3, tone: 'text-amber-300', bg: 'bg-amber-500/10', border: 'border-amber-500/20' },
     { label: 'طلبات مكتملة', value: stats.completedOrders, icon: CheckCircle2, tone: 'text-emerald-300', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-    { label: 'الألعاب', value: stats.totalGames, icon: Gamepad2, tone: 'text-cyan-300', bg: 'bg-cyan-500/10', border: 'border-cyan-500/20' },
+    { label: 'الألعاب', value: stats.totalGames, icon: Gamepad2, tone: 'text-[#d7b86f]', bg: 'bg-[#c6a15b]/10', border: 'border-[#c6a15b]/20' },
     { label: 'الباقات', value: stats.totalPackages, icon: Package, tone: 'text-fuchsia-300', bg: 'bg-fuchsia-500/10', border: 'border-fuchsia-500/20' },
   ], [stats]);
 
@@ -163,7 +163,7 @@ export default function AdminDashboard() {
       <div className="flex flex-col gap-7" dir="rtl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="text-xs tracking-widest text-cyan-300 mb-2">AMIR SHOP • CONTROL CENTER</p>
+            <p className="text-xs tracking-widest text-[#d7b86f] mb-2">AMIR SHOP • CONTROL CENTER</p>
             <h1 className="text-2xl md:text-3xl font-black text-white">نظرة عامة على المتجر</h1>
             <p className="text-sm text-slate-400 mt-2">ملخص حي للطلبات والكتالوج والمبيعات المسجلة.</p>
           </div>
@@ -201,7 +201,7 @@ export default function AdminDashboard() {
           {(readiness.activePackages === 0 || readiness.activePaymentMethods === 0 || readiness.activePaymentAccounts === 0) && !loading && <p className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-sm text-amber-200">المتجر لا يزال غير جاهز للبيع. أضف باقات موثقة وأسعار MRU، ثم طرق الدفع وحسابات الاستقبال الحقيقية. لا يُفعّل البيع تلقائيًا.</p>}
         </section>
 
-        <section className="rounded-2xl border border-cyan-500/20 bg-[#11111b] p-5 md:p-6">
+        <section className="rounded-2xl border border-[#c6a15b]/20 bg-[#11111b] p-5 md:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
               <h2 className="font-bold text-white">مركز صحة النظام</h2>
@@ -248,7 +248,7 @@ export default function AdminDashboard() {
               {loading ? <div className="h-full rounded-xl bg-white/[0.03] animate-pulse" /> : (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chartData} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
-                    <defs><linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.38} /><stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.02} /></linearGradient></defs>
+                    <defs><linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c6a15b" stopOpacity={0.38} /><stop offset="100%" stopColor="#c6a15b" stopOpacity={0.02} /></linearGradient></defs>
                     <CartesianGrid stroke="rgba(255,255,255,.07)" vertical={false} />
                     <XAxis dataKey="day" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} width={42} />
@@ -272,9 +272,9 @@ export default function AdminDashboard() {
                 { href: '/admin/customers', title: 'إدارة العملاء', detail: 'راجع سجل العملاء وملخص الطلبات', icon: Users },
               ].map(({ href, title, detail, icon: Icon }) => (
                 <Link key={href} href={href} className="group flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 transition hover:border-violet-400/30 hover:bg-violet-500/[0.05]">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300"><Icon className="h-5 w-5" /></span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#c6a15b]/10 text-[#d7b86f]"><Icon className="h-5 w-5" /></span>
                   <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-white">{title}</span><span className="block text-xs text-slate-500 mt-1">{detail}</span></span>
-                  <ArrowUpLeft className="h-4 w-4 text-slate-500 transition group-hover:text-cyan-300" />
+                  <ArrowUpLeft className="h-4 w-4 text-slate-500 transition group-hover:text-[#d7b86f]" />
                 </Link>
               ))}
             </div>
@@ -284,7 +284,7 @@ export default function AdminDashboard() {
         <section className="rounded-2xl border border-white/10 bg-[#11111b] overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 p-5">
             <div><h2 className="font-bold text-white">أحدث الطلبات</h2><p className="text-xs text-slate-500 mt-1">آخر الطلبات المسجلة في قاعدة البيانات</p></div>
-            <Link href="/admin/orders" className="text-xs font-bold text-cyan-300 hover:text-white">عرض الكل</Link>
+            <Link href="/admin/orders" className="text-xs font-bold text-[#d7b86f] hover:text-white">عرض الكل</Link>
           </div>
           {loading ? <div className="p-8 text-center text-sm text-slate-500">جارٍ تحميل الطلبات…</div> : recentOrders.length === 0 ? <div className="p-10 text-center text-sm text-slate-500">لا توجد طلبات مسجلة حتى الآن.</div> : (
             <div className="overflow-x-auto">
