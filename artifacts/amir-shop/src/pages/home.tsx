@@ -38,7 +38,7 @@ function asset(path: string) {
 }
 
 export default function Home() {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const [games, setGames] = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -84,7 +84,7 @@ export default function Home() {
           mru: 'Prix en MRU',
         }
       : {
-          eyebrow: 'THE PREMIUM DIGITAL MARKETPLACE',
+          eyebrow: 'السوق الرقمي الفاخر',
           title: 'عالمك الرقمي،', titleAccent: 'بتجربة تليق بك.',
           description: 'وجهتك الموريتانية لشحن الألعاب والمنتجات الرقمية المعتمدة. أسعار واضحة بالأوقية الجديدة، مراجعة دقيقة للدفع، وتجربة شراء راقية.',
           browse: 'اكتشف المتجر', account: 'حسابي وطلباتي',
