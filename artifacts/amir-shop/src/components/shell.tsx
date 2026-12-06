@@ -21,7 +21,7 @@ const categoryItems = [
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const [location, navigate] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState('');
