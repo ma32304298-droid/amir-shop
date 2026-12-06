@@ -15,7 +15,7 @@ const categoryItems = [
   { key: 'games', href: '/', icon: Gamepad2, ar: 'شحن الألعاب', en: 'Game top-ups', fr: 'Recharge de jeux', available: true },
   { key: 'game_subscription', href: '/catalog?category=game_subscription', icon: ShoppingBag, ar: 'اشتراكات الألعاب', en: 'Game subscriptions', fr: 'Abonnements jeux', available: false },
   { key: 'app_subscription', href: '/catalog?category=app_subscription', icon: Smartphone, ar: 'اشتراكات التطبيقات', en: 'App subscriptions', fr: 'Abonnements apps', available: false },
-  { key: 'ai_subscription', href: '/catalog?category=ai_subscription', icon: Sparkles, ar: 'أدوات الذكاء الاصطناعي', en: 'AI tools', fr: 'Outils IA', available: false },
+  { key: 'ai_subscription', href: '/catalog?category=ai_subscription', icon: Sparkles, ar: 'اشتراكات الذكاء الاصطناعي', en: 'AI subscriptions', fr: 'Abonnements IA', available: false },
   { key: 'gift_card', href: '/catalog?category=gift_card', icon: Gift, ar: 'بطاقات الهدايا والأكواد', en: 'Gift cards & codes', fr: 'Cartes cadeaux & codes', available: false },
   { key: 'social_topup', href: '/catalog?category=social_topup', icon: BadgePercent, ar: 'خدمات التواصل الاجتماعي', en: 'Social services', fr: 'Services sociaux', available: false },
 ];
