@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'wouter';
 import {
-  BadgePercent, BookOpen, CircleHelp, CreditCard, Gamepad2, Gift, Globe2, LayoutDashboard,
+  BadgePercent, BookOpen, CalendarDays, CircleHelp, CreditCard, Gamepad2, Gift, Globe2, LayoutDashboard,
   Menu, Search, ShieldCheck, ShoppingBag, Smartphone, Sparkles, X, UserRound,
 } from 'lucide-react';
 import { NotificationsCenter } from '@/components/notifications-center';
@@ -17,6 +17,14 @@ const categoryItems = [
   { key: 'app_subscription', href: '/catalog?category=app_subscription', icon: Smartphone, ar: 'اشتراكات التطبيقات', en: 'App subscriptions', fr: 'Abonnements apps', available: false },
   { key: 'ai_subscription', href: '/catalog?category=ai_subscription', icon: Sparkles, ar: 'اشتراكات الذكاء الاصطناعي', en: 'AI subscriptions', fr: 'Abonnements IA', available: false },
   { key: 'gift_card', href: '/catalog?category=gift_card', icon: Gift, ar: 'بطاقات الهدايا والأكواد', en: 'Gift cards & codes', fr: 'Cartes cadeaux & codes', available: false },
+  { key: 'vpn_security', href: '/catalog?category=vpn_security', icon: ShieldCheck, ar: 'VPN والأمان', en: 'VPN & security', fr: 'VPN & sécurité', available: false },
+  { key: 'smm_panel', href: '/catalog?category=smm_panel', icon: BadgePercent, ar: 'خدمات SMM', en: 'SMM services', fr: 'Services SMM', available: false },
+  { key: 'sms_otp', href: '/catalog?category=sms_otp', icon: Smartphone, ar: 'رسائل SMS و OTP', en: 'SMS & OTP', fr: 'SMS & OTP', available: false },
+  { key: 'creative_suite', href: '/catalog?category=creative_suite', icon: Sparkles, ar: 'أدوات التصميم والإبداع', en: 'Creative suite', fr: 'Outils créatifs', available: false },
+  { key: 'software_tools', href: '/catalog?category=software_tools', icon: LayoutDashboard, ar: 'البرامج والأدوات', en: 'Software & tools', fr: 'Logiciels & outils', available: false },
+  { key: 'courses_learning', href: '/catalog?category=courses_learning', icon: CircleHelp, ar: 'التعليم والدورات', en: 'Courses & learning', fr: 'Cours & formation', available: false },
+  { key: 'events', href: '/catalog?category=events', icon: CalendarDays, ar: 'الفعاليات والخدمات', en: 'Events & services', fr: 'Événements & services', available: false },
+
   { key: 'social_topup', href: '/catalog?category=social_topup', icon: BadgePercent, ar: 'خدمات التواصل الاجتماعي', en: 'Social services', fr: 'Services sociaux', available: false },
 ];
 
