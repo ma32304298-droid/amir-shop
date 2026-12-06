@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'wouter';
 import {
   BadgePercent, BookOpen, CalendarDays, CircleHelp, CreditCard, Gamepad2, Gift, Globe2, LayoutDashboard,
-  Menu, Search, ShieldCheck, ShoppingBag, Smartphone, Sparkles, X, UserRound,
+  Menu, Search, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Wallet, X, UserRound,
 } from 'lucide-react';
 import { NotificationsCenter } from '@/components/notifications-center';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -37,9 +37,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const language = (i18n.resolvedLanguage || i18n.language || 'ar').split('-')[0];
   const isRTL = language === 'ar';
   const labels = language === 'en'
-    ? { categories: 'Browse categories', account: 'My account', orders: 'My orders', admin: 'Administration', support: 'Customer support', library: 'Digital library', soon: 'Coming soon', home: 'Home', search: 'Search games, subscriptions, gift cards…', searchButton: 'Search' }
+    ? { categories: 'Browse categories', account: 'My account', orders: 'My orders', admin: 'Administration', support: 'Customer support', library: 'Digital library', wallet: 'Wallet', soon: 'Coming soon', home: 'Home', search: 'Search games, subscriptions, gift cards…', searchButton: 'Search' }
     : language === 'fr'
-      ? { categories: 'Parcourir les catégories', account: 'Mon compte', orders: 'Mes commandes', admin: 'Administration', support: 'Assistance client', library: 'Bibliothèque numérique', soon: 'Bientôt', home: 'Accueil', search: 'Rechercher jeux, abonnements, cartes…', searchButton: 'Rechercher' }
+      ? { categories: 'Parcourir les catégories', account: 'Mon compte', orders: 'Mes commandes', admin: 'Administration', support: 'Assistance client', library: 'Bibliothèque numérique', wallet: 'Portefeuille', soon: 'Bientôt', home: 'Accueil', search: 'Rechercher jeux, abonnements, cartes…', searchButton: 'Rechercher' }
       : { categories: 'تصفح الأقسام', account: 'حسابك', orders: 'طلباتي', admin: 'الإدارة', support: 'خدمة العملاء', soon: 'قريبًا', home: 'السوق الرقمي', search: 'ابحث عن لعبة أو اشتراك أو بطاقة…', searchButton: 'بحث' };
 
   useEffect(() => {
@@ -98,6 +98,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><ShoppingBag className="h-4 w-4 text-[#a99b7e]" />{labels.home}</Link>
             <Link href="/orders" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><CreditCard className="h-4 w-4 text-[#a99b7e]" />{labels.orders}</Link>
             <Link href="/library" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><BookOpen className="h-4 w-4 text-[#a99b7e]" />{labels.library}</Link>
+            <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] text-[#a99b7e]" aria-disabled="true"><Wallet className="h-4 w-4 text-[#a99b7e]" /><span className="min-w-0 flex-1">{labels.wallet}</span><span className="rounded-full border border-white/[.07] px-1.5 py-0.5 text-[9px]">{labels.soon}</span></div>
             <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><UserRound className="h-4 w-4 text-[#a99b7e]" />{labels.account}</Link>
             <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><LayoutDashboard className="h-4 w-4 text-[#a99b7e]" />{labels.admin}</Link>
           </div>
