@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'wouter';
 import {
-  BadgePercent, CircleHelp, CreditCard, Gamepad2, Gift, Globe2, LayoutDashboard,
+  BadgePercent, BookOpen, CircleHelp, CreditCard, Gamepad2, Gift, Globe2, LayoutDashboard,
   Menu, Search, ShieldCheck, ShoppingBag, Smartphone, Sparkles, X, UserRound,
 } from 'lucide-react';
 import { NotificationsCenter } from '@/components/notifications-center';
@@ -29,9 +29,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const language = (i18n.resolvedLanguage || i18n.language || 'ar').split('-')[0];
   const isRTL = language === 'ar';
   const labels = language === 'en'
-    ? { categories: 'Browse categories', account: 'My account', orders: 'My orders', admin: 'Administration', support: 'Customer support', soon: 'Coming soon', home: 'Home', search: 'Search games, subscriptions, gift cards…', searchButton: 'Search' }
+    ? { categories: 'Browse categories', account: 'My account', orders: 'My orders', admin: 'Administration', support: 'Customer support', library: 'Digital library', soon: 'Coming soon', home: 'Home', search: 'Search games, subscriptions, gift cards…', searchButton: 'Search' }
     : language === 'fr'
-      ? { categories: 'Parcourir les catégories', account: 'Mon compte', orders: 'Mes commandes', admin: 'Administration', support: 'Assistance client', soon: 'Bientôt', home: 'Accueil', search: 'Rechercher jeux, abonnements, cartes…', searchButton: 'Rechercher' }
+      ? { categories: 'Parcourir les catégories', account: 'Mon compte', orders: 'Mes commandes', admin: 'Administration', support: 'Assistance client', library: 'Bibliothèque numérique', soon: 'Bientôt', home: 'Accueil', search: 'Rechercher jeux, abonnements, cartes…', searchButton: 'Rechercher' }
       : { categories: 'تصفح الأقسام', account: 'حسابك', orders: 'طلباتي', admin: 'الإدارة', support: 'خدمة العملاء', soon: 'قريبًا', home: 'السوق الرقمي', search: 'ابحث عن لعبة أو اشتراك أو بطاقة…', searchButton: 'بحث' };
 
   useEffect(() => {
@@ -89,6 +89,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="space-y-1.5">
             <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><ShoppingBag className="h-4 w-4 text-[#82765f]" />{labels.home}</Link>
             <Link href="/orders" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><CreditCard className="h-4 w-4 text-[#82765f]" />{labels.orders}</Link>
+            <Link href="/library" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><BookOpen className="h-4 w-4 text-[#82765f]" />{labels.library}</Link>
             <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><UserRound className="h-4 w-4 text-[#82765f]" />{labels.account}</Link>
             <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><LayoutDashboard className="h-4 w-4 text-[#82765f]" />{labels.admin}</Link>
           </div>
@@ -137,7 +138,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {!isAdmin && <footer className="border-t border-[#c6a15b]/15 bg-[#090908] py-8">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-4 px-5 text-center sm:flex-row sm:text-start">
           <div><div className="font-black tracking-[.12em] text-[#f3e9d7]">AMIR<span className="text-[#d7b56d]"> SHOP</span></div><p className="mt-1 text-[11px] text-[#91846a]">متجر أمير الرقمي الموريتاني 🇲🇷</p></div>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#a69a81]"><Link href="/" className="hover:text-[#e5c477]">{labels.home}</Link><Link href="/orders" className="hover:text-[#e5c477]">{labels.orders}</Link><Link href="/account" className="hover:text-[#e5c477]">{labels.account}</Link><span className="inline-flex items-center gap-1"><CircleHelp className="h-3.5 w-3.5" />{labels.support}</span></div>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#a69a81]"><Link href="/" className="hover:text-[#e5c477]">{labels.home}</Link><Link href="/orders" className="hover:text-[#e5c477]">{labels.orders}</Link><Link href="/library" className="hover:text-[#e5c477]">{labels.library}</Link><Link href="/account" className="hover:text-[#e5c477]">{labels.account}</Link><span className="inline-flex items-center gap-1"><CircleHelp className="h-3.5 w-3.5" />{labels.support}</span></div>
           <span className="text-[10px] text-[#6e6656]">© {new Date().getFullYear()} Amir Shop</span>
         </div>
       </footer>}
