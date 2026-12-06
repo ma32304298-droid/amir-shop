@@ -16,6 +16,13 @@ const categories = [
   ['streaming_subscription', 'اشتراكات البث والترفيه'],
   ['design_subscription', 'اشتراكات التصميم والإبداع'],
   ['gift_card', 'بطاقات الهدايا'],
+  ['vpn_security', 'VPN والأمان'],
+  ['smm_panel', 'خدمات SMM'],
+  ['sms_otp', 'رسائل SMS و OTP'],
+  ['creative_suite', 'أدوات التصميم والإبداع'],
+  ['software_tools', 'البرامج والأدوات'],
+  ['courses_learning', 'التعليم والدورات'],
+  ['events', 'الفعاليات والخدمات'],
   ['digital_code', 'الأكواد الرقمية'],
 ] as const;
 
@@ -29,6 +36,13 @@ const categoryArtwork: Record<string, string> = {
   social_topup: 'catalog/app-subscriptions.svg',
   gift_card: 'catalog/gift-cards.svg',
   digital_code: 'catalog/gift-cards.svg',
+  vpn_security: 'catalog/app-subscriptions.svg',
+  smm_panel: 'catalog/app-subscriptions.svg',
+  sms_otp: 'catalog/app-subscriptions.svg',
+  creative_suite: 'catalog/app-subscriptions.svg',
+  software_tools: 'catalog/app-subscriptions.svg',
+  courses_learning: 'catalog/app-subscriptions.svg',
+  events: 'catalog/app-subscriptions.svg',
 };
 
 function asset(path: string) {
