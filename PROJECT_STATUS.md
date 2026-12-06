@@ -1003,3 +1003,9 @@ No source code or live service changed in this status refresh.
 
 ### CI
 - Latest PR #28 head at time of Vercel deployment: `f5d7f9a36ca4154cb8052598803e704f0e340d41`; GitHub CI run `47610948962` was pending at last poll. Wait for completion and confirm exact-head build/E2E results.
+
+
+### CI and Vercel build progress update
+- GitHub CI run `47610948962` on exact PR #28 head `f5d7f9a36ca4154cb8052598803e704f0e340d41` completed successfully (run #315). The earlier JSX repair plus added search/filter regression assertions are now green.
+- Vercel Preview deployment `dpl_6NJZoQGxgyrWGB3CiNMBRvy7pfLC` continues building from that exact feature branch/commit. Logs confirm Git clone, frozen pnpm install across all 9 workspace projects, and workspace typecheck started; final build status not yet reported.
+- Vercel project Git integration may queue branch Preview deployments automatically after pushes. Only Preview deployments are intended; production branch is still `main`, and no new main commit or Production release was made.
