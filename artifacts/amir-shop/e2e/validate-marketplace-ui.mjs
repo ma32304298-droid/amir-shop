@@ -12,7 +12,7 @@ assert.match(shell, /changeLanguage/, 'Arabic, English, and French language swit
 assert.match(shell, /NotificationsCenter/, 'customer notification center must remain available');
 
 assert.match(home, /السوق الرقمي الفاخر/, 'premium Arabic marketplace hero must be present');
-assert.match(home, /اشتراكات الذكاء الاصطناعي/, 'AI subscriptions category must be represented');
+assert.match(home, /أدوات الذكاء الاصطناعي/, 'AI subscriptions category must be represented');
 assert.match(home, /بطاقات الهدايا والأكواد/, 'gift cards category must be represented');
 assert.match(home, /supabase\.from\('games'\)/, 'game catalog must remain database-backed');
 assert.match(home, /MRU|الأوقية الجديدة/, 'the storefront must continue to present MRU pricing context');
