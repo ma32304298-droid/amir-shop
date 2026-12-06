@@ -23,6 +23,7 @@ const categoryItems = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation();
   const [location, navigate] = useLocation();
+  const isAdmin = location.startsWith('/admin');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState('');
   const language = (i18n.resolvedLanguage || i18n.language || 'ar').split('-')[0];
@@ -108,13 +109,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-[100dvh] bg-[#080807] text-[#f5f0e5]">
       <header className="sticky top-0 z-40 border-b border-[#c6a15b]/15 bg-[#090908]/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-[1600px] items-center gap-3 px-4 md:px-6">
-          <button className="rounded-xl border border-white/10 p-2.5 text-[#d6c9ad] lg:hidden" aria-label={language === 'ar' ? 'فتح القائمة' : 'Open menu'} onClick={() => setIsMobileMenuOpen(true)}><Menu className="h-5 w-5" /></button>
+          {!isAdmin && <button className="rounded-xl border border-white/10 p-2.5 text-[#d6c9ad] lg:hidden" aria-label={language === 'ar' ? 'فتح القائمة' : 'Open menu'} onClick={() => setIsMobileMenuOpen(true)}><Menu className="h-5 w-5" /></button>}
           <Link href="/" className="shrink-0 text-sm font-black tracking-[.1em] text-[#f6eddc] lg:hidden">AMIR<span className="text-[#d7b56d]">SHOP</span></Link>
-          <form onSubmit={submitSearch} className="hidden min-w-0 max-w-[540px] flex-1 items-center gap-3 rounded-xl border border-white/[.09] bg-white/[.035] px-4 py-3 md:flex">
+          {!isAdmin && <form onSubmit={submitSearch} className="hidden min-w-0 max-w-[540px] flex-1 items-center gap-3 rounded-xl border border-white/[.09] bg-white/[.035] px-4 py-3 md:flex">
             <Search className="h-4 w-4 shrink-0 text-[#b69a5e]" />
             <input value={search} onChange={event => setSearch(event.target.value)} placeholder={labels.search} aria-label={labels.search} className="min-w-0 flex-1 bg-transparent text-xs text-[#eee5d2] outline-none placeholder:text-[#716957]" />
             <button type="submit" className="text-[11px] font-bold text-[#d9b96e] hover:text-[#f1d99f]">{labels.searchButton}</button>
-          </form>
+          </form>}
+          {isAdmin && <div className="hidden flex-1 text-xs font-bold tracking-[.18em] text-[#c6a15b] md:block">ADMIN CONTROL CENTER</div>}
           <div className="ms-auto flex items-center gap-2.5">
             <span className="hidden rounded-full border border-[#c6a15b]/20 bg-[#c6a15b]/[.07] px-3 py-2 text-[10px] font-bold tracking-wide text-[#d8bd82] sm:inline-flex">MRU · MURITANIA</span>
             <NotificationsCenter />
@@ -122,13 +124,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/account" aria-label={labels.account} className="hidden rounded-xl border border-[#c6a15b]/20 bg-[#c6a15b]/[.08] p-2.5 text-[#d8bd82] transition hover:bg-[#c6a15b]/[.15] sm:inline-flex"><UserRound className="h-4 w-4" /></Link>
           </div>
         </div>
-        <div className="border-t border-white/[.04] px-4 py-2.5 lg:hidden">
+        {!isAdmin && <div className="border-t border-white/[.04] px-4 py-2.5 lg:hidden">
           <form onSubmit={submitSearch} className="flex items-center gap-2 rounded-xl border border-white/[.09] bg-white/[.035] px-3 py-2.5"><Search className="h-4 w-4 text-[#b69a5e]" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={labels.search} aria-label={labels.search} className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-[#716957]" /><button type="submit" className="text-[11px] font-bold text-[#d9b96e]">{labels.searchButton}</button></form>
-        </div>
+        </div>}
       </header>
 
       <div className="mx-auto flex max-w-[1600px]">
-        <aside className="marketplace-sidebar sticky top-[76px] hidden h-[calc(100dvh-76px)] w-[258px] shrink-0 border-e border-[#c6a15b]/10 bg-[#0b0b09] lg:block">{sidebar}</aside>
+        {!isAdmin && <aside className="marketplace-sidebar sticky top-[76px] hidden h-[calc(100dvh-76px)] w-[258px] shrink-0 border-e border-[#c6a15b]/10 bg-[#0b0b09] lg:block">{sidebar}</aside>}
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
@@ -141,7 +143,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </footer>
 
       <AnimatePresence>
-        {isMobileMenuOpen && <motion.div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsMobileMenuOpen(false)}>
+        {!isAdmin && isMobileMenuOpen && <motion.div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsMobileMenuOpen(false)}>
           <motion.aside className="absolute inset-y-0 start-0 w-[min(86vw,320px)] border-e border-[#c6a15b]/20 bg-[#0b0b09] shadow-2xl" initial={{ x: isRTL ? 340 : -340 }} animate={{ x: 0 }} exit={{ x: isRTL ? 340 : -340 }} transition={{ type: 'spring', damping: 28, stiffness: 260 }} onClick={event => event.stopPropagation()}>
             <div className="absolute end-3 top-3 z-10"><button onClick={() => setIsMobileMenuOpen(false)} aria-label={language === 'ar' ? 'إغلاق القائمة' : 'Close menu'} className="rounded-lg border border-white/10 p-2 text-[#d9cba9]"><X className="h-4 w-4" /></button></div>
             {sidebar}
