@@ -5,7 +5,7 @@ import { Link } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/lib/database.types';
 import {
-  ArrowLeft, ArrowUpLeft, CheckCircle2, Clock3, Crown, Gamepad2, Gift,
+  ArrowLeft, ArrowUpLeft, BookOpen, CalendarDays, CheckCircle2, Clock3, Crown, Gamepad2, Gift,
   Headphones, Layers3, Search, ShieldCheck, Smartphone, Sparkles, Zap,
 } from 'lucide-react';
 
@@ -17,6 +17,14 @@ const categoryCards = [
   { title: 'اشتراكات التطبيقات', en: 'App subscriptions', fr: 'Abonnements apps', subtitle: 'خدمات وتطبيقات رقمية مختارة', image: 'catalog/app-subscriptions.svg', icon: Smartphone, status: 'قريبًا', href: '/catalog?category=app_subscription', available: false },
   { title: 'اشتراكات الذكاء الاصطناعي', en: 'AI subscriptions', fr: 'Abonnements IA', subtitle: 'أدوات إنتاجية واشتراكات معتمدة', image: 'catalog/app-subscriptions.svg', icon: Sparkles, status: 'قريبًا', href: '/catalog?category=ai_subscription', available: false },
   { title: 'بطاقات الهدايا والأكواد', en: 'Gift cards & codes', fr: 'Cartes cadeaux & codes', subtitle: 'أكواد رقمية حسب المنطقة', image: 'catalog/gift-cards.svg', icon: Gift, status: 'قريبًا', href: '/catalog?category=gift_card', available: false },
+  { title: 'VPN والأمان', en: 'VPN & security', fr: 'VPN & sécurité', subtitle: 'حماية وخصوصية رقمية', image: 'catalog/app-subscriptions.svg', icon: ShieldCheck, status: 'قريبًا', href: '/catalog?category=vpn_security', available: false },
+  { title: 'خدمات SMM', en: 'SMM services', fr: 'Services SMM', subtitle: 'خدمات رقمية للحسابات الاجتماعية', image: 'catalog/app-subscriptions.svg', icon: Layers3, status: 'قريبًا', href: '/catalog?category=smm_panel', available: false },
+  { title: 'رسائل SMS و OTP', en: 'SMS & OTP', fr: 'SMS & OTP', subtitle: 'خدمات تحقق ورسائل رقمية', image: 'catalog/app-subscriptions.svg', icon: Smartphone, status: 'قريبًا', href: '/catalog?category=sms_otp', available: false },
+  { title: 'أدوات التصميم والإبداع', en: 'Creative suite', fr: 'Outils créatifs', subtitle: 'اشتراكات التصميم والإنتاج', image: 'catalog/app-subscriptions.svg', icon: Sparkles, status: 'قريبًا', href: '/catalog?category=creative_suite', available: false },
+  { title: 'البرامج والأدوات', en: 'Software & tools', fr: 'Logiciels & outils', subtitle: 'أدوات وبرامج رقمية', image: 'catalog/app-subscriptions.svg', icon: Layers3, status: 'قريبًا', href: '/catalog?category=software_tools', available: false },
+  { title: 'التعليم والدورات', en: 'Courses & learning', fr: 'Cours & formation', subtitle: 'تعلم وخدمات تعليمية رقمية', image: 'catalog/app-subscriptions.svg', icon: BookOpen, status: 'قريبًا', href: '/catalog?category=courses_learning', available: false },
+  { title: 'الفعاليات والخدمات', en: 'Events & services', fr: 'Événements & services', subtitle: 'خدمات رقمية إضافية', image: 'catalog/app-subscriptions.svg', icon: CalendarDays, status: 'قريبًا', href: '/catalog?category=events', available: false },
+
   { title: 'خدمات رقمية أخرى', en: 'More digital services', fr: 'Autres services numériques', subtitle: 'خدمات رقمية يتم التحقق منها', image: 'catalog/app-subscriptions.svg', icon: Zap, status: 'قريبًا', href: '/catalog?category=other', available: false },
 ];
 
