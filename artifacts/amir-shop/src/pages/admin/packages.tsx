@@ -270,11 +270,11 @@ export default function AdminPackages() {
                 <div>
                   <label className="block text-sm font-medium mb-1 text-white/80">السعر الرسمي بالدولار (USD)</label>
                   <input type="number" min="0.01" step="0.01" required value={formData.priceUsd} onChange={e => setFormData({...formData, priceUsd: Number(e.target.value)})} className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-white outline-none focus:border-secondary" />
-                  <p className="mt-1 text-xs text-cyan-300">سعر التحويل الثابت: 1 USD = {USD_TO_MRU_RATE} MRU. السعر النهائي: {formData.priceUsd > 0 ? usdToMru(formData.priceUsd).toLocaleString('fr-FR') : '—'} MRU (تقريب للأعلى).</p>
+                  <p className="mt-1 text-xs text-[#d7b86f]">سعر التحويل الثابت: 1 USD = {USD_TO_MRU_RATE} MRU. السعر النهائي: {formData.priceUsd > 0 ? usdToMru(formData.priceUsd).toLocaleString('fr-FR') : '—'} MRU (تقريب للأعلى).</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1 text-white/80">{t('admin.packages.currency')}</label>
-                  <div className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-cyan-300 font-bold">MRU — الأوقية الجديدة فقط</div>
+                  <div className="w-full bg-background border border-white/10 rounded-lg px-4 py-2 text-[#d7b86f] font-bold">MRU — الأوقية الجديدة فقط</div>
                 </div>
               </div>
 
