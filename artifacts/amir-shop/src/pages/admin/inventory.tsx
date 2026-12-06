@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import {
   CheckCircle2, Clock3, KeyRound, Loader2, PackageCheck, Plus,
-  RefreshCw, ShieldCheck, Trash2, UploadCloud, XCircle,
+  RefreshCw, ShieldCheck, UploadCloud, XCircle,
 } from 'lucide-react';
 
 type Product = { id: number; name: string; category: string; active: boolean | null };
