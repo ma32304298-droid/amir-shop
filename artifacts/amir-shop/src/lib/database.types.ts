@@ -303,6 +303,28 @@ export type Database = {
           },
         ]
       }
+      wallet_accounts: {
+        Row: { id: number; user_id: string; balance_mru: number; status: string; created_at: string; updated_at: string }
+        Insert: { id?: number; user_id: string; balance_mru?: number; status?: string; created_at?: string; updated_at?: string }
+        Update: { id?: number; user_id?: string; balance_mru?: number; status?: string; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      wallet_transactions: {
+        Row: { id: number; user_id: string; kind: string; direction: string; amount_mru: number; balance_after_mru: number; reference: string; description: string; created_by: string | null; created_at: string }
+        Insert: { id?: number; user_id: string; kind: string; direction: string; amount_mru: number; balance_after_mru: number; reference: string; description: string; created_by?: string | null; created_at?: string }
+        Update: { id?: number; user_id?: string; kind?: string; direction?: string; amount_mru?: number; balance_after_mru?: number; reference?: string; description?: string; created_by?: string | null; created_at?: string }
+        Relationships: []
+      }
+      wallet_deposit_requests: {
+        Row: { id: number; user_id: string; amount_mru: number; payment_method_id: number; payment_account_id: number; proof_path: string; reference_id: string | null; status: string; admin_note: string | null; wallet_transaction_id: number | null; created_at: string; reviewed_at: string | null; reviewed_by: string | null }
+        Insert: { id?: number; user_id: string; amount_mru: number; payment_method_id: number; payment_account_id: number; proof_path: string; reference_id?: string | null; status?: string; admin_note?: string | null; wallet_transaction_id?: number | null; created_at?: string; reviewed_at?: string | null; reviewed_by?: string | null }
+        Update: { id?: number; user_id?: string; amount_mru?: number; payment_method_id?: number; payment_account_id?: number; proof_path?: string; reference_id?: string | null; status?: string; admin_note?: string | null; wallet_transaction_id?: number | null; created_at?: string; reviewed_at?: string | null; reviewed_by?: string | null }
+        Relationships: [
+          { foreignKeyName: "wallet_deposit_requests_payment_method_id_fkey"; columns: ["payment_method_id"]; isOneToOne: false; referencedRelation: "payment_methods"; referencedColumns: ["id"] },
+          { foreignKeyName: "wallet_deposit_requests_payment_account_id_fkey"; columns: ["payment_account_id"]; isOneToOne: false; referencedRelation: "payment_accounts"; referencedColumns: ["id"] },
+          { foreignKeyName: "wallet_deposit_requests_wallet_transaction_id_fkey"; columns: ["wallet_transaction_id"]; isOneToOne: true; referencedRelation: "wallet_transactions"; referencedColumns: ["id"] }
+        ]
+      }
       orders: {
         Row: {
           catalog_product_id: number | null
@@ -747,6 +769,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      submit_wallet_deposit_request: { Args: { p_amount_mru: number; p_payment_method_id: number; p_payment_account_id: number; p_proof_path: string; p_reference_id?: string | null }; Returns: Json }
+      admin_review_wallet_deposit: { Args: { p_request_id: number; p_decision: string; p_admin_note?: string | null }; Returns: Json }
+      admin_adjust_wallet: { Args: { p_user_id: string; p_amount_mru: number; p_direction: string; p_reason: string }; Returns: Json }
+
       admin_list_catalog_price_drafts: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_review_catalog_price_draft: { Args: { p_draft_id: number; p_region_review: string; p_platform_review: string; p_supplier_review: string; p_fulfillment_review: string; p_source_url: string | null; p_source_verified_at: string | null; p_verified_region: string | null; p_verified_platform: string | null; p_supplier_name: string | null; p_region_evidence_url: string | null; p_platform_evidence_url: string | null; p_supplier_evidence_url: string | null; p_fulfillment_evidence_url: string | null; p_fulfillment_method: string; p_customer_input_type: string; p_customer_input_label: string | null; p_review_notes: string | null }; Returns: boolean }
       admin_promote_catalog_price_draft: { Args: { p_draft_id: number; p_slug: string; p_image_url?: string | null; p_description?: string | null }; Returns: number }
