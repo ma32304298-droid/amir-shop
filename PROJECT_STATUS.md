@@ -986,3 +986,20 @@ No source code or live service changed in this status refresh.
 - New feature-branch commit: `f5d7f9a36ca4154cb8052598803e704f0e340d41` ("Strengthen price draft search and filter regression checks").
 - CI for this latest validator commit has not surfaced yet. The previous repair commit's CI run `47610899396` was in progress when checked; verify CI against the newest head before calling PR #28 green.
 - This remains a narrow admin-only UI/validator change; no database, checkout, payment, deployment, or public catalog behavior changed.
+
+
+## 42. Vercel Preview project created and branch deployment started (2026-12-06 UTC)
+
+### Owner authorization and safe setup
+- User explicitly authorized creating a Vercel project or site copy for testing and granting needed access, with the standing restrictions preserved: no PR merge, no live Supabase changes, no ownership changes, and no Production launch.
+- Created Vercel project `amir-shop` under team `amir` (team ID `team_tHNvMb7pfb6P8uyznsaqboZn`, slug `amir-86ce`). Project ID `prj_snd0iIJKRNG4HyYb1fcooZL6Hkun`; GitHub repo linked: `ma32304298-droid/amir-shop`; production branch remains `main`. Creation was link-only, no automatic deployment.
+- Project settings: Vite framework, pnpm frozen-lockfile install, `pnpm run build`, output `artifacts/amir-shop/dist/public`, root directory repo root. Team default Preview deployment protection includes Vercel SSO; user/team member sign-in may be required to view.
+
+### Deployment safety and current Preview
+- First deployment request explicitly set target=preview but Vercel API reported target=production and production alias; build was immediately canceled before completion. Deployment ID `dpl_Bqp8J3o3hCu6P21itZqDQvQ5ACYT`, state CANCELED. No Production release completed.
+- Reissued deployment without target field (Vercel API contract defaults to Preview). Current deployment ID `dpl_6NJZoQGxgyrWGB3CiNMBRvy7pfLC`, URL `https://amir-shop-16z6fx4ck-amir-86ce.vercel.app`, target=null (Preview), source branch `feature/admin-price-draft-search-filter`, exact source SHA `f5d7f9a36ca4154cb8052598803e704f0e340d41`, state BUILDING at last check.
+- Stable feature-branch Preview alias: `https://amir-shop-git-feature-admin-price-draft-search-filter-amir-86ce.vercel.app`. The default project alias `amir-shop-amir-86ce.vercel.app` belongs to production branch aliasing; do not use it as a claim that Production is deployed.
+- No Production deployment completed, no PR merged, no Supabase migrations or writes performed. Follow up on the Preview build, inspect deployment logs and rendered pages, and record test results.
+
+### CI
+- Latest PR #28 head at time of Vercel deployment: `f5d7f9a36ca4154cb8052598803e704f0e340d41`; GitHub CI run `47610948962` was pending at last poll. Wait for completion and confirm exact-head build/E2E results.
