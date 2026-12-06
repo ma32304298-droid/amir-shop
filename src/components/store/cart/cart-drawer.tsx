@@ -248,33 +248,16 @@ function CartDrawerInner({
 
   /** WhatsApp handoff — precise language, never a false "order success". */
   function sendToWhatsApp() {
-    if (!snapshot) return;
+    if (!snapshot || !data) return;
     track("wa_handoff");
     const message = buildMessage(snapshot);
-    if (!message || !data) return;
+    if (!message) return;
 
-    addOrderRecord({
-      reference: snapshot.reference,
-      createdAt: snapshot.createdAt,
-      total: snapshot.total,
-      itemCount: snapshot.items.length,
-      items: snapshot.items.map((it) => ({
-        gameName: it.gameName,
-        productName: it.productName,
-        price: it.priceIdr,
-      })),
-    });
-    clearItems();
-    setSentRef(snapshot.reference);
-    setSnapshot(null);
-    setStep("success");
-    setExpanded(new Set());
-
-    // Pesanan terlacak (v1.6.0): simpan di server + notifikasi Telegram
-    // admin lengkap dengan tombol status. Best-effort — gagal ≠ batal WA.
+    // Open synchronously from the click gesture; only navigate after the server accepts the order.
+    const popup = window.open("about:blank", "_blank");
     void (async () => {
       try {
-        await fetch("/api/orders", {
+        const res = await fetch("/api/orders", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
@@ -282,46 +265,44 @@ function CartDrawerInner({
             source: "cart",
             chatToken: readOrCreateChatToken() ?? undefined,
             summary: `${snapshot.items.length} item — keranjang`,
-            items: snapshot.items.map((it) => ({
-              gameName: it.gameName,
-              productName: it.productName,
-              price: it.priceIdr,
-            })),
+            items: snapshot.items.map((it) => ({ gameName: it.gameName, productName: it.productName, price: it.priceIdr })),
             total: snapshot.total,
           }),
         });
+        const json = (await res.json()) as { ok: boolean; data?: { id: string }; error?: { message?: string } };
+        if (!res.ok || !json.ok || !json.data?.id) {
+          popup?.close();
+          toast.error(json.error?.message ?? "لم يتم اعتماد الطلب. لم يتم إرسال أي طلب أو فتح واتساب.");
+          return;
+        }
+
+        const url = buildWhatsAppUrl(data.store.whatsappNumber, `${message}\nID Order: ${json.data.id}`);
+        if (popup) {
+          popup.location.href = url;
+          try { popup.opener = null; } catch { /* cross-origin window */ }
+        } else {
+          await copyMessage(`${message}\nID Order: ${json.data.id}`);
+          toast.info("المتصفح منع فتح واتساب", { description: "تم نسخ رسالة الطلب ورقمه. افتح واتساب والصقها يدويًا.", duration: 8000 });
+        }
+
+        addOrderRecord({
+          reference: json.data.id,
+          createdAt: snapshot.createdAt,
+          total: snapshot.total,
+          itemCount: snapshot.items.length,
+          items: snapshot.items.map((it) => ({ gameName: it.gameName, productName: it.productName, price: it.priceIdr })),
+        });
+        clearItems();
+        setSentRef(json.data.id);
+        setSnapshot(null);
+        setStep("success");
+        setExpanded(new Set());
+        toast.success("تم اعتماد الطلب", { description: `رقم طلبك ${json.data.id}. احتفظ به لتتبع الحالة.` });
       } catch {
-        // offline / server sibuk — WA tetap terkirim
+        popup?.close();
+        toast.error("تعذر التحقق من الطلب. لم يتم إرساله؛ حاول مجددًا.");
       }
     })();
-
-    try {
-      const url = buildWhatsAppUrl(data.store.whatsappNumber, message);
-      // open() with "noopener" always returns null by spec — open plain, then
-      // detach the opener manually for the same security property.
-      const win = window.open(url, "_blank");
-      if (!win) {
-        toast.info("Peramban memblokir WhatsApp", {
-          description: "Pesan sudah disalin. Tempel manual di chat store.",
-          duration: 8000,
-        });
-        void copyMessage(message);
-        return;
-      }
-      try {
-        win.opener = null;
-      } catch {
-        // Cross-origin windows may reject the assignment. Safe to ignore.
-      }
-      toast.success("WhatsApp dibuka", {
-        description: `ID Order kamu ${snapshot.reference} — simpan untuk melacak status.`,
-      });
-    } catch {
-      toast.error("Nomor WhatsApp store tidak valid", {
-        description: "Hubungi admin. Konfigurasi nomor perlu diperbaiki.",
-      });
-      void copyMessage(message);
-    }
   }
 
   const headerTitle =

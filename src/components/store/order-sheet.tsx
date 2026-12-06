@@ -285,7 +285,7 @@ function OrderSheetBody({
     // Pesanan terlacak (v1.6.0): buat rekaman server dulu → ID Order ikut
     // tercantum di pesan WhatsApp + notifikasi Telegram untuk admin.
     // Gagal membuat → pesanan WA tetap jalan (degrade mulus).
-    let orderId: string | undefined;
+    let orderId: string;
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -295,34 +295,25 @@ function OrderSheetBody({
           chatToken: readOrCreateChatToken() ?? undefined,
           summary: `${domainGame.name} — ${productTitle(product)}`,
           customerName: (data.customerName ?? "").trim() || undefined,
-          items: [
-            {
-              gameName: domainGame.name,
-              productName: productTitle(product),
-              price: promo.percentOff > 0 ? promo.price : product.priceIdr,
-            },
-          ],
+          items: [{ gameName: domainGame.name, productName: productTitle(product), price: promo.percentOff > 0 ? promo.price : product.priceIdr }],
           total: promo.percentOff > 0 ? promo.price : product.priceIdr,
         }),
       });
-      const json = (await res.json()) as { ok: boolean; data?: { id: string } };
-      if (res.ok && json.ok && json.data?.id) orderId = json.data.id;
+      const json = (await res.json()) as { ok: boolean; data?: { id: string }; error?: { message?: string } };
+      if (!res.ok || !json.ok || !json.data?.id) {
+        toast.error(json.error?.message ?? "لم يتم اعتماد الطلب. تحقق من الباقة والسعر ثم حاول مجددًا.");
+        return;
+      }
+      orderId = json.data.id;
     } catch {
-      // offline / server sibuk — WA tetap terkirim tanpa ID Order
-    }
-
-    // v1.16.0: pesanan berhasil dibuat → tampilkan langkah sukses dulu.
-    // Barcode resi otomatis tersedia untuk diunduh/disimpan kodenya;
-    // WhatsApp dibuka dari tombol (gestur langsung, tak terblokir popup).
-    if (orderId) {
-      setSuccessId(orderId);
-      setSuccessMessage(`${message}\nID Order: ${orderId}`);
-      setStep("success");
+      toast.error("تعذر التحقق من الطلب مع الخادم. لم يتم إرسال الطلب؛ حاول مجددًا.");
       return;
     }
 
-    openWhatsApp(message);
-    onDone();
+    // Never hand off to WhatsApp unless the server has accepted and verified the order.
+    setSuccessId(orderId);
+    setSuccessMessage(`${message}\nID Order: ${orderId}`);
+    setStep("success");
   });
 
   async function downloadBarcode() {

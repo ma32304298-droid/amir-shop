@@ -6,7 +6,7 @@ import { conversationIdForToken } from "@/lib/site-features/store";
 import { generateOrderReference } from "@/lib/cart/message";
 import { sendOwnerOrderNotification } from "@/lib/telegram-notify";
 import { getRepository } from "@/lib/catalog/repo";
-import { isCurrencyAlignedProduct } from "@/lib/catalog/public-visibility";
+import { verifyCatalogOrder } from "@/lib/orders/verify-catalog-order";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -98,12 +98,23 @@ export async function POST(req: NextRequest) {
     if (!snapshot.settings.whatsappNumber.trim()) {
       return jsonError(409, "checkout.disabled", "الطلب غير متاح حاليًا؛ لم يتم تفعيل وسيلة التواصل مع المتجر بعد.");
     }
-    const hasPricedPackages = snapshot.products.some((p) =>
-      isCurrencyAlignedProduct(p, snapshot.settings.currency)
+    const verification = verifyCatalogOrder(
+      input.items,
+      input.total,
+      snapshot.games,
+      snapshot.products,
+      snapshot.settings.currency
     );
-    if (!hasPricedPackages) {
-      return jsonError(409, "catalog.unavailable", "لا توجد باقات معتمدة بعملة المتجر حاليًا.");
+    if (!verification.ok) {
+      const message = verification.reason === "price-mismatch" || verification.reason === "total-mismatch"
+        ? "تغير السعر أو الإجمالي. حدّث السلة قبل إرسال الطلب."
+        : "الباقة غير متاحة أو لم تعتمد بعد بعملة المتجر.";
+      return jsonError(409, "order.catalog-verification-failed", message);
     }
+    // From this point on, only server-resolved names and prices are persisted.
+    input.items = verification.items;
+    input.total = verification.total;
+    input.summary = `${verification.items.length} باقة معتمدة`;
   } catch {
     return jsonError(503, "catalog.unavailable", "تعذر التحقق من كتالوج المتجر. حاول لاحقًا.");
   }
