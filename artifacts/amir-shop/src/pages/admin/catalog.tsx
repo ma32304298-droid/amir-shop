@@ -203,9 +203,9 @@ export default function AdminCatalog() {
       <div dir="rtl" className="flex flex-col gap-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • DIGITAL CATALOG</p>
+            <p className="text-xs tracking-[.2em] text-[#d7b86f]">AMIR SHOP • DIGITAL CATALOG</p>
             <h1 className="mt-2 text-3xl font-black text-white">كتالوج المنتجات الرقمية</h1>
-            <p className="mt-2 text-sm text-slate-400">أضف الباقات والاشتراكات من مصادرها الرسمية، وحدد المنطقة وطريقة التسليم.</p>
+            <p className="mt-2 text-sm text-[#a99b7e]">أضف الباقات والاشتراكات من مصادرها الرسمية، وحدد المنطقة وطريقة التسليم.</p>
           </div>
           <button onClick={openNew} className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-3 font-bold text-white hover:bg-violet-500">
             <Plus className="h-5 w-5" /> إضافة منتج
@@ -217,30 +217,30 @@ export default function AdminCatalog() {
           <br />هذه المرحلة تحفظ بيانات الكتالوج وتديرها؛ ربط الشراء والتسليم العام سيأتي بعد استكمال توافق الطلبات والدفع.
         </div>
 
-        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#11111b]">
-          {loading ? <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-cyan-300" /></div> : (
+        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#11100c]">
+          {loading ? <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-[#d7b86f]" /></div> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-right text-sm">
-                <thead className="bg-white/5 text-slate-400"><tr>
+                <thead className="bg-white/5 text-[#a99b7e]"><tr>
                   <th className="p-4">المنتج</th><th className="p-4">الفئة</th><th className="p-4">السعر الرسمي</th><th className="p-4">سعر MRU</th><th className="p-4">المنطقة</th><th className="p-4">حالة التحقق والنشر</th><th className="p-4">الإجراءات</th>
                 </tr></thead>
                 <tbody className="divide-y divide-white/5">
                   {products.map(product => (
                     <tr key={product.id}>
-                      <td className="p-4"><div className="font-bold text-white">{product.name}</div><div className="text-xs text-slate-500">{product.brand || product.slug}</div></td>
+                      <td className="p-4"><div className="font-bold text-white">{product.name}</div><div className="text-xs text-[#95886e]">{product.brand || product.slug}</div></td>
                       <td className="p-4 text-slate-300">{categories.find(item => item[0] === product.category)?.[1] || product.category}</td>
                       <td className="p-4 text-slate-300">{Number(product.source_price_usd).toFixed(2)} USD</td>
-                      <td className="p-4 font-bold text-cyan-300">{Number(product.price_mru).toLocaleString('fr-FR')} MRU</td>
+                      <td className="p-4 font-bold text-[#d7b86f]">{Number(product.price_mru).toLocaleString('fr-FR')} MRU</td>
                       <td className="p-4 text-slate-300">{product.region || 'غير محددة'}</td>
-                      <td className="p-4"><div className={product.active && isSourceFresh(product.source_verified_at) ? 'text-emerald-300' : 'text-amber-300'}>{product.active && isSourceFresh(product.source_verified_at) ? 'منشور وسعره متحقق' : !isSourceFresh(product.source_verified_at) ? 'يحتاج إلى إعادة تحقق' : 'مسودة'}</div><div className="mt-1 text-[11px] text-slate-500">{product.source_verified_at ? new Date(product.source_verified_at).toLocaleDateString('ar-MR') : 'لم يتم التحقق'}</div></td>
+                      <td className="p-4"><div className={product.active && isSourceFresh(product.source_verified_at) ? 'text-emerald-300' : 'text-amber-300'}>{product.active && isSourceFresh(product.source_verified_at) ? 'منشور وسعره متحقق' : !isSourceFresh(product.source_verified_at) ? 'يحتاج إلى إعادة تحقق' : 'مسودة'}</div><div className="mt-1 text-[11px] text-[#95886e]">{product.source_verified_at ? new Date(product.source_verified_at).toLocaleDateString('ar-MR') : 'لم يتم التحقق'}</div></td>
                       <td className="p-4"><div className="flex items-center gap-2">
                         <button onClick={() => openEdit(product)} aria-label="تعديل المنتج" className="rounded-lg p-2 text-blue-300 hover:bg-white/10"><Edit2 className="h-4 w-4" /></button>
-                        <a href={product.source_url} target="_blank" rel="noreferrer" aria-label="فتح المصدر الرسمي" className="rounded-lg p-2 text-cyan-300 hover:bg-white/10"><ExternalLink className="h-4 w-4" /></a>
+                        <a href={product.source_url} target="_blank" rel="noreferrer" aria-label="فتح المصدر الرسمي" className="rounded-lg p-2 text-[#d7b86f] hover:bg-white/10"><ExternalLink className="h-4 w-4" /></a>
                         <button onClick={() => void toggleActive(product)} aria-label={product.active ? 'إيقاف المنتج' : 'نشر المنتج'} className="rounded-lg p-2 text-amber-300 hover:bg-white/10"><Power className="h-4 w-4" /></button>
                       </div></td>
                     </tr>
                   ))}
-                  {products.length === 0 && <tr><td colSpan={7} className="p-10 text-center text-slate-500">لا توجد منتجات في الكتالوج حتى الآن.</td></tr>}
+                  {products.length === 0 && <tr><td colSpan={7} className="p-10 text-center text-[#95886e]">لا توجد منتجات في الكتالوج حتى الآن.</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -248,14 +248,14 @@ export default function AdminCatalog() {
         </section>
 
         {modalOpen && <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 p-3">
-          <form onSubmit={submit} dir="rtl" className="my-6 w-full max-w-3xl rounded-2xl border border-white/10 bg-[#11111b] p-5 shadow-2xl">
-            <div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-black text-white">{editingId ? 'تعديل المنتج' : 'إضافة منتج رقمي'}</h2><button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/10"><X className="h-5 w-5" /></button></div>
+          <form onSubmit={submit} dir="rtl" className="my-6 w-full max-w-3xl rounded-2xl border border-white/10 bg-[#11100c] p-5 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-black text-white">{editingId ? 'تعديل المنتج' : 'إضافة منتج رقمي'}</h2><button type="button" onClick={() => setModalOpen(false)} className="rounded-lg p-2 text-[#a99b7e] hover:bg-white/10"><X className="h-5 w-5" /></button></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-sm text-slate-300">اسم المنتج<input required value={form.name} onChange={e => setForm({...form,name:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white" /></label>
               <label className="text-sm text-slate-300">الرابط المختصر (slug)<input required value={form.slug} onChange={e => setForm({...form,slug:e.target.value.toLowerCase().replace(/\s+/g,'-')})} placeholder="netflix-standard-monthly" className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white" /></label>
               <label className="text-sm text-slate-300">الفئة<select value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white">{categories.map(x=><option key={x[0]} value={x[0]}>{x[1]}</option>)}</select></label>
               <label className="text-sm text-slate-300">العلامة / التطبيق<input value={form.brand} onChange={e => setForm({...form,brand:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white" /></label>
-              <label className="text-sm text-slate-300">السعر الرسمي USD<input required type="number" min="0.0001" step="0.0001" value={form.source_price_usd} onChange={e => setForm({...form,source_price_usd:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white" /><small className="text-cyan-300">السعر المحسوب: {Number(form.source_price_usd)>0 ? Math.ceil(Number(form.source_price_usd)*50).toLocaleString('fr-FR')+' MRU' : '—'}</small></label>
+              <label className="text-sm text-slate-300">السعر الرسمي USD<input required type="number" min="0.0001" step="0.0001" value={form.source_price_usd} onChange={e => setForm({...form,source_price_usd:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white" /><small className="text-[#d7b86f]">السعر المحسوب: {Number(form.source_price_usd)>0 ? Math.ceil(Number(form.source_price_usd)*50).toLocaleString('fr-FR')+' MRU' : '—'}</small></label>
               <label className="text-sm text-slate-300">المنطقة / الدولة<input value={form.region} onChange={e => setForm({...form,region:e.target.value})} placeholder="Global أو Mauritania أو US..." className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white" /></label>
               <label className="text-sm text-slate-300">المنصة<input value={form.platform} onChange={e => setForm({...form,platform:e.target.value})} placeholder="Android / iOS / Web..." className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white" /></label>
               <label className="text-sm text-slate-300">طريقة التسليم<select value={form.fulfillment_method} onChange={e => setForm({...form,fulfillment_method:e.target.value})} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 p-3 text-white">{deliveryMethods.map(x=><option key={x[0]} value={x[0]}>{x[1]}</option>)}</select></label>
