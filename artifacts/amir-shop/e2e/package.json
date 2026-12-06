@@ -13,6 +13,7 @@
     "validate:price-draft-review": "node validate-price-draft-review.mjs",
     "validate:price-draft-ui": "node validate-price-draft-ui.mjs",
     "validate:rls-consolidation": "node validate-rls-consolidation.mjs",
-    "validate:hosting-config": "node validate-hosting-config.mjs"
+    "validate:hosting-config": "node validate-hosting-config.mjs",
+    "validate:marketplace-ui": "node validate-marketplace-ui.mjs"
   }
 }
