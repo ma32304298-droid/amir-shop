@@ -6,7 +6,9 @@ const types = await readFile('../src/lib/database.types.ts', 'utf8');
 const app = await readFile('../src/App.tsx', 'utf8');
 const adminLayout = await readFile('../src/components/admin-layout.tsx', 'utf8');
 const page = await readFile('../src/pages/admin/inventory.tsx', 'utf8');
+const shell = await readFile('../src/components/shell.tsx', 'utf8');
 const ordersPage = await readFile('../src/pages/admin/orders.tsx', 'utf8');
+const libraryPage = await readFile('../src/pages/digital-library.tsx', 'utf8');
 
 assert.match(migration, /create table if not exists public\.digital_inventory_keys/i);
 assert.match(migration, /enable row level security/i);
@@ -30,5 +32,12 @@ assert.match(page, /admin_fulfill_digital_code_order/, 'admin page must use the 
 assert.doesNotMatch(page, /select\([^)]*key_value/, 'inventory listing must never fetch plaintext key values');
 assert.match(ordersPage, /fulfillment_method_snapshot === 'digital_code'/, 'approved payment should attempt digital fulfillment automatically');
 assert.match(ordersPage, /admin_fulfill_digital_code_order/, 'payment approval must call the atomic fulfillment RPC');
+assert.match(app, /DigitalLibrary/);
+assert.match(app, /\/library/);
+assert.match(shell, /\/library/);
+assert.match(libraryPage, /order_deliveries/);
+assert.match(libraryPage, /eq\('status', 'delivered'\)/);
+assert.match(libraryPage, /orders\.user_id/);
+assert.match(libraryPage, /navigator\.clipboard\.writeText/);
 
 console.log('Digital inventory RLS, atomic stock allocation, paid-order gate, protected delivery, and admin route verified.');
