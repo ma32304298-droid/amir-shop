@@ -107,7 +107,7 @@ export type ScheduleTask = {
 
 export type ChatMessage = {
   id: string;
-  /** v1.14.0: "bot" = balasan otomatis Nexa Bot (AI lokal). */
+  /** v1.14.0: "bot" = balasan otomatis مساعد أمير الذكي (AI lokal). */
   from: "user" | "owner" | "bot";
   text: string;
   at: string;

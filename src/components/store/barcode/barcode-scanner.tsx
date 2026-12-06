@@ -63,7 +63,7 @@ export function BarcodeScannerDialog({
     (raw: string) => {
       const id = extractOrderId(raw);
       if (!id) {
-        toast.error("Barcode ini bukan pesanan Nexa", {
+        toast.error("هذا الرمز ليس رقم طلب من أمير شوب", {
           description:
             raw.trim().length > 90
               ? `${raw.trim().slice(0, 90)}…`

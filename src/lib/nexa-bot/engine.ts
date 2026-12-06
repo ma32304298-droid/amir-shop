@@ -16,9 +16,9 @@ import { botBrainFileSchema, parsePromos, parseOrders, type BotBrainFile, type C
 import { activePromos } from "@/lib/site-features/types";
 
 /**
- * Nexa Bot engine (v1.17.0) — otak AI lokal untuk obrolan storefront.
+ * مساعد أمير الذكي engine (v1.17.0) — otak AI lokal untuk obrolan storefront.
  *
- * Pipeline: penjaga keamanan (anti-bocor) → STATUS PESANAN (ID Order NEXA-…)
+ * Pipeline: penjaga keamanan (anti-bocor) → STATUS PESANAN (ID Order AMIR-…)
  * → kalkulator (nexa-math, harga LIVE) → resolver entitas katalog (NER ala
  * Indonesia: alias game + nominal) → LAPISAN KUSTOM (overlay TF-IDF atas
  * dataset hasil impor — langsung hidup tanpa training) → klasifikasi niat
@@ -375,7 +375,7 @@ function renderLiveGameList(live: { games: Game[]; products: Product[] }): { ans
   const names = live.games
     .filter((g) => live.products.some((p) => p.gameId === g.id && p.enabled))
     .map((g) => g.name);
-  const head = `### 🎮 Ada ${names.length} game di NEXA STORE!\n\n`;
+  const head = `### 🎮 Ada ${names.length} game di AMIR SHOP!\n\n`;
   const tail = `\n\n💡 Ketik nama game buat lihat harga — atau bilang \`pesan 2000 diamonds free fire\` biar kumasukkan ke keranjang!`;
   const budget = 740 - head.length - tail.length;
   const shown = names.slice(0, Math.max(2, Math.floor(budget / 18)));
@@ -399,7 +399,7 @@ function renderLiveCheap(live: { games: Game[]; products: Product[] }): { answer
   );
   return {
     answer:
-      "### 💸 Top up termurah di NEXA STORE\n\n" +
+      "### 💸 Top up termurah di AMIR SHOP\n\n" +
       lines.join("\n") +
       "\n\n💡 Balas **nomornya** (\`1\`, \`2\`) — langsung kumasukkan ke keranjang!",
     options: top.map((r) => ({
@@ -422,7 +422,7 @@ function renderLivePopular(live: { games: Game[]; products: Product[] }): { answ
   const total = popular.length + rest.length;
   return {
     answer:
-      "### 🔥 Paling laris di NEXA STORE\n\n" +
+      "### 🔥 Paling laris di AMIR SHOP\n\n" +
       lines.join("\n") +
       `\n\nSemua ada **${total} game** — ketik \`daftar game\` buat lihat semuanya!`,
   };
@@ -517,7 +517,7 @@ async function renderActivePromos(): Promise<string> {
     }
     const lines = active.map((p) => `• ${p.title} — diskon ${p.percentOff}%${p.endsAt ? ` s/d ${new Date(p.endsAt).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}` : ""}`);
     return (
-      "🏷️ Promo AKTIF sekarang di NEXA STORE:\n" +
+      "🏷️ Promo AKTIF sekarang di AMIR SHOP:\n" +
       lines.join("\n") +
       "\nPotongan otomatis terpasang di harga nominal. Jangan sampai kehabisan!"
     );
@@ -553,7 +553,7 @@ async function runLlmBrain(
     promos,
     pendingProduct: ctx.pendingProduct ?? null,
     cartActions: true,
-    siteUrl: process.env.NEXA_SITE_URL || "https://nexastoregame.vercel.app",
+    siteUrl: process.env.AMIR_SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXA_SITE_URL || "https://amir-shop-git-rebuild-nexa-marketplace-base-amir-86ce.vercel.app",
     today: new Intl.DateTimeFormat("id-ID", {
       weekday: "long",
       day: "numeric",
@@ -951,7 +951,7 @@ async function nexaBotAnswerInner(
   const state = await currentBrain();
   const userName = ctx.userName ?? null;
 
-  // 0.5 STATUS PESANAN (v1.17.0) — ID Order NEXA-… di pesan → resi instan.
+  // 0.5 STATUS PESANAN (v1.17.0) — ID Order AMIR-… di pesan → resi instan.
   const orderIdHit = clean.toUpperCase().match(ORDER_ID_RE);
   if (orderIdHit) {
     const order = await findOrderById(orderIdHit[0]);
@@ -1108,7 +1108,7 @@ async function nexaBotAnswerInner(
     }
   }
 
-  // 4. Gerbang konteks — di luar ranah NEXA STORE ditolak sopan.
+  // 4. Gerbang konteks — di luar ranah AMIR SHOP ditolak sopan.
   if (!withinDomain(clean, lexicon as never) && !withinDomain(clean, brain.lexicon)) {
     return { intent: "off.Context", score: 1, answer: brain.persona.offContext };
   }

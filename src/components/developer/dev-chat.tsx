@@ -63,7 +63,7 @@ export function DevChat() {
         onSuccess: () => {
           toast.success(
             enabled ? "مساعد أمير الذكي aktif — obrolan dijawab AI" : "Mode manual — hanya kamu yang menjawab",
-            { description: enabled ? "Balasan otomatis dari model lokal NEXA STORE." : "Pengunjung menunggu balasan admin/developer." }
+            { description: enabled ? "Balasan otomatis dari model lokal AMIR SHOP." : "Pengunjung menunggu balasan admin/developer." }
           );
         },
         onError: (e) => toast.error("Gagal mengubah mode", { description: (e as Error).message }),

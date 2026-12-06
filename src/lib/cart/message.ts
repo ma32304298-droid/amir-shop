@@ -16,7 +16,7 @@ import type { CartRecipient } from "./types";
 
 const REF_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
 
-/** NEXA-YYMMDD-XXXX — short, readable, collision-resistant enough client-side. */
+/** AMIR-YYMMDD-XXXX — short, readable, collision-resistant enough client-side. */
 export function generateOrderReference(date: Date = new Date()): string {
   const yy = String(date.getFullYear() % 100).padStart(2, "0");
   const mm = String(date.getMonth() + 1).padStart(2, "0");
@@ -25,7 +25,7 @@ export function generateOrderReference(date: Date = new Date()): string {
   const bytes = new Uint8Array(4);
   crypto.getRandomValues(bytes);
   for (const b of bytes) rand += REF_ALPHABET[b % REF_ALPHABET.length];
-  return `NEXA-${yy}${mm}${dd}-${rand}`;
+  return `AMIR-${yy}${mm}${dd}-${rand}`;
 }
 
 export type CartMessageItem = {

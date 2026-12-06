@@ -25,10 +25,9 @@ export default function RouteError({
         className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 px-4 py-24 text-center"
       >
         <AlertTriangle aria-hidden="true" className="h-12 w-12 text-amber-500" />
-        <h1 className="font-display text-xl font-semibold">Terjadi gangguan di halaman ini</h1>
+        <h1 className="font-display text-xl font-semibold">حدث خطأ في هذه الصفحة</h1>
         <p className="max-w-md text-sm text-muted-foreground">
-          Maaf — bagian halaman gagal dimuat. Situs lain tetap aman; coba
-          muat ulang bagian ini atau kembali ke beranda.
+          تعذر تحميل هذا الجزء من الصفحة. حاول إعادة المحاولة أو العودة إلى الصفحة الرئيسية.
         </p>
         {error.digest ? (
           <p className="font-mono text-xs text-muted-foreground/70">Kode: {error.digest}</p>
@@ -36,15 +35,15 @@ export default function RouteError({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button onClick={reset} className="gap-1.5">
             <RotateCw aria-hidden="true" className="h-4 w-4" />
-            Coba lagi
+            إعادة المحاولة
           </Button>
           <Button variant="outline" asChild>
-            <a href="/">Ke beranda</a>
+            <a href="/">الرئيسية</a>
           </Button>
         </div>
       </main>
       <footer className="mt-auto border-t px-4 py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} NEXA STORE — Dikembangkan oleh Dearly Febriano
+        © {new Date().getFullYear()} أمير شوب
       </footer>
     </div>
   );

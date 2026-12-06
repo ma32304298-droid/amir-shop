@@ -53,7 +53,7 @@ function botToken(): string | null {
 }
 
 /** Kirim ping "pesan baru" ke Telegram pemilik — fire-and-forget.
- *  v1.14.0: botPreview — cuplikan jawaban Nexa Bot bila AI sudah menjawab. */
+ *  v1.14.0: botPreview — cuplikan jawaban مساعد أمير الذكي bila AI sudah menjawab. */
 export async function sendOwnerChatNotification(
   conversation: ChatConversation,
   origin: string,
@@ -68,7 +68,7 @@ export async function sendOwnerChatNotification(
   if (!last) return;
   const preview = last.text.length > PREVIEW_MAX ? `${last.text.slice(0, PREVIEW_MAX)}…` : last.text;
   const botNote = botPreview
-    ? `\n🤖 <b>Nexa Bot menjawab:</b> ${esc(botPreview.length > 220 ? `${botPreview.slice(0, 220)}…` : botPreview)}`
+    ? `\n🤖 <b>مساعد أمير الذكي menjawab:</b> ${esc(botPreview.length > 220 ? `${botPreview.slice(0, 220)}…` : botPreview)}`
     : "";
   const text = [
     "💬 <b>PESAN BARU DARI PENGGUNA</b>",
@@ -392,7 +392,7 @@ export async function sendOwnerChatModeNotification(aiEnabled: boolean): Promise
   const text = [
     "🔕 <b>MODE AI DIMATIKAN</b>",
     "",
-    "Seorang pengunjung mematikan jawaban instan Nexa Bot",
+    "Seorang pengunjung mematikan jawaban instan مساعد أمير الذكي",
     "di widget obrolan — pesan berikutnya menunggu jawabanmu.",
     "",
     "Balas lewat dashboard, atau nyalakan kembali AI lewat /ai di bot ini.",

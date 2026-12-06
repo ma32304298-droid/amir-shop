@@ -9,13 +9,13 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
- * Lacak pesanan (v1.6.0) — GET /api/orders/track?id=NEXA-YYMMDD-XXXX.
+ * Lacak pesanan (v1.6.0) — GET /api/orders/track?id=AMIR-YYMMDD-XXXX.
  * Publik dan aman: hanya mengembalikan ringkasan + status + riwayat,
  * tanpa data pribadi.
  */
 
 const querySchema = z.object({
-  id: z.string().regex(/^NEXA-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/),
+  id: z.string().regex(/^(?:AMIR|NEXA)-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/),
 });
 
 export async function GET(req: NextRequest) {

@@ -8,10 +8,12 @@ import { GameCard } from "./game-card";
 import { LoadingState, EmptyState, ErrorState } from "@/components/shared/state-views";
 import { useCatalog } from "@/lib/queries";
 import { Gamepad2, Search, SearchX } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
 
 /** /games — the full catalog. */
 export function GamesView() {
   const { data, isPending, isError, refetch } = useCatalog();
+  const { t } = useLocale();
   const [query, setQuery] = useState("");
   const reducedMotion = useReducedMotion();
 
@@ -30,7 +32,7 @@ export function GamesView() {
   if (isPending) {
     return (
       <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
-        <LoadingState label="Memuat game…" className="min-h-[60vh]" />
+        <LoadingState label={t("games.loading")} className="min-h-[60vh]" />
       </main>
     );
   }
@@ -39,12 +41,12 @@ export function GamesView() {
     return (
       <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
         <ErrorState
-          title="Katalog tidak dapat dimuat"
-          description="Periksa koneksi kamu, lalu coba lagi."
+          title={t("games.error")}
+          description={t("games.errorBody")}
           className="min-h-[60vh]"
           action={
             <Button variant="outline" size="sm" onClick={() => refetch()}>
-              Coba lagi
+              {t("games.retry")}
             </Button>
           }
         />
@@ -60,12 +62,12 @@ export function GamesView() {
         transition={{ duration: 0.28, ease: "easeOut" }}
         className="max-w-xl"
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Katalog</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t("games.kicker")}</p>
         <h1 className="font-display mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-          Semua game
+          {t("games.title")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {data.games.length} game, {data.products.length} nominal tersedia.
+          {data.games.length} {t("games.count")}, {data.products.length} {t("games.packages")}
         </p>
       </motion.header>
 
@@ -83,15 +85,15 @@ export function GamesView() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari game…"
-          aria-label="Cari game"
+          placeholder={t("games.search")}
+          aria-label={t("games.searchLabel")}
           aria-description={`${filtered.length} dari ${data.games.length} game`}
           className="h-11 rounded-full border bg-card pl-9 pr-4 shadow-card transition-shadow duration-200 focus-visible:shadow-card-hover"
         />
         {query ? (
           <button
             type="button"
-            aria-label="Hapus pencarian"
+            aria-label={t("games.clear")}
             onClick={() => setQuery("")}
             className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
@@ -104,17 +106,17 @@ export function GamesView() {
         <EmptyState
           className="mt-8"
           icon={<Gamepad2 className="h-8 w-8" />}
-          title={query ? "Tidak ada hasil" : "Belum ada game"}
+          title={query ? t("games.noResults") : t("games.noGames")}
           description={
             query
               ? `Tidak ada game yang cocok dengan "${query}". Coba kata kunci lain.`
-              : "Game yang tersedia akan muncul di sini."
+              : t("games.noGamesBody")
           }
           action={
             query ? (
               <Button variant="outline" size="sm" onClick={() => setQuery("")}>
                 <SearchX aria-hidden="true" className="mr-1.5 h-3.5 w-3.5" />
-                Hapus pencarian
+                {t("games.clear")}
               </Button>
             ) : undefined
           }

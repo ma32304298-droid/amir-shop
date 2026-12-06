@@ -1,5 +1,5 @@
 /**
- * Nexa Store — cart domain types.
+ * Amir Shop — cart domain types.
  *
  * Design notes:
  * - A cart item stores product/game REFERENCES only (no catalog snapshot).

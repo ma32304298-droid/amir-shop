@@ -9,14 +9,10 @@ import { APP_VERSION } from "@/lib/version";
 import { useLocale } from "@/components/locale-provider";
 import { Code2, Flag, Gamepad2, LifeBuoy, MessageCircle, PackageSearch } from "lucide-react";
 
-/** Developer credit — portfolio link (clickable). */
-const DEVELOPER_PORTFOLIO = "https://dearlyfebriano.vercel.app";
-const DEVELOPER_NAME = "Dearly Febriano";
-
 /** Storefront footer — sits at the bottom of the viewport on short pages. */
 export function SiteFooter() {
   const { data } = useCatalog();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const storeName = data?.store.name ?? "أمير شوب";
   const whatsappNumber = data?.store.whatsappNumber ?? "";
   const whatsappUrl = buildOptionalWhatsAppUrl(whatsappNumber, "Halo, saya mau tanya soal top up game.");
@@ -95,14 +91,7 @@ export function SiteFooter() {
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Code2 aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
               <span>{t("footer.developed")}</span>{" "}
-              <a
-                href={DEVELOPER_PORTFOLIO}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-foreground underline decoration-primary/50 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
-              >
-                {DEVELOPER_NAME}
-              </a>
+              <span className="font-semibold text-foreground">{locale === "ar" ? "فريق أمير شوب" : "Amir Shop Team"}</span>
             </p>
             <span aria-hidden="true" className="hidden h-3.5 w-px bg-border sm:block" />
             <p className="font-mono text-xs text-muted-foreground/70">v{APP_VERSION}</p>

@@ -5,15 +5,15 @@ import type { BarcodeRenderOptions } from "./render";
  *
  * Payload barcode adalah TAUTAN RESI: https://<origin>/track?id=<ID Order>.
  * Dipindai dengan Google Lens / kamera / pemindai apa pun → resi pesanan
- * terbuka otomatis di Nexa Store lengkap dengan status dan penjelasannya.
+ * terbuka otomatis di Amir Shop lengkap dengan status dan penjelasannya.
  * Generator (jsbarcode) dan pemindai (@zxing/browser) di-import dinamis —
  * biaya bundel hanya dibayar saat fitur dipakai.
  */
 
 /** Pola ID Order — sama dengan yang divalidasi API pesanan. */
-export const ORDER_ID_PATTERN = /^NEXA-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/;
+export const ORDER_ID_PATTERN = /^(?:AMIR|NEXA)-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/;
 
-const LOOSE_ID = /NEXA-?\d{6}-?[A-HJKMNP-TV-Z23-9]{4}/;
+const LOOSE_ID = /(?:AMIR|NEXA)-?\d{6}-?[A-HJKMNP-TV-Z23-9]{4}/;
 
 /** Normalisasi isian/pindai: uppercase, buang aneh, sambungkan strip otomatis. */
 export function normalizeOrderId(raw: string): string {

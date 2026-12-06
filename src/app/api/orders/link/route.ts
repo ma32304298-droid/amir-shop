@@ -22,7 +22,7 @@ export const runtime = "nodejs";
 const TOKEN_RE = /^[a-f0-9]{32}$/;
 
 const linkSchema = z.object({
-  id: z.string().regex(/^NEXA-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/),
+  id: z.string().regex(/^(?:AMIR|NEXA)-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/),
   chatToken: z.string().regex(TOKEN_RE),
 });
 

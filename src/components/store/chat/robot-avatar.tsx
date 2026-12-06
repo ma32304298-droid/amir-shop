@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * RobotAvatar — hand-crafted inline-SVG mascot for the NEXA STORE chat surfaces
+ * RobotAvatar — hand-crafted inline-SVG mascot for the AMIR SHOP chat surfaces
  * (floating chat FAB + chat panel header).
  *
  * Design: graphite head shell with a vertical zinc gradient, thin amber top-edge
@@ -340,7 +340,7 @@ export function RobotAvatar({
     <motion.span
       ref={rootRef}
       role="img"
-      aria-label="Nexa robot mascot"
+      aria-label="Amir Shop assistant mascot"
       className={className}
       onPointerDown={handlePointerDown}
       animate={hopControls}

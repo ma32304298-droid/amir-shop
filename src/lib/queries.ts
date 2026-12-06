@@ -417,7 +417,7 @@ export function useScheduleMutation() {
 export type ChatConsoleData = {
   conversations: Array<ConversationSummary & { messages: Array<{ id: string; from: "user" | "owner" | "bot"; text: string; at: string }> }>;
   unreadTotal: number;
-  /** v1.14.0: mode jawab obrolan — true = Nexa Bot otomatis. */
+  /** v1.14.0: mode jawab obrolan — true = مساعد أمير الذكي otomatis. */
   aiAutoReply?: boolean;
 };
 

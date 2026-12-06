@@ -6,57 +6,24 @@ import { Button } from "@/components/ui/button";
 import { useCatalog } from "@/lib/queries";
 import { Reveal } from "@/components/shared/reveal";
 import { FaqLedger } from "./faq-ledger";
-import { displayPhone } from "@/lib/format/phone";
-import { formatIdr } from "@/lib/format/idr";
 import { buildOptionalWhatsAppUrl } from "@/lib/whatsapp/url";
 import { ArrowLeft, LifeBuoy, MessageCircle } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
 
 /** Help / FAQ — real answers only, derived from actual store configuration. */
 export function HelpView() {
   const { data } = useCatalog();
+  const { t } = useLocale();
   const reducedMotion = useReducedMotion();
   const store = data?.store;
   const supportUrl = buildOptionalWhatsAppUrl(store?.whatsappNumber, "Halo, saya mau tanya soal top up game.");
-  const minPrice = data && data.products.length > 0 ? Math.min(...data.products.map((p) => p.priceIdr)) : null;
-  const maxPrice = data && data.products.length > 0 ? Math.max(...data.products.map((p) => p.priceIdr)) : null;
-
   const faqs: Array<{ q: string; a: string }> = [
-    {
-      q: "Bagaimana cara pesan?",
-      a: "Buka game, pilih nominal, lalu tekan kartu produknya untuk pesan langsung. Isi data akun yang diminta, periksa ringkasan pesanan, lalu lanjut ke WhatsApp. Pesan pesanan tersusun otomatis.",
-    },
-    {
-      q: "Bagaimana cara pakai keranjang?",
-      a: "Tekan tombol Tambah pada kartu produk untuk memasukkannya ke keranjang. Keranjang menampung maksimal 5 item, dan setiap item punya kolom data akunnya sendiri — Valorant minta Riot ID, Mobile Legends minta User ID dan Zone ID, dan seterusnya. Saat selesai, buka keranjang di menu atas, lengkapi datanya, lalu semua pesanan terkirim dalam satu chat WhatsApp.",
-    },
-    {
-      q: "Apakah perlu mendaftar akun?",
-      a: "Tidak perlu. Pesanan dikirim langsung dari WhatsApp kamu.",
-    },
-    {
-      q: "Harga di website sudah final?",
-      a: "Ya. Harga yang tampil pada kartu produk sudah dikonfirmasi admin. Kalau ada perubahan, admin memberi tahu sebelum pembayaran.",
-    },
-    {
-      q: "Data apa yang perlu diisi?",
-      a: "Tergantung game: User ID, Riot ID, UID, atau Zone. Kolom yang perlu diisi muncul otomatis saat memesan.",
-    },
-    {
-      q: "Bagaimana pembayarannya?",
-      a: "Metode pembayaran dikonfirmasi admin lewat WhatsApp setelah pesanan diterima. Belum ada pembayaran otomatis di website ini.",
-    },
-    {
-      q: "Berapa lama proses top up?",
-      a: "Setelah pesan WhatsApp terkirim, admin mengonfirmasi ketersediaan dan pembayaran, lalu memproses top up. Kecepatan mengikuti jam operasional store.",
-    },
-    ...(minPrice !== null && maxPrice !== null && Number.isFinite(minPrice) && Number.isFinite(maxPrice)
-      ? [
-          {
-            q: "Berapa rentang harga nominal?",
-            a: `Nominal aktif saat ini berkisar ${formatIdr(minPrice)} sampai ${formatIdr(maxPrice)} tergantung game dan nominal yang dipilih.`,
-          },
-        ]
-      : []),
+    { q: t("home.faq1q"), a: t("home.faq1a") },
+    { q: t("home.faq2q"), a: t("home.faq2a") },
+    { q: t("home.faq3q"), a: t("home.faq3a") },
+    { q: t("home.faq4q"), a: t("home.faq4a") },
+    { q: t("home.faq5q"), a: t("home.faq5a") },
+    { q: t("home.faq6q"), a: t("home.faq6a") },
   ];
 
   return (
@@ -71,7 +38,7 @@ export function HelpView() {
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-          Beranda
+          {t("help.back")}
         </RouteLink>
 
         <div className="mt-5 flex items-start gap-4">
@@ -79,10 +46,9 @@ export function HelpView() {
             <LifeBuoy aria-hidden="true" className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Bantuan</h1>
+            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{t("help.title")}</h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Hal-hal yang paling sering ditanyakan seputar pemesanan di{" "}
-              {store?.name ?? "store ini"}.
+              {t("help.description")}
             </p>
           </div>
         </div>
@@ -98,17 +64,10 @@ export function HelpView() {
           className="bg-atmosphere rounded-2xl border bg-card p-6 shadow-card"
         >
           <h2 id="help-contact" className="font-display text-lg font-semibold">
-            Masih ada pertanyaan?
+            {t("help.contactTitle")}
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Chat admin langsung di WhatsApp
-            {store ? (
-              <>
-                {" "}
-                <span className="font-mono text-foreground">{displayPhone(store.whatsappNumber)}</span>
-              </>
-            ) : null}
-            .
+            {t("help.contactBody")}
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
             {supportUrl ? (
@@ -119,12 +78,12 @@ export function HelpView() {
                   rel="noopener noreferrer"
                 >
                   <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                  Chat WhatsApp
+                  {t("help.whatsapp")}
                 </a>
               </Button>
             ) : null}
             <Button variant="outline" asChild>
-              <RouteLink href="/games">Lihat katalog game</RouteLink>
+              <RouteLink href="/games">{t("help.catalog")}</RouteLink>
             </Button>
           </div>
         </section>

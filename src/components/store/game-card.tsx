@@ -6,6 +6,7 @@ import { GameMark } from "@/components/shared/game-mark";
 import { RouteLink } from "@/components/shared/route-link";
 import type { PublicCatalog } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/locale-provider";
 import { ArrowUpRight } from "lucide-react";
 
 type PublicGame = PublicCatalog["games"][number];
@@ -26,7 +27,10 @@ export function GameCard({
   index?: number;
   className?: string;
 }) {
-  const count = `${game.productCount} nominal`;
+  const { locale, t } = useLocale();
+  const count = `${game.productCount} ${t("games.packages")}`;
+  const descriptionKey = game.slug.includes("pubg") ? "game.pubg" : game.slug.includes("free-fire") ? "game.freefire" : game.slug.includes("fc-mobile") ? "game.fc" : game.slug.includes("efootball") ? "game.efootball" : null;
+  const description = descriptionKey ? t(descriptionKey) : game.description;
   const reducedMotion = useReducedMotion();
 
   if (variant === "tile") {
@@ -41,7 +45,7 @@ export function GameCard({
         <RouteLink
           href={`/games/${game.slug}`}
           className="group flex h-full w-32 flex-col items-center gap-2.5 rounded-xl border bg-card px-3 py-4 text-center shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/45 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-36"
-          aria-label={`Lihat nominal ${game.name}, ${count}`}
+          aria-label={locale === "ar" ? `عرض ${game.name}، ${count}` : `View ${game.name}, ${count}`}
         >
           <GameMark
             name={game.name}
@@ -73,7 +77,7 @@ export function GameCard({
       <RouteLink
         href={`/games/${game.slug}`}
         className="group flex h-full items-center gap-4 rounded-xl border bg-card p-4 shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5"
-        aria-label={`Lihat nominal ${game.name}, ${count}`}
+        aria-label={locale === "ar" ? `عرض ${game.name}، ${count}` : `View ${game.name}, ${count}`}
       >
         <GameMark
           name={game.name}
@@ -87,11 +91,11 @@ export function GameCard({
               {game.name}
             </span>
           </span>
-          {game.description ? (
+          {description ? (
             // No `block` here — it would override line-clamp's display:-webkit-box
             // and un-clamp the text into a tall messy card (reported on /games).
             <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-              {game.description}
+              {description}
             </span>
           ) : null}
           <span className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-primary">

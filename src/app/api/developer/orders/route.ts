@@ -25,7 +25,7 @@ const STATUS_LABEL: Record<OrderRecord["status"], string> = {
 };
 
 const patchSchema = z.object({
-  id: z.string().regex(/^NEXA-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/),
+  id: z.string().regex(/^(?:AMIR|NEXA)-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/),
   status: z.enum(["pending", "processing", "success", "cancel"]),
   reason: z.string().trim().max(500).optional(),
 });

@@ -66,7 +66,7 @@ export const scheduleTaskSchema = z.object({
 
 export const chatMessageSchema = z.object({
   id: z.string().min(1),
-  // v1.14.0: "bot" = balasan otomatis Nexa Bot (AI lokal).
+  // v1.14.0: "bot" = balasan otomatis مساعد أمير الذكي (AI lokal).
   from: z.enum(["user", "owner", "bot"]),
   text: z.string().min(1).max(800),
   at: z.string().datetime(),
@@ -193,7 +193,7 @@ export type OrdersFile = z.infer<typeof ordersFileSchema>;
 export type PushSubsFile = z.infer<typeof pushSubsFileSchema>;
 
 /**
- * Otak Nexa Bot hasil latih ulang panel AI (v1.17.0) — data/store/bot-brain.json.
+ * Otak مساعد أمير الذكي hasil latih ulang panel AI (v1.17.0) — data/store/bot-brain.json.
  * Berisi dataset kustom (hasil impor, langsung hidup via lapisan overlay
  * TF-IDF) + model NLP JSON hasil training (opsional — file besar, dibaca
  * dengan media-type raw di GitHub). Absent = bot memakai otak bawaan repo.
@@ -258,7 +258,7 @@ export const orderHistorySchema = z.object({
 });
 
 export const orderRecordSchema = z.object({
-  id: z.string().regex(/^NEXA-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/),
+  id: z.string().regex(/^(?:AMIR|NEXA)-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/),
   source: z.enum(["instant", "cart"]),
   summary: z.string().min(1).max(200),
   customerName: z.string().min(1).max(80).nullable(),

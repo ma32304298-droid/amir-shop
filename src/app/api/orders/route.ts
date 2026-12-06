@@ -13,12 +13,12 @@ export const runtime = "nodejs";
 
 /**
  * Pesanan baru (v1.6.0) — dipanggil storefront sebelum membuka WhatsApp.
- * Membuat rekaman terlacak dengan ID NEXA-YYMMDD-XXXX, lalu mem-notifikasi
+ * Membuat rekaman terlacak dengan ID AMIR-YYMMDD-XXXX, lalu mem-notifikasi
  * Telegram pemilik lengkap dengan tombol status (ord:<id>:<status>).
  */
 
 const createSchema = z.object({
-  reference: z.string().regex(/^NEXA-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/).optional(),
+  reference: z.string().regex(/^(?:AMIR|NEXA)-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/).optional(),
   source: z.enum(["instant", "cart"]),
   summary: z.string().trim().min(1).max(200),
   customerName: z.string().trim().max(80).optional(),

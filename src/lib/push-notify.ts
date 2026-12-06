@@ -9,7 +9,7 @@ import { readFeature, updateFeature } from "@/lib/site-features/store";
  *
  * v1.21.0 — tiga jenis pemicu:
  * 1. sendVisitorChatPush  — pemilik (manusia) membalas obrolan. Selalu tampil.
- * 2. sendBotReplyPush     — Nexa Bot (AI) membalas. skipWhenVisible: notifikasi
+ * 2. sendBotReplyPush     — مساعد أمير الذكي (AI) membalas. skipWhenVisible: notifikasi
  *                           di-skip saat tab toko sedang terlihat (sudah dibaca).
  * 3. sendOrderStatusPush  — status pesanan berubah (admin/panel/Telegram).
  *
@@ -97,18 +97,18 @@ async function sendPushPayload(conversationId: string, payload: PushPayload): Pr
 export async function sendVisitorChatPush(conversationId: string, replyText: string): Promise<void> {
   const preview = replyText.length > 140 ? `${replyText.slice(0, 140)}…` : replyText;
   await sendPushPayload(conversationId, {
-    title: "Nexa Store membalas obrolanmu",
+    title: "Amir Shop membalas obrolanmu",
     body: preview,
     url: "/",
     tag: "nexa-chat-reply",
   });
 }
 
-/** 2. Nexa Bot (AI) membalas — skip bila tab toko sedang terlihat. */
+/** 2. مساعد أمير الذكي (AI) membalas — skip bila tab toko sedang terlihat. */
 export async function sendBotReplyPush(conversationId: string, replyText: string): Promise<void> {
   const preview = replyText.length > 120 ? `${replyText.slice(0, 120)}…` : replyText;
   await sendPushPayload(conversationId, {
-    title: "Nexa Bot membalas",
+    title: "مساعد أمير الذكي membalas",
     body: preview,
     url: "/",
     tag: "nexa-bot-reply",

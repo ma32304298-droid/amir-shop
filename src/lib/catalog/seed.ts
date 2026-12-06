@@ -210,7 +210,7 @@ export const SEED: CatalogSnapshot = {
   ],
 
   settings: {
-    storeName: "Nexa Store",
+    storeName: "Amir Shop",
     whatsappNumber: "+62 888-6567-888",
     currency: "IDR",
     locale: "id-ID",

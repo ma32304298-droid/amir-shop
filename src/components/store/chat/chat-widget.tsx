@@ -612,9 +612,9 @@ export function ChatWidget() {
               </div>
               <button
                 type="button"
-                aria-label={aiMode ? "Matikan jawaban AI — biarkan admin menjawab" : "تفعيل مساعد أمير الذكي"}
+                aria-label={aiMode ? t("chat.disableAI") : t("chat.enableAI")}
                 aria-pressed={aiMode}
-                title={aiMode ? "المساعد الذكي يرد فورًا — اضغط لإيقافه" : "الرد من الإدارة — اضغط لتفعيل المساعد"}
+                title={aiMode ? t("chat.disableAI") : t("chat.enableAI")}
                 onClick={() => void toggleAi()}
                 disabled={aiBusy}
                 className={cn(
@@ -626,9 +626,9 @@ export function ChatWidget() {
               </button>
               <button
                 type="button"
-                aria-label={pushOn ? "Matikan notifikasi balasan" : "Nyalakan notifikasi balasan"}
+                aria-label={pushOn ? t("chat.disableNotifications") : t("chat.enableNotifications")}
                 aria-pressed={pushOn}
-                title={pushOn ? "Notifikasi aktif" : "Diberi tahu saat dibalas"}
+                title={pushOn ? t("chat.notificationsOn") : t("chat.notifyOnReply")}
                 onClick={() => void togglePush()}
                 disabled={pushBusy}
                 className={cn(
@@ -641,8 +641,8 @@ export function ChatWidget() {
               {messages.length > 0 ? (
                 <button
                   type="button"
-                  aria-label="Bersihkan obrolan"
-                  title="Bersihkan obrolan"
+                  aria-label={t("chat.clear")}
+                  title={t("chat.clear")}
                   onClick={() => setConfirmClear(true)}
                   className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
@@ -651,7 +651,7 @@ export function ChatWidget() {
               ) : null}
               <button
                 type="button"
-                aria-label="Tutup obrolan"
+                aria-label={t("chat.close")}
                 onClick={() => setOpen(false)}
                 className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
@@ -662,7 +662,7 @@ export function ChatWidget() {
             {confirmClear ? (
               <div
                 role="alertdialog"
-                aria-label="Konfirmasi bersihkan obrolan"
+                aria-label={t("chat.confirmClear")}
                 className="flex-none border-b border-border/70 bg-muted/40 px-4 py-3"
               >
                 <p className="text-xs leading-relaxed text-muted-foreground">
@@ -766,7 +766,7 @@ export function ChatWidget() {
                     }
                   }}
                   placeholder="Nama kamu (opsional)"
-                  aria-label="Nama kamu (opsional)"
+                  aria-label={t("chat.name")}
                   className="mb-2 h-8 rounded-lg text-xs"
                   maxLength={40}
                 />
@@ -798,7 +798,7 @@ export function ChatWidget() {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Tulis pesan…"
-                  aria-label="Tulis pesan"
+                  aria-label={t("chat.message")}
                   maxLength={800}
                   className="h-10 rounded-xl border-border/80 bg-background/70 text-[13px] shadow-inner focus-visible:ring-primary/40"
                 />
@@ -806,7 +806,7 @@ export function ChatWidget() {
                   type="submit"
                   size="icon"
                   disabled={!draft.trim() || sending}
-                  aria-label="Kirim pesan"
+                  aria-label={t("chat.send")}
                   className="h-10 w-10 shrink-0 rounded-xl shadow-md"
                 >
                   <Send aria-hidden="true" className="h-4 w-4" />
@@ -857,7 +857,7 @@ export function ChatWidget() {
             />
             {unread > 0 ? (
               <span
-                aria-label={`${unread} pesan belum dibaca`}
+                aria-label={`${unread} ${t("chat.unread")}`}
                 className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-card bg-destructive px-1 text-[10px] font-bold tabular text-white shadow-sm"
               >
                 {unread}

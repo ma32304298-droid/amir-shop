@@ -64,7 +64,7 @@ export function githubConfigFromEnv(): GitHubConfig | null {
     repository,
     branch,
     token,
-    committerName: process.env.GITHUB_COMMITTER_NAME?.trim() || "Nexa Store Bot",
+    committerName: process.env.GITHUB_COMMITTER_NAME?.trim() || "Amir Shop Bot",
     committerEmail: process.env.GITHUB_COMMITTER_EMAIL?.trim() || "bot@nexa-store.local",
   };
 }

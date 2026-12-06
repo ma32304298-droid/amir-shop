@@ -590,7 +590,7 @@ function StepArtifact({ index, demo }: { index: number; demo: OrderTarget }) {
             {demo ? (
               <PriceTag value={demo.product.priceIdr} size="sm" className="text-xs" />
             ) : (
-              <span className="font-mono text-xs tabular text-foreground">Rp —</span>
+              <span className="font-mono text-xs tabular text-foreground">— MRU</span>
             )}
             <p className="mt-1 flex items-center justify-end gap-1 text-[10px] font-medium text-primary">
               <Check className="h-3 w-3" />

@@ -1,5 +1,5 @@
 /**
- * Nexa Store — domain types.
+ * Amir Shop — domain types.
  * Mirrors PRD §13 data model. All money values are integer IDR (no floats).
  */
 

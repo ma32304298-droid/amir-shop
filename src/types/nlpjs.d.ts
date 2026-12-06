@@ -1,6 +1,6 @@
 /**
  * Deklarasi tipe minimal @nlpjs/basic (v5) — paket hanya menyediakan CommonJS
- * tanpa .d.ts. Cukup untuk pemakaian Nexa Bot (train dilakukan train.js).
+ * tanpa .d.ts. Cukup untuk pemakaian مساعد أمير الذكي (train dilakukan train.js).
  */
 declare module "@nlpjs/basic" {
   export interface NlpProcessResult {

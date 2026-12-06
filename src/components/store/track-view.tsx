@@ -19,7 +19,8 @@ import {
   downloadOrderBarcodePng,
   normalizeOrderId,
 } from "@/lib/barcode";
-import { formatIdr } from "@/lib/format/idr";
+import { formatMru } from "@/lib/format/mru";
+import { useLocale } from "@/components/locale-provider";
 import { track } from "@/lib/analytics/tracker";
 import { useCatalog } from "@/lib/queries";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
@@ -98,12 +99,26 @@ const STATUS_META: Record<
   },
 };
 
-const STATUS_SUBLINE: Record<OrderStatus, string> = {
-  pending: "Pesananmu sudah masuk antrean dan menunggu admin memproses.",
-  processing: "Admin sedang mengerjakan pesananmu — halaman ini diperbarui otomatis.",
-  success: "Pesanan selesai. Terima kasih sudah top up di Nexa!",
-  cancel: "Pesanan ini dibatalkan. Cek keterangan admin, atau chat kalau ada yang janggal.",
-};
+function statusLabel(status: OrderStatus, locale: "ar" | "en"): string {
+  const labels = locale === "ar"
+    ? { pending: "قيد الانتظار", processing: "قيد المعالجة", success: "مكتمل", cancel: "ملغي" }
+    : { pending: "Pending", processing: "Processing", success: "Completed", cancel: "Cancelled" };
+  return labels[status];
+}
+
+function statusSubline(status: OrderStatus, locale: "ar" | "en"): string {
+  const copy = locale === "ar"
+    ? { pending: "وصل طلبك إلى قائمة الانتظار وينتظر مراجعة الإدارة.", processing: "تعمل الإدارة على طلبك، ويتم تحديث هذه الصفحة تلقائيًا.", success: "اكتمل الطلب. شكرًا لاستخدام أمير شوب.", cancel: "تم إلغاء الطلب. راجع ملاحظة الإدارة إذا كانت متاحة." }
+    : { pending: "Your order is queued and waiting for admin review.", processing: "The admin is processing your order. This page updates automatically.", success: "Your order is complete. Thank you for using Amir Shop.", cancel: "This order was cancelled. Check the admin note if available." };
+  return copy[status];
+}
+
+function errorTitle(kind: ErrorKind, locale: "ar" | "en"): string {
+  const copy = locale === "ar"
+    ? { format: "صيغة الرقم غير صحيحة", notfound: "لم يتم العثور على الطلب", network: "مشكلة في الاتصال" }
+    : { format: "Invalid reference format", notfound: "Order not found", network: "Connection problem" };
+  return copy[kind];
+}
 
 /* ── util ──────────────────────────────────────────────────────────── */
 
@@ -118,37 +133,44 @@ function barcodeBars(id: string): number[] {
   return bars;
 }
 
-function formatWib(iso: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
+function formatWib(iso: string, locale: "ar" | "en"): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-MR" : "en-MR", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "Asia/Jakarta",
+    timeZone: "Africa/Nouakchott",
   }).format(new Date(iso));
 }
 
-function formatClockWib(iso: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
+function formatClockWib(iso: string, locale: "ar" | "en"): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-MR" : "en-MR", {
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "Asia/Jakarta",
+    timeZone: "Africa/Nouakchott",
   }).format(new Date(iso));
 }
 
-function formatDayWib(iso: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
+function formatDayWib(iso: string, locale: "ar" | "en"): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-MR" : "en-MR", {
     day: "numeric",
     month: "short",
-    timeZone: "Asia/Jakarta",
+    timeZone: "Africa/Nouakchott",
   }).format(new Date(iso));
 }
 
-function timeAgo(iso: string, now: number): string {
+function timeAgo(iso: string, now: number, locale: "ar" | "en"): string {
   const s = Math.floor((now - new Date(iso).getTime()) / 1000);
-  if (s < 45) return "baru saja";
-  if (s < 3600) return `${Math.floor(s / 60)} menit lalu`;
-  if (s < 86400) return `${Math.floor(s / 3600)} jam lalu`;
-  if (s < 604800) return `${Math.floor(s / 86400)} hari lalu`;
-  return formatDayWib(iso);
+  if (locale === "ar") {
+    if (s < 45) return "الآن";
+    if (s < 3600) return `قبل ${Math.floor(s / 60)} دقيقة`;
+    if (s < 86400) return `قبل ${Math.floor(s / 3600)} ساعة`;
+    if (s < 604800) return `قبل ${Math.floor(s / 86400)} يوم`;
+  } else {
+    if (s < 45) return "just now";
+    if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)} hr ago`;
+    if (s < 604800) return `${Math.floor(s / 86400)} days ago`;
+  }
+  return formatDayWib(iso, locale);
 }
 
 async function copyText(text: string, message: string) {
@@ -219,7 +241,8 @@ function WaybillTicket({
   now: number;
   reducedMotion: boolean;
 }) {
-  const meta = STATUS_META[order.status];
+  const { locale, t } = useLocale();
+  const meta = { ...STATUS_META[order.status], label: statusLabel(order.status, locale) };
   const timeline = useMemo(() => [...order.history].reverse(), [order.history]);
   const updatedAt = order.statusUpdatedAt ?? order.createdAt;
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -330,7 +353,7 @@ function WaybillTicket({
             {order.id}
           </p>
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Dibuat {formatWib(order.createdAt)} WIB ·{" "}
+            Dibuat {formatWib(order.createdAt, locale)} ·{" "}
             {order.source === "cart" ? "Dari keranjang" : "Pesan instan"}
           </p>
         </div>
@@ -396,8 +419,7 @@ function WaybillTicket({
             </DialogTitle>
             <DialogDescription id="barcode-zoom-description">
               Pindai dengan Google Lens, kamera, atau pemindai barcode mana pun
-              — tautan di dalamnya otomatis membuka resi pesanan ini di Nexa
-              Store.
+              — tautan di dalamnya otomatis membuka resi pesanan ini di Amir Shop.
             </DialogDescription>
           </DialogHeader>
           <div className="p-5 pt-3 sm:px-6">
@@ -443,10 +465,10 @@ function WaybillTicket({
             </p>
           </div>
           <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-            {STATUS_SUBLINE[order.status]}
+            {statusSubline(order.status, locale)}
           </p>
           <p className="mt-2 font-mono text-[11px] tabular text-muted-foreground">
-            {timeAgo(updatedAt, now)} · {formatWib(updatedAt)} WIB
+            {timeAgo(updatedAt, now, locale)} · {formatWib(updatedAt, locale)}
           </p>
 
           {order.statusReason ? (
@@ -475,21 +497,21 @@ function WaybillTicket({
                   <span className="block text-xs text-muted-foreground">{it.gameName}</span>
                 </span>
                 <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
-                <span className="shrink-0 font-mono text-xs tabular">{formatIdr(it.price)}</span>
+                <span className="shrink-0 font-mono text-xs tabular">{formatMru(it.price, locale)}</span>
               </li>
             ))}
           </ul>
           <p className="mt-3.5 flex items-baseline gap-2 border-t pt-3 text-sm font-semibold">
             Total
             <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
-            <span className="font-mono tabular">{formatIdr(order.total)}</span>
+            <span className="font-mono tabular">{formatMru(order.total, locale)}</span>
           </p>
 
           <div className="mt-6 md:mt-7">
             <MicroLabel>Riwayat</MicroLabel>
             <ol className="relative mt-3.5 space-y-4 border-l border-dashed border-border pl-[18px]">
               {timeline.map((h, i) => {
-                const m = STATUS_META[h.status];
+                const m = { ...STATUS_META[h.status], label: statusLabel(h.status, locale) };
                 const isLatest = i === 0;
                 return (
                   <li key={`${h.at}-${i}`} className="relative">
@@ -512,7 +534,7 @@ function WaybillTicket({
                       ) : null}
                     </p>
                     <p className="mt-0.5 font-mono text-[11px] tabular text-muted-foreground">
-                      {formatClockWib(h.at)} WIB · {formatDayWib(h.at)}
+                      {formatClockWib(h.at, locale)} · {formatDayWib(h.at, locale)}
                     </p>
                     {h.reason ? (
                       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{h.reason}</p>
@@ -560,7 +582,7 @@ function SpecimenTicket() {
         </div>
         <div className="px-3.5 py-3">
           <div className="flex h-5 items-stretch gap-[2px]">
-            {barcodeBars("NEXA-260914-A7KP")
+            {barcodeBars("AMIR-260914-A7KP")
               .slice(0, 26)
               .map((v, i) => (
                 <span
@@ -571,7 +593,7 @@ function SpecimenTicket() {
               ))}
           </div>
           <p className="mt-2 font-mono text-[12.5px] font-semibold tracking-[0.12em]">
-            NEXA-260914-A7KP
+            AMIR-260914-A7KP
           </p>
         </div>
         <Seam compact />
@@ -579,12 +601,12 @@ function SpecimenTicket() {
           <p className="flex items-baseline gap-2 text-xs">
             <span className="font-medium">86 Diamonds</span>
             <span className="mb-0.5 flex-1 border-b border-dotted border-border" />
-            <span className="font-mono text-[11px] tabular">Rp 19.000</span>
+            <span className="font-mono text-[11px] tabular">— MRU</span>
           </p>
           <p className="mt-2.5 flex items-baseline gap-2 text-xs font-semibold">
             Total
             <span className="mb-0.5 flex-1 border-b border-dotted border-border" />
-            <span className="font-mono text-[11px] tabular">Rp 19.000</span>
+            <span className="font-mono text-[11px] tabular">— MRU</span>
           </p>
         </div>
         <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 font-display text-4xl font-bold uppercase tracking-[0.32em] text-foreground/[0.05]">
@@ -606,14 +628,14 @@ function SpecimenChat() {
       <div aria-hidden="true" className="mt-3.5 flex justify-end">
         <div className="max-w-full rounded-2xl rounded-tr-md border border-wa/25 bg-wa/10 px-3.5 py-2.5">
           <p className="font-mono text-[11.5px] leading-relaxed text-foreground">
-            1× 86 Diamonds · Mobile Legends
+            1× PUBG Mobile UC
             <br />
             User ID 12345678 (Server 2142)
           </p>
           <p className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-[11.5px]">
             <span className="text-muted-foreground">ID</span>
             <span className="rounded border border-primary/50 bg-primary/10 px-1.5 py-0.5 font-semibold tracking-[0.08em] text-primary">
-              NEXA-260914-A7KP
+              AMIR-260914-A7KP
             </span>
           </p>
           <p className="mt-1 flex items-center justify-end gap-1.5">
@@ -634,14 +656,9 @@ function SpecimenChat() {
 
 type ErrorKind = "format" | "notfound" | "network";
 
-const ERROR_TITLES: Record<ErrorKind, string> = {
-  format: "Format ID belum pas",
-  notfound: "ID tidak ditemukan",
-  network: "Koneksi bermasalah",
-};
-
 export function TrackView() {
   const reducedMotion = useReducedMotion();
+  const { locale, t } = useLocale();
   const { data: catalog } = useCatalog();
   const storeWhatsapp = catalog?.store.whatsappNumber ?? null;
 
@@ -666,9 +683,9 @@ export function TrackView() {
       if (!ID_PATTERN.test(id)) {
         setOrder(null);
         setLastQuery(id);
-        setError(
-          "ID Order terdiri dari pola NEXA-TANGGAL-KODE — contohnya NEXA-260914-A7KP. Periksa lagi ejaannya."
-        );
+        setError(locale === "ar"
+          ? "رقم الطلب غير صحيح. استخدم الصيغة AMIR-YYMMDD-XXXX."
+          : "Invalid order reference. Use the format AMIR-YYMMDD-XXXX.");
         setErrorKind("format");
         return;
       }
@@ -687,7 +704,7 @@ export function TrackView() {
           error?: { message: string };
         };
         if (!res.ok || !json.ok || !json.data) {
-          throw Object.assign(new Error(json.error?.message ?? "Pesanan tidak ditemukan."), {
+          throw Object.assign(new Error(json.error?.message ?? (locale === "ar" ? "لم يتم العثور على الطلب." : "Order not found.")), {
             kind: res.status === 400 ? "format" : "notfound",
           } as { kind?: ErrorKind });
         }
@@ -696,17 +713,20 @@ export function TrackView() {
       } catch (e) {
         const err = e as Error & { kind?: ErrorKind };
         if (err.name === "TypeError") {
-          setError("Koneksi ke server terputus. Periksa internetmu, lalu coba lacak lagi.");
+          setError(locale === "ar" ? "انقطع الاتصال بالخادم. تحقق من الإنترنت وحاول مجددًا." : "Connection lost. Check your internet and try again.");
           setErrorKind("network");
         } else {
-          setError(err.message);
-          setErrorKind(err.kind ?? "notfound");
+          const kind = err.kind ?? "notfound";
+          setError(kind === "format"
+            ? (locale === "ar" ? "صيغة رقم الطلب غير صحيحة." : "The order reference format is invalid.")
+            : (locale === "ar" ? "لم يتم العثور على هذا الطلب." : "This order could not be found."));
+          setErrorKind(kind);
         }
       } finally {
         setLoading(false);
       }
     },
-    [query]
+    [query, locale]
   );
 
   // Deep link ?id=… — resi bisa dibagikan langsung lewat tautan.
@@ -738,7 +758,7 @@ export function TrackView() {
         const next = json.data;
         const prev = orderRef.current;
         if (prev && prev.status !== next.status) {
-          toast.success(`Status pesanan kini ${STATUS_META[next.status].label}.`);
+          toast.success(locale === "ar" ? `حالة الطلب الآن: ${statusLabel(next.status, locale)}.` : `Order status is now ${statusLabel(next.status, locale)}.`);
         }
         setOrder(next);
       } catch {
@@ -746,7 +766,7 @@ export function TrackView() {
       }
     }, 30_000);
     return () => window.clearInterval(timer);
-  }, [order?.id]);
+  }, [order?.id, locale]);
 
   const inputValid = ID_PATTERN.test(query);
 
@@ -765,25 +785,23 @@ export function TrackView() {
         transition={{ duration: 0.28, ease: "easeOut" }}
       >
         <nav
-          aria-label="Breadcrumb"
+          aria-label={locale === "ar" ? "مسار التنقل" : "Breadcrumb"}
           className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground"
         >
           <RouteLink href="/" className="transition-colors hover:text-foreground">
-            Beranda
+            {t("track.back")}
           </RouteLink>
           <span aria-hidden="true">
             /
           </span>
-          <span className="text-foreground/80">Lacak Pesanan</span>
+          <span className="text-foreground/80">{t("track.breadcrumb")}</span>
         </nav>
 
         <h1 className="mt-6 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Mana pesananku<span className="text-primary">?</span>
+          {t("track.title")}<span className="text-primary">?</span>
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-          Tempel ID Order dari chat WhatsApp pesananmu — status, keterangan
-          admin, sampai riwayat lengkapnya tercetak dalam satu resi. Tanpa
-          login, tanpa ribet.
+          {t("track.description")}
         </p>
       </motion.div>
 
@@ -791,7 +809,7 @@ export function TrackView() {
       <Reveal delay={0.08} className="relative">
         <form
           role="search"
-          aria-label="Lacak pesanan dengan ID Order"
+          aria-label={t("track.formLabel")}
           onSubmit={(e) => {
             e.preventDefault();
             void search();
@@ -815,8 +833,8 @@ export function TrackView() {
                   setErrorKind(null);
                 }
               }}
-              placeholder="NEXA-260914-A7KP"
-              aria-label="ID Order"
+              placeholder={t("track.placeholder")}
+              aria-label={t("track.formLabel")}
               autoComplete="off"
               spellCheck={false}
               className="h-14 min-w-0 flex-1 bg-transparent px-3 font-mono text-sm font-medium tracking-[0.06em] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground/70"
@@ -837,7 +855,7 @@ export function TrackView() {
               ) : (
                 <Radar aria-hidden="true" className="h-4 w-4" />
               )}
-              {loading ? "Memindai" : "Lacak"}
+              {loading ? t("track.loading") : t("track.button")}
               {!loading ? (
                 <kbd
                   aria-hidden="true"
@@ -858,14 +876,14 @@ export function TrackView() {
 
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-            Format <span className="text-foreground/70">NEXA-TANGGAL-KODE</span>
+            {t("track.format")} <span className="text-foreground/70">AMIR-YYMMDD-XXXX</span>
           </p>
           <span aria-hidden="true" className="hidden h-3 w-px bg-border sm:block" />
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-            Contoh <span className="text-foreground/70">NEXA-260914-A7KP</span>
+            {t("track.example")} <span className="text-foreground/70">AMIR-260914-A7KP</span>
           </p>
           <p className="ml-auto hidden text-[11px] text-muted-foreground lg:block">
-            Strip dan huruf besar diisi otomatis saat kamu menempel ID.
+            {t("track.auto")}
           </p>
         </div>
       </Reveal>
@@ -880,7 +898,7 @@ export function TrackView() {
             <div className="flex items-center gap-2 border-b border-red-500/20 bg-red-500/[0.06] px-5 py-3">
               <XCircle aria-hidden="true" className="h-4 w-4 text-red-500" />
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-red-600 dark:text-red-400">
-                {ERROR_TITLES[errorKind]}
+                {errorTitle(errorKind, locale)}
               </p>
             </div>
             <div className="px-5 py-4">
@@ -915,7 +933,7 @@ export function TrackView() {
                     rel="noopener noreferrer"
                   >
                     <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                    Tanya admin
+                    {t("track.askAdmin")}
                   </a>
                 </Button>
               ) : null}
@@ -926,7 +944,7 @@ export function TrackView() {
         {loading ? (
           <div aria-hidden="true" className="mt-8 space-y-3 overflow-hidden rounded-xl border bg-card/60 p-5">
             <div className="flex h-3 w-24 items-stretch gap-[2.5px] opacity-30">
-              {barcodeBars("NEXA-SCAN-LOADING").map((v, i) => (
+              {barcodeBars("AMIR-SCAN-LOADING").map((v, i) => (
                 <span key={i} className="bg-foreground/60" style={{ width: v * 2 }} />
               ))}
             </div>

@@ -183,14 +183,14 @@ export function LoginView({ onAuthenticated }: { onAuthenticated: (role: Role) =
                     <span className="h-2 w-2 rounded-full bg-foreground/15" />
                   </span>
                   <span className="ml-1 flex-1 truncate rounded-full border border-border/70 bg-background/60 px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                    nexastoregame.vercel.app
+                    amir-shop
                   </span>
                 </div>
                 {/* mini hero */}
                 <div className="relative p-4">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
                     <span className="h-1 w-1 rounded-full bg-primary" />
-                    Store aktif
+                    متجر أمير شوب
                   </span>
                   <p className="mt-2 font-display text-sm font-bold leading-snug">
                     Top up game, langsung lewat WhatsApp.
