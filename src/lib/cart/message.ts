@@ -14,7 +14,7 @@ import type { CartRecipient } from "./types";
  * glance — the effective price is what the customer was charged.
  */
 
-const REF_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
+const REF_ALPHABET = "ABCDEFGHJKMNPQRSTVWXYZ23456789"; // no 0/O/1/I/L/U
 
 /** AMIR-YYMMDD-XXXX — short, readable, collision-resistant enough client-side. */
 export function generateOrderReference(date: Date = new Date()): string {

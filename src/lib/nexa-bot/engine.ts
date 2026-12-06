@@ -10,6 +10,8 @@ import { isBarePick, resolvePick } from "../../../nexa-pick.js";
 import { llmAnswer, llmStatus } from "../../../nexa-llm.js";
 import { budgetMatch, renderBudgetAnswer } from "../../../nexa-budget.js";
 import { getRepository } from "@/lib/catalog/repo";
+import { isPublicGame, isCurrencyAlignedProduct } from "@/lib/catalog/public-visibility";
+import { buildStorefrontAssistantReply } from "./storefront-reply";
 import type { Game, Product } from "@/lib/catalog/types";
 import { readFeature } from "@/lib/site-features/store";
 import { botBrainFileSchema, parsePromos, parseOrders, type BotBrainFile, type CustomIntent } from "@/lib/site-features/schema";
@@ -920,12 +922,29 @@ function findGameLiteFromLexicon(clean: string, lexicon: Lexicon): { id: string;
 // Jawaban utama
 // ---------------------------------------------------------------------------
 
-export async function nexaBotAnswer(text: string, ctx: BotCtx = {}): Promise<BotReply> {
-  // v1.19.0: pembungkus diagnostik — bila otak LLM dicoba dan gagal,
-  // kategori kegalannya ikut pada respons (ephemeral, tanpa rahasia).
-  const debugRef: { llmDebug?: { ok: boolean; kind: string; ms: number } } = {};
-  const reply = await nexaBotAnswerInner(text, ctx, debugRef);
-  return debugRef.llmDebug && !reply.llmDebug ? { ...reply, llmDebug: debugRef.llmDebug } : reply;
+export async function nexaBotAnswer(text: string, _ctx: BotCtx = {}): Promise<BotReply> {
+  const clean = (text ?? "").trim().slice(0, 800);
+  if (containsLeakAttempt(clean)) {
+    return { intent: "security.refuse", score: 1, answer: GUARD_ANSWER };
+  }
+
+  // The legacy NLP brain contains Indonesian/IDR seed data. Do not let it
+  // leak unapproved games or stale prices into the Mauritanian storefront.
+  // Build the assistant's allowed context from the same server-side catalog
+  // gate used by the public catalog API.
+  try {
+    const { repo } = getRepository(true);
+    const { snapshot } = await repo.readSnapshot();
+    const games = snapshot.games.filter(isPublicGame);
+    const gameIds = new Set(games.map((game) => game.id));
+    const hasApprovedPackages = snapshot.products.some((product) =>
+      gameIds.has(product.gameId) && isCurrencyAlignedProduct(product, snapshot.settings.currency)
+    );
+    return buildStorefrontAssistantReply(clean, games, hasApprovedPackages);
+  } catch {
+    // If the catalog cannot be verified, fail closed and never quote a price.
+    return buildStorefrontAssistantReply(clean, [], false);
+  }
 }
 
 async function nexaBotAnswerInner(
