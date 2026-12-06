@@ -107,7 +107,7 @@ export default function MyOrders() {
     <div className="flex-1 w-full max-w-6xl mx-auto px-4 py-10" dir="rtl">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • ORDER TRACKING</p>
+          <p className="mb-2 text-xs tracking-[.2em] text-[#d7b86f]">AMIR SHOP • ORDER TRACKING</p>
           <h1 className="text-3xl font-black text-white">{t('myOrders.lookupTitle')}</h1>
           <p className="mt-2 text-sm text-muted-foreground">تابع حالة مشترياتك وسجل طلباتك من حسابك بشكل آمن.</p>
         </div>
@@ -138,7 +138,7 @@ export default function MyOrders() {
       {signedIn && !loading && !error && (
         <>
           <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-card p-4"><ShoppingBag className="mb-2 h-5 w-5 text-violet-300" /><p className="text-xs text-muted-foreground">إجمالي الطلبات</p><p className="mt-1 text-2xl font-black text-white">{orders.length}</p></div>
+            <div className="rounded-2xl border border-white/10 bg-card p-4"><ShoppingBag className="mb-2 h-5 w-5 text-[#d7b86f]" /><p className="text-xs text-muted-foreground">إجمالي الطلبات</p><p className="mt-1 text-2xl font-black text-white">{orders.length}</p></div>
             <div className="rounded-2xl border border-white/10 bg-card p-4"><Loader2 className="mb-2 h-5 w-5 text-amber-300" /><p className="text-xs text-muted-foreground">طلبات قيد المتابعة</p><p className="mt-1 text-2xl font-black text-white">{pendingCount}</p></div>
             <div className="col-span-2 rounded-2xl border border-white/10 bg-card p-4 sm:col-span-1"><PackageX className="mb-2 h-5 w-5 text-emerald-300" /><p className="text-xs text-muted-foreground">طلبات مكتملة</p><p className="mt-1 text-2xl font-black text-white">{completedCount}</p></div>
           </section>
@@ -146,8 +146,8 @@ export default function MyOrders() {
           {orders.length > 0 && (
             <section className="mb-4 flex flex-col gap-3 rounded-2xl border border-white/10 bg-card p-4 sm:flex-row">
               <label className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5">
-                <Search className="h-4 w-4 text-slate-500" />
-                <input value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث برقم الطلب أو اللعبة أو الباقة..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500" />
+                <Search className="h-4 w-4 text-[#8f836c]" />
+                <input value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث برقم الطلب أو اللعبة أو الباقة..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#8f836c]" />
               </label>
               <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="تصفية حسب حالة الطلب" className="rounded-xl border border-white/10 bg-[#11111b] px-3 py-2.5 text-sm text-white">
                 <option value="all">كل الحالات</option>
@@ -174,13 +174,13 @@ export default function MyOrders() {
                     {visibleOrders.map(order => (
                       <tr key={order.id} className="transition hover:bg-white/[.025]">
                         <td className="px-5 py-4 font-mono text-white">#{order.id}</td>
-                        <td className="px-5 py-4 text-slate-200">{order.product_name_snapshot || order.games?.name || '—'}</td>
-                        <td className="px-5 py-4 text-slate-200">{order.packages ? `${order.packages.amount} ${order.packages.name}` : order.product_category_snapshot || '—'}{order.product_region_snapshot ? ` • ${order.product_region_snapshot}` : ''}</td>
-                        <td className="px-5 py-4 font-mono text-slate-300">{order.customer_identifier}</td>
+                        <td className="px-5 py-4 text-[#d4c6a9]">{order.product_name_snapshot || order.games?.name || '—'}</td>
+                        <td className="px-5 py-4 text-[#d4c6a9]">{order.packages ? `${order.packages.amount} ${order.packages.name}` : order.product_category_snapshot || '—'}{order.product_region_snapshot ? ` • ${order.product_region_snapshot}` : ''}</td>
+                        <td className="px-5 py-4 font-mono text-[#c7baa0]">{order.customer_identifier}</td>
                         <td className="px-5 py-4 font-semibold text-white">{Number(order.total_amount || 0).toLocaleString('fr-FR')} {order.currency}</td>
-                        <td className="whitespace-nowrap px-5 py-4 text-slate-400">{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm')}</td>
+                        <td className="whitespace-nowrap px-5 py-4 text-[#a99b7e]">{format(new Date(order.created_at), 'dd/MM/yyyy HH:mm')}</td>
                         <td className="px-5 py-4"><span className={`whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-semibold ${statusClass(order.status)}`}>{statusLabels[order.status] || t(`myOrders.status.${order.status}`, order.status)}</span></td>
-                        <td className="px-5 py-4"><Link href={`/orders/${order.id}`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"><Eye className="h-3.5 w-3.5" /> التفاصيل</Link></td>
+                        <td className="px-5 py-4"><Link href={`/orders/${order.id}`} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#c6a15b]/20 bg-[#c6a15b]/10 px-3 py-2 text-xs font-bold text-[#e0c27b] hover:bg-[#c6a15b]/20"><Eye className="h-3.5 w-3.5" /> التفاصيل</Link></td>
                       </tr>
                     ))}
                   </tbody>
@@ -189,14 +189,14 @@ export default function MyOrders() {
               <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3">
                 <span className="text-xs text-muted-foreground">{filteredOrders.length} طلب مطابق</span>
                 <div className="flex items-center gap-2">
-                  <button aria-label="الصفحة السابقة" disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
-                  <span className="min-w-20 text-center text-xs text-slate-400">صفحة {page} من {pageCount}</span>
-                  <button aria-label="الصفحة التالية" disabled={page >= pageCount} onClick={() => setPage(value => Math.min(pageCount, value + 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+                  <button aria-label="الصفحة السابقة" disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border border-white/10 p-2 text-[#c7baa0] disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+                  <span className="min-w-20 text-center text-xs text-[#a99b7e]">صفحة {page} من {pageCount}</span>
+                  <button aria-label="الصفحة التالية" disabled={page >= pageCount} onClick={() => setPage(value => Math.min(pageCount, value + 1))} className="rounded-lg border border-white/10 p-2 text-[#c7baa0] disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
                 </div>
               </div>
             </div>
           )}
-          <p className="mt-4 text-xs leading-6 text-slate-500">تظهر هنا طلبات الحساب المسجّل دخوله فقط. إذا كان لديك استفسار عن طلب، احتفظ برقم الطلب عند التواصل مع المتجر.</p>
+          <p className="mt-4 text-xs leading-6 text-[#8f836c]">تظهر هنا طلبات الحساب المسجّل دخوله فقط. إذا كان لديك استفسار عن طلب، احتفظ برقم الطلب عند التواصل مع المتجر.</p>
         </>
       )}
     </div>
