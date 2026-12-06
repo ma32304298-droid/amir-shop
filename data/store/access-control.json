@@ -1,5 +1,3 @@
 {
-  "adminBlocked": null,
-  "lockdown": null,
-  "maintenance": null
+  "adminBlocked": false
 }

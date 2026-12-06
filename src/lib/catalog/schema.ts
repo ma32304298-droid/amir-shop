@@ -75,9 +75,9 @@ const productSchema = z.object({
 
 const storeSettingsSchema = z.object({
   storeName: z.string().min(1),
-  whatsappNumber: z.string().min(7),
-  currency: z.literal("IDR"),
-  locale: z.literal("id-ID"),
+  whatsappNumber: z.string().refine((value) => value.length === 0 || value.trim().length >= 7, { message: "Enter a WhatsApp number with at least 7 characters, or leave it blank to disable WhatsApp checkout." }),
+  currency: z.enum(["IDR", "MRU"]),
+  locale: z.enum(["id-ID", "ar"]),
   announcement: z.string().optional(),
   maintenanceMode: z.boolean(),
   maintenanceMessage: z.string().optional(),
