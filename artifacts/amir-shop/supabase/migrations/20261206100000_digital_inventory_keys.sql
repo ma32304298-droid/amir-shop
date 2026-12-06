@@ -20,7 +20,7 @@ create table if not exists public.digital_inventory_keys (
     check (
       (status = 'available' and order_id is null and sold_at is null)
       or (status = 'sold' and order_id is not null and sold_at is not null)
-      or status = 'void'
+      or (status = 'void' and order_id is null and sold_at is null)
     )
 );
 
@@ -35,6 +35,7 @@ create index if not exists digital_inventory_order_idx
 alter table public.digital_inventory_keys enable row level security;
 revoke all on public.digital_inventory_keys from anon, authenticated;
 grant select, insert, update, delete on public.digital_inventory_keys to authenticated;
+grant usage, select on sequence public.digital_inventory_keys_id_seq to authenticated;
 
 drop policy if exists "Admins manage digital inventory keys" on public.digital_inventory_keys;
 create policy "Admins manage digital inventory keys"
@@ -72,8 +73,8 @@ begin
     end if;
   end if;
 
-  if tg_op = 'UPDATE' and old.status = 'void' and new.status = 'available' then
-    raise exception 'Voided digital keys cannot be reactivated';
+  if tg_op = 'UPDATE' and old.status = 'void' and new.status is distinct from 'void' then
+    raise exception 'Voided digital keys cannot be reactivated or sold';
   end if;
 
   new.updated_at := now();
