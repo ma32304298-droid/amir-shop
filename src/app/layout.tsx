@@ -22,23 +22,24 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: `${APP_NAME} · Top Up Game via WhatsApp`,
+    default: `${APP_NAME} · متجر الشحن الرقمي الموريتاني`,
     template: `%s · ${APP_NAME}`,
   },
   description:
     "Top up Valorant, PUBG, Genshin Impact, Mobile Legends, dan game lain di Nexa Store. Pilih nominal, isi data akun, pesan langsung via WhatsApp.",
   keywords: [
-    "top up game",
-    "nexa store",
+    "شحن ألعاب",
+    "Amir Shop",
+    "موريتانيا",
     "valorant points",
     "pubg uc",
     "mobile legends diamonds",
     "top up murah",
   ],
   openGraph: {
-    title: `${APP_NAME} · Top Up Game via WhatsApp`,
+    title: `${APP_NAME} · شحن رقمي موريتاني`,
     description:
-      "Pilih game, pilih nominal, pesan via WhatsApp. Harga tampil adalah harga akhir.",
+      "متجر الشحن الرقمي الموريتاني — باقات ألعاب وخدمات رقمية.",
     siteName: APP_NAME,
     type: "website",
   },
@@ -79,7 +80,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground`}
         data-app-version={APP_VERSION}

@@ -1,10 +1,12 @@
 <div align="center">
 
-# 🎮 NEXA STORE
+# 🎮 AMIR SHOP
 
-**Top up game favorit, langsung lewat WhatsApp.**
+**متجر أمير الرقمي الموريتاني — شحن ألعاب وخدمات رقمية.**
 
-🌐 **Live**: <https://nexastoregame.vercel.app>
+🌐 **Project**: <https://github.com/ma32304298-droid/amir-shop>
+
+> This repository is currently based on the Amir Shop MIT codebase. Catalog, language, pricing, payment and production deployment are being adapted for Mauritania. The inherited Indonesian catalog/prices are not approved for live sales yet.
 
 A production-ready digital game top-up storefront with a multi-item cart,
 per-game account forms, admin & developer panels, total/route lockdown &
@@ -17,7 +19,7 @@ private **Telegram bot** for full remote control from the developer's pocket.
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-<img src="docs/screenshots/home-dark.png" alt="Nexa Store homepage (dark mode)" width="880">
+<img src="docs/screenshots/home-dark.png" alt="Amir Shop homepage (dark mode)" width="880">
 
 </div>
 
