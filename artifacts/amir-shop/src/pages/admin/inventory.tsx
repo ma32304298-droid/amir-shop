@@ -144,7 +144,13 @@ export default function AdminInventory() {
     }
   };
 
-  const fulfillOrder = async (orderId: number) => {
+  const fulfillOrder = async (orderId: number, quantity: number) => {
+    const confirmed = window.confirm(language === 'ar'
+      ? `سيتم تخصيص ${quantity} كودًا لهذا الطلب وتسليمه للعميل فورًا. هل تريد المتابعة؟`
+      : language === 'fr'
+        ? `Cela attribuera ${quantity} code(s) à cette commande et les livrera immédiatement. Continuer ?`
+        : `This will allocate ${quantity} code(s) and deliver them immediately. Continue?`);
+    if (!confirmed) return;
     setFulfillingId(orderId);
     try {
       const { data, error } = await supabase.rpc('admin_fulfill_digital_code_order', { p_order_id: orderId });
@@ -218,7 +224,7 @@ export default function AdminInventory() {
               <div className="space-y-3">
                 {orders.map(order => <div key={order.id} className="flex flex-col gap-3 rounded-xl border border-border bg-background/60 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0"><div className="font-bold text-foreground">#{order.id} · {order.product_name_snapshot || products.find(p => p.id === order.catalog_product_id)?.name || copy.product}</div><p className="mt-1 text-xs text-muted-foreground">{copy.product}: {order.quantity} · {order.status}</p></div>
-                  <button onClick={() => void fulfillOrder(order.id)} disabled={fulfillingId === order.id} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-4 py-2.5 text-xs font-black text-[#17130b] disabled:opacity-50">{fulfillingId === order.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />}{copy.fulfill}</button>
+                  <button onClick={() => void fulfillOrder(order.id, order.quantity)} disabled={fulfillingId === order.id} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-4 py-2.5 text-xs font-black text-[#17130b] disabled:opacity-50">{fulfillingId === order.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />}{copy.fulfill}</button>
                 </div>)}
               </div>}
           </div>
