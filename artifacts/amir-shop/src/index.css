@@ -61,48 +61,48 @@
 }
 
 :root, .dark {
-  --background: 240 20% 5%; /* #0a0a0f */
-  --foreground: 210 40% 98%; /* #f8fafc */
-  --border: 240 15% 15%;
-  --input: 240 15% 15%;
-  --ring: 262 83% 58%;
+  --background: 36 20% 4%; /* warm near-black */
+  --foreground: 40 30% 94%; /* warm ivory */
+  --border: 40 14% 17%;
+  --input: 40 14% 17%;
+  --ring: 43 55% 55%;
 
-  --card: 240 17% 8%; /* #111118 */
-  --card-foreground: 210 40% 98%;
-  --card-border: 240 15% 15%;
+  --card: 36 16% 7%; /* charcoal */
+  --card-foreground: 40 30% 94%;
+  --card-border: 40 14% 17%;
 
-  --popover: 240 17% 8%;
-  --popover-foreground: 210 40% 98%;
-  --popover-border: 240 15% 15%;
+  --popover: 36 16% 7%;
+  --popover-foreground: 40 30% 94%;
+  --popover-border: 40 14% 17%;
 
-  --primary: 262 83% 58%; /* #7c3aed */
-  --primary-foreground: 0 0% 100%;
-  --primary-border: 262 83% 48%;
+  --primary: 43 55% 55%; /* antique gold */
+  --primary-foreground: 36 25% 7%;
+  --primary-border: 43 55% 43%;
 
-  --secondary: 188 94% 43%; /* #06b6d4 */
-  --secondary-foreground: 0 0% 100%;
-  --secondary-border: 188 94% 33%;
+  --secondary: 38 28% 70%; /* champagne */
+  --secondary-foreground: 36 25% 7%;
+  --secondary-border: 38 28% 58%;
 
-  --muted: 240 10% 15%;
+  --muted: 36 12% 13%;
   --muted-foreground: 215 20% 65%;
-  --muted-border: 240 10% 20%;
+  --muted-border: 36 12% 20%;
 
-  --accent: 262 83% 20%;
-  --accent-foreground: 210 40% 98%;
-  --accent-border: 262 83% 30%;
+  --accent: 43 30% 18%;
+  --accent-foreground: 40 30% 94%;
+  --accent-border: 43 35% 30%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
   --destructive-border: 0 84% 50%;
 
-  --sidebar: 240 24% 7%; /* #0d0d15 */
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-border: 240 15% 15%;
-  --sidebar-primary: 262 83% 58%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 262 83% 20%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-ring: 262 83% 58%;
+  --sidebar: 36 18% 6%; /* warm charcoal */
+  --sidebar-foreground: 40 30% 94%;
+  --sidebar-border: 40 14% 17%;
+  --sidebar-primary: 43 55% 55%;
+  --sidebar-primary-foreground: 36 25% 7%;
+  --sidebar-accent: 43 30% 18%;
+  --sidebar-accent-foreground: 40 30% 94%;
+  --sidebar-ring: 43 55% 55%;
 
   --app-font-sans: 'Inter', sans-serif;
   --radius: 0.75rem;
@@ -169,4 +169,27 @@
     transform: translateY(-10vh) scale(1.5);
     opacity: 0;
   }
+}
+
+
+/* Premium digital marketplace: antique gold on warm charcoal */
+.marketplace-gold {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(198,161,91,.055), transparent 48%),
+    #080807;
+}
+.marketplace-hero-glow {
+  background:
+    radial-gradient(ellipse at 76% 48%, rgba(198,161,91,.13), transparent 34%),
+    radial-gradient(ellipse at 20% 82%, rgba(116,84,34,.10), transparent 40%),
+    linear-gradient(110deg, #090907 0%, #100f0b 48%, #090907 100%);
+}
+.marketplace-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(198,161,91,.25) transparent;
+}
+.marketplace-sidebar::-webkit-scrollbar { width: 5px; }
+.marketplace-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(198,161,91,.25);
 }
