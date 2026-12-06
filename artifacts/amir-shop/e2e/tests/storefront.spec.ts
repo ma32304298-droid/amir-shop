@@ -68,7 +68,7 @@ test('Arabic storefront loads and renders the mocked game catalog', async ({ pag
   await page.goto('/');
 
   await expect(page).toHaveTitle(/أمير شوب/);
-  await expect(page.getByRole('heading', { name: /اشحن عالمك/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /عالمك الرقمي/ })).toBeVisible();
   await expect(page.getByText(/متجر أمير الرقمي الموريتاني/).first()).toBeVisible();
   await expect(page.getByText('PUBG Mobile', { exact: true })).toBeVisible();
   await expect(page.getByText('Free Fire', { exact: true })).toBeVisible();
