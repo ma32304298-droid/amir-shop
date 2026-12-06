@@ -15,7 +15,7 @@ const categoryCards = [
   { title: 'شحن الألعاب', en: 'Game top-ups', fr: 'Recharge de jeux', subtitle: 'PUBG Mobile • Free Fire • eFootball • FC Mobile', image: 'catalog/game-memberships.svg', icon: Gamepad2, status: 'تصفح الألعاب', href: '#games', available: true },
   { title: 'اشتراكات الألعاب', en: 'Game subscriptions', fr: 'Abonnements jeux', subtitle: 'عضويات ومزايا الألعاب', image: 'catalog/game-memberships.svg', icon: Layers3, status: 'قريبًا', href: '/catalog?category=game_subscription', available: false },
   { title: 'اشتراكات التطبيقات', en: 'App subscriptions', fr: 'Abonnements apps', subtitle: 'خدمات وتطبيقات رقمية مختارة', image: 'catalog/app-subscriptions.svg', icon: Smartphone, status: 'قريبًا', href: '/catalog?category=app_subscription', available: false },
-  { title: 'أدوات الذكاء الاصطناعي', en: 'AI tools', fr: 'Outils IA', subtitle: 'أدوات إنتاجية واشتراكات معتمدة', image: 'catalog/app-subscriptions.svg', icon: Sparkles, status: 'قريبًا', href: '/catalog?category=ai_subscription', available: false },
+  { title: 'اشتراكات الذكاء الاصطناعي', en: 'AI subscriptions', fr: 'Abonnements IA', subtitle: 'أدوات إنتاجية واشتراكات معتمدة', image: 'catalog/app-subscriptions.svg', icon: Sparkles, status: 'قريبًا', href: '/catalog?category=ai_subscription', available: false },
   { title: 'بطاقات الهدايا والأكواد', en: 'Gift cards & codes', fr: 'Cartes cadeaux & codes', subtitle: 'أكواد رقمية حسب المنطقة', image: 'catalog/gift-cards.svg', icon: Gift, status: 'قريبًا', href: '/catalog?category=gift_card', available: false },
   { title: 'خدمات رقمية أخرى', en: 'More digital services', fr: 'Autres services numériques', subtitle: 'خدمات رقمية يتم التحقق منها', image: 'catalog/app-subscriptions.svg', icon: Zap, status: 'قريبًا', href: '/catalog?category=other', available: false },
 ];
@@ -203,7 +203,7 @@ export default function Home() {
                 <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-[10px] font-bold text-[#c8aa68]">{available ? status : copy.coming}<ArrowUpLeft className="h-3 w-3" /></span>
               </div>
             </motion.div>;
-            return available ? <a href={href} key={title}>{card}</a> : <div key={title} aria-label={label + ' — ' + copy.coming}>{card}</div>;
+            return available ? <a href={href} key={title}>{card}</a> : <Link href={href} key={title} aria-label={label + ' — ' + copy.coming}>{card}</Link>;
           })}
         </div>
       </section>
