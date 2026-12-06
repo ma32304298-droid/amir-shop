@@ -124,10 +124,6 @@ begin
     raise exception 'This order is not a digital-code product';
   end if;
 
-  if v_order.status not in ('paid', 'processing') then
-    raise exception 'The order must be paid before digital fulfillment';
-  end if;
-
   select d.status
     into v_delivery_status
     from public.order_deliveries d
@@ -146,6 +142,10 @@ begin
       'order_id', p_order_id,
       'key_count', v_existing
     );
+  end if;
+
+  if v_order.status not in ('paid', 'processing') then
+    raise exception 'The order must be paid before digital fulfillment';
   end if;
 
   v_required := greatest(coalesce(v_order.quantity, 1), 1);
