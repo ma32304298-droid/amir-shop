@@ -798,7 +798,7 @@ export function TrackView() {
         </nav>
 
         <h1 className="mt-6 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          {t("track.title")}<span className="text-primary">?</span>
+          {t("track.title")}
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
           {t("track.description")}

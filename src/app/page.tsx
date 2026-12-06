@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { NexaApp } from "@/components/store/nexa-app";
+import { AmirShopApp } from "@/components/store/amir-shop-app";
 import { resolveSiteGate } from "@/lib/auth/site-control";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 
@@ -28,5 +28,5 @@ export default async function Page() {
   if (gate.mode === "lockdown") redirect("/lockdown");
   if (gate.mode === "maintenance") redirect("/maintenance");
 
-  return <NexaApp />;
+  return <AmirShopApp />;
 }

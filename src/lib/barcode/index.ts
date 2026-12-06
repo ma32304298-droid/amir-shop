@@ -31,7 +31,7 @@ export function orderBarcodePayload(orderId: string): string {
 
 /**
  * Ambil ID Order dari hasil pemindaian apa pun: URL resi, teks mentah ID,
- * atau teks yang menempelkan ID di mana saja. Null bila bukan ID Order Nexa.
+ * atau teks yang menempelkan ID di mana saja. Null bila bukan ID Order Amir Shop.
  */
 export function extractOrderId(raw: string): string | null {
   if (!raw) return null;

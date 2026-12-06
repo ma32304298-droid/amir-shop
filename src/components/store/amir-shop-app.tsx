@@ -49,7 +49,7 @@ import { DevAi } from "@/components/developer/dev-ai";
 import { Button } from "@/components/ui/button";
 import { SectionBoundary } from "@/components/shared/section-boundary";
 
-export function NexaApp() {
+export function AmirShopApp() {
   const [queryClient] = useState(
     () =>
       new QueryClient({
