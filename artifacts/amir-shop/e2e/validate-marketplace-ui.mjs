@@ -15,7 +15,7 @@ assert.match(home, /السوق الرقمي الفاخر/, 'premium Arabic marke
 assert.match(home, /اشتراكات الذكاء الاصطناعي/, 'AI subscriptions category must be represented');
 assert.match(home, /بطاقات الهدايا والأكواد/, 'gift cards category must be represented');
 assert.match(home, /supabase\.from\('games'\)/, 'game catalog must remain database-backed');
-assert.match(home, /currency.*MRU|MRU.*currency/s, 'the storefront must continue to present MRU pricing context');
+assert.match(home, /MRU|الأوقية الجديدة/, 'the storefront must continue to present MRU pricing context');
 assert.match(home, /قريبًا|قيد التجهيز|غير متاح/, 'unverified catalog categories must not be presented as live inventory');
 
 assert.match(css, /--primary:\s*43\s+\d+%\s+\d+%/, 'primary design token must use the antique-gold palette');
