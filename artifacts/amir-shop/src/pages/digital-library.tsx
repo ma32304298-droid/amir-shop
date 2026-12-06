@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
-import { AlertCircle, BookOpen, Check, Copy, Loader2, PackageCheck, RefreshCw, Search, ShoppingBag } from 'lucide-react';
+import { AlertCircle, BookOpen, Check, CheckCircle2, Copy, Loader2, PackageCheck, RefreshCw, Search, ShoppingBag } from 'lucide-react';
 
 type LibraryDelivery = {
   id: number;
