@@ -24,3 +24,12 @@ assert.ok(promoteBody[1].includes('await persistReview()'),'Promotion must save 
 
 // Admin draft inventory must be searchable and filterable so a large private price list remains reviewable.
 for(const value of ['draftSearch','draftCategoryFilter','draftStateFilter','visibleDrafts','لا توجد مسودات تطابق البحث']) assert.ok(page.includes(value),'Admin draft list missing usability feature: '+value);
+
+// Search should be case-insensitive and include brand/package/category/source item ID.
+assert.ok(page.includes('draftSearch.trim().toLowerCase()'),'Search should normalize whitespace and case');
+assert.ok(page.includes('[d.brand,d.package_label,d.category,String(d.source_list_item)]'),'Search must cover the key inventory fields');
+// Category/state filters and result count must remain local and distinguish private drafts from promoted inactive products.
+assert.ok(page.includes("d.category===draftCategoryFilter"),'Category filter should match the selected category');
+assert.ok(page.includes("draftStateFilter==='promoted'?Boolean(d.public_product_id):!d.public_product_id"),'State filter should distinguish promoted items from private drafts');
+assert.ok(page.includes('visibleDrafts.length')&&page.includes('drafts.length'),'Show filtered and total result counts');
+assert.ok(page.includes('disabled={Boolean(d.public_product_id)}'),'Promoted products should not be re-reviewed as private drafts');
