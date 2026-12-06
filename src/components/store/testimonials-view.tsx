@@ -15,7 +15,7 @@ import {
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { usePublicTestimonialDetail, usePublicTestimonials } from "@/lib/queries";
 import type { PublicTestimonialSummary } from "@/lib/site-features/types";
-import { formatWib } from "@/lib/format/date";
+import { useLocale } from "@/components/locale-provider";
 import { cn } from "@/lib/utils";
 import { Images, MessageSquareHeart, Quote, Star } from "lucide-react";
 
@@ -27,6 +27,7 @@ import { Images, MessageSquareHeart, Quote, Star } from "lucide-react";
 
 export function TestimonialsView() {
   const { data, isPending, isError } = usePublicTestimonials(true);
+  const { t } = useLocale();
   const [openId, setOpenId] = useState<string | null>(null);
 
   const testimonials = data?.testimonials ?? [];
@@ -36,18 +37,17 @@ export function TestimonialsView() {
       <header className="mx-auto max-w-2xl text-center">
         <Badge variant="outline" className="gap-1.5 rounded-full px-3 py-1">
           <Quote aria-hidden="true" className="h-3 w-3 text-primary" />
-          Kata customer kami
+          {t("testimonials.badge")}
         </Badge>
         <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Testimoni Customer
+          {t("testimonials.title")}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Bukti nyata ulasan dan pesanan sukses — langsung dari layar HP customer.
-          Klik kartu untuk melihat semua foto buktinya.
+          {t("testimonials.description")}
         </p>
       </header>
 
-      <section aria-label="Daftar testimoni" className="mt-10">
+      <section aria-label={t("testimonials.title")} className="mt-10">
         {isPending ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }, (_, i) => (
@@ -65,15 +65,14 @@ export function TestimonialsView() {
         ) : isError ? (
           <div className="mx-auto max-w-md rounded-xl border border-dashed bg-card/40 p-10 text-center">
             <p className="text-sm text-muted-foreground">
-              Testimoni tidak dapat dimuat. Tarik ulang halaman sebentar lagi.
+              {t("testimonials.error")}
             </p>
           </div>
         ) : testimonials.length === 0 ? (
           <div className="mx-auto max-w-md rounded-xl border border-dashed bg-card/40 p-10 text-center">
             <MessageSquareHeart aria-hidden="true" className="mx-auto h-8 w-8 text-muted-foreground/40" />
             <p className="mt-3 text-sm text-muted-foreground">
-              Belum ada testimoni. Jadilah yang pertama melakukan pesanan — ulasanmu
-              bisa tampil di sini.
+              {t("testimonials.empty")}
             </p>
           </div>
         ) : (
@@ -90,6 +89,10 @@ export function TestimonialsView() {
   );
 }
 
+function formatMauritaniaDate(value: string, locale: "ar" | "en"): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-MR" : "en-MR", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nouakchott" }).format(new Date(value));
+}
+
 function TestimonialCard({
   t,
   index,
@@ -99,6 +102,7 @@ function TestimonialCard({
   index: number;
   onOpen: () => void;
 }) {
+  const { locale, t: translate } = useLocale();
   return (
     <motion.article
       initial={{ opacity: 0, y: 10 }}
@@ -108,7 +112,7 @@ function TestimonialCard({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`Buka testimoni ${t.title}`}
+        aria-label={`${translate("testimonials.open")}: ${t.title}`}
         className="group block w-full overflow-hidden rounded-xl border bg-card/50 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <div className="relative aspect-[4/3] bg-muted">
@@ -116,7 +120,7 @@ function TestimonialCard({
              
             <img
               src={t.thumbnail}
-              alt={`Bukti ${t.title}`}
+              alt={`${translate("testimonials.proof")}: ${t.title}`}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
             />
@@ -124,12 +128,12 @@ function TestimonialCard({
           {t.imageCount > 1 ? (
             <Badge className="absolute right-2 top-2 gap-1 bg-background/85 backdrop-blur">
               <Images aria-hidden="true" className="h-3 w-3" />
-              {t.imageCount} foto
+              {t.imageCount} {translate("testimonials.photos")}
             </Badge>
           ) : null}
         </div>
         <div className="space-y-2 p-4">
-          <div className="flex items-center gap-0.5" aria-label={`Rating ${t.rating} dari 5`}>
+          <div className="flex items-center gap-0.5" aria-label={`${translate("testimonials.rating")}: ${t.rating}/5`}>
             {Array.from({ length: 5 }, (_, i) => (
               <Star
                 key={i}
@@ -146,7 +150,7 @@ function TestimonialCard({
             {t.description}
           </p>
           <p className="text-[11px] text-muted-foreground/80">
-            {t.customerName ?? "عميل أمير شوب"} · {formatWib(new Date(t.createdAt))}
+            {t.customerName ?? translate("testimonials.customer")} · {formatMauritaniaDate(t.createdAt, locale)}
           </p>
         </div>
       </button>
@@ -156,6 +160,7 @@ function TestimonialCard({
 
 function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { data, isPending, isError } = usePublicTestimonialDetail(id);
+  const { locale, t } = useLocale();
   const [active, setActive] = useState(0);
   const [lastId, setLastId] = useState<string | null>(null);
   if (id !== lastId) {
@@ -179,7 +184,7 @@ function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose:
         ) : isError || !detail ? (
           <div className="py-8 text-center">
             <p className="text-sm text-muted-foreground">
-              Testimoni tidak ditemukan — mungkin sudah dihapus.
+              {t("testimonials.notFound")}
             </p>
           </div>
         ) : (
@@ -190,7 +195,7 @@ function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose:
                 <span className="min-w-0">{detail.title}</span>
               </DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="flex items-center gap-0.5" aria-label={`Rating ${detail.rating} dari 5`}>
+                <span className="flex items-center gap-0.5" aria-label={`${t("testimonials.rating")}: ${detail.rating}/5`}>
                   {Array.from({ length: 5 }, (_, i) => (
                     <Star
                       key={i}
@@ -205,10 +210,10 @@ function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose:
                   ))}
                 </span>
                 <span className="font-medium text-foreground/80">
-                  {detail.customerName ?? "عميل أمير شوب"}
+                  {detail.customerName ?? t("testimonials.customer")}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{formatWib(new Date(detail.createdAt))}</span>
+                <span>{formatMauritaniaDate(detail.createdAt, locale)}</span>
               </DialogDescription>
             </DialogHeader>
 
@@ -217,7 +222,7 @@ function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose:
                  
                 <img
                   src={mainImage}
-                  alt={`Foto bukti ${active + 1} dari ${images.length}`}
+                  alt={`${t("testimonials.photoAlt")} ${active + 1} / ${images.length}`}
                   className="max-h-[55dvh] w-full rounded-lg border object-contain bg-muted/50"
                 />
               ) : null}
@@ -229,7 +234,7 @@ function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose:
                       <button
                         key={`${i}-${img.slice(0, 24)}`}
                         type="button"
-                        aria-label={`Lihat foto ${i + 1}`}
+                        aria-label={`${t("testimonials.viewPhoto")} ${i + 1}`}
                         onClick={() => setActive(i)}
                         className={cn(
                           "shrink-0 overflow-hidden rounded-md border transition",

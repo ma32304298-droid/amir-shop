@@ -502,7 +502,7 @@ function WaybillTicket({
             ))}
           </ul>
           <p className="mt-3.5 flex items-baseline gap-2 border-t pt-3 text-sm font-semibold">
-            Total
+            {t("track.total")}
             <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
             <span className="font-mono tabular">{formatMru(order.total, locale)}</span>
           </p>
@@ -553,10 +553,11 @@ function WaybillTicket({
 /* ── spesimen keadaan kosong (sebelum melacak) ─────────────────────── */
 
 function SpecimenCaption({ figure, caption }: { figure: string; caption: string }) {
+  const { locale } = useLocale();
   return (
     <div aria-hidden="true" className="flex items-center gap-2.5">
       <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-        Fig. {figure} · {caption}
+        {locale === "ar" ? "شكل" : "Fig."} {figure} · {caption}
       </span>
       <span className="h-px flex-1 bg-border/80" />
     </div>
@@ -564,20 +565,21 @@ function SpecimenCaption({ figure, caption }: { figure: string; caption: string 
 }
 
 function SpecimenTicket() {
+  const { t } = useLocale();
   return (
     <div className="rounded-xl border border-dashed border-border bg-muted/25 p-4">
-      <SpecimenCaption figure="01" caption="Resi pesanan" />
+      <SpecimenCaption figure="01" caption={t("track.receipt")} />
       <div
         aria-hidden="true"
         className="relative mt-3.5 overflow-hidden rounded-lg border bg-card/60"
       >
         <div className="flex items-center justify-between border-b px-3.5 py-2">
           <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Resi
+            {t("track.receiptShort")}
           </span>
           <span className="flex items-center gap-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
-            Menunggu
+            {t("track.waiting")}
           </span>
         </div>
         <div className="px-3.5 py-3">
@@ -599,32 +601,32 @@ function SpecimenTicket() {
         <Seam compact />
         <div className="px-3.5 py-3">
           <p className="flex items-baseline gap-2 text-xs">
-            <span className="font-medium">86 Diamonds</span>
+            <span className="font-medium">PUBG Mobile UC</span>
             <span className="mb-0.5 flex-1 border-b border-dotted border-border" />
             <span className="font-mono text-[11px] tabular">— MRU</span>
           </p>
           <p className="mt-2.5 flex items-baseline gap-2 text-xs font-semibold">
-            Total
+            {t("track.total")}
             <span className="mb-0.5 flex-1 border-b border-dotted border-border" />
             <span className="font-mono text-[11px] tabular">— MRU</span>
           </p>
         </div>
         <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 font-display text-4xl font-bold uppercase tracking-[0.32em] text-foreground/[0.05]">
-          Contoh
+          {t("track.sample")}
         </span>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        Begitu ID-nya ketemu, resinya tercetak seperti ini — status, rincian,
-        dan riwayat dalam satu dokumen.
+        {t("track.sampleBody")}
       </p>
     </div>
   );
 }
 
 function SpecimenChat() {
+  const { t } = useLocale();
   return (
     <div className="flex flex-col rounded-xl border border-dashed border-border bg-muted/25 p-4">
-      <SpecimenCaption figure="02" caption="ID di chat WhatsApp" />
+      <SpecimenCaption figure="02" caption={t("track.chatId")} />
       <div aria-hidden="true" className="mt-3.5 flex justify-end">
         <div className="max-w-full rounded-2xl rounded-tr-md border border-wa/25 bg-wa/10 px-3.5 py-2.5">
           <p className="font-mono text-[11.5px] leading-relaxed text-foreground">

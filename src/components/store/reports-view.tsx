@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
+import { useLocale } from "@/components/locale-provider";
 import { track } from "@/lib/analytics/tracker";
 import { ArrowLeft, Bug, CheckCircle2, Flag, Lightbulb, Paperclip, Send, X } from "lucide-react";
 
@@ -31,6 +32,7 @@ const MAX_VIDEO_MB = 4;
 
 export function ReportsView() {
   const reducedMotion = useReducedMotion();
+  const { t } = useLocale();
   const [type, setType] = useState<"bug" | "feature" | "other">("bug");
   const [name, setName] = useState("");
   const [text, setText] = useState("");
@@ -56,12 +58,12 @@ export function ReportsView() {
     const isImage = f.type.startsWith("image/");
     const isVideo = f.type.startsWith("video/");
     if (!isImage && !isVideo) {
-      toast.error("Lampiran harus gambar atau video.");
+      toast.error(t("reports.uploadType"));
       return;
     }
     const limitMb = isImage ? MAX_IMAGE_MB : MAX_VIDEO_MB;
     if (f.size > limitMb * 1024 * 1024) {
-      toast.error(`Ukuran ${isImage ? "gambar" : "video"} maksimal ${limitMb} MB.`);
+      toast.error(t("reports.uploadSize"));
       return;
     }
     setFile(f);
@@ -69,7 +71,7 @@ export function ReportsView() {
 
   async function submit() {
     if (text.trim().length < 10) {
-      toast.error("Ceritakan lebih detail", { description: "Deskripsi minimal 10 karakter." });
+      toast.error(t("reports.tooShort"));
       return;
     }
     setSending(true);
@@ -83,12 +85,12 @@ export function ReportsView() {
       const res = await fetch("/api/reports", { method: "POST", body: form });
       const json = (await res.json()) as { ok: boolean; error?: { message: string } };
       if (!res.ok || !json.ok) {
-        throw new Error(json.error?.message ?? "Laporan gagal terkirim.");
+        throw new Error(t("reports.failed"));
       }
       track("report_submit");
       setDone(true);
-    } catch (e) {
-      toast.error("Laporan gagal terkirim", { description: (e as Error).message });
+    } catch {
+      toast.error(t("reports.failed"));
     } finally {
       setSending(false);
     }
@@ -106,7 +108,7 @@ export function ReportsView() {
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-          Beranda
+          {t("reports.back")}
         </RouteLink>
 
         <div className="mt-5 flex items-start gap-4">
@@ -114,10 +116,9 @@ export function ReportsView() {
             <Flag aria-hidden="true" className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Laporan</h1>
+            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{t("reports.title")}</h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Menemukan bug, punya ide fitur, atau pesan lain untuk store? Kirim di sini —
-              laporanmu langsung sampai ke admin beserta lampiran.
+              {t("reports.description")}
             </p>
           </div>
         </div>
@@ -130,10 +131,9 @@ export function ReportsView() {
             className="rounded-2xl border bg-card p-8 text-center shadow-card"
           >
             <CheckCircle2 aria-hidden="true" className="mx-auto h-12 w-12 text-emerald-600" />
-            <h2 className="mt-4 font-display text-lg font-semibold">Laporan terkirim!</h2>
+            <h2 className="mt-4 font-display text-lg font-semibold">{t("reports.sent")}</h2>
             <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
-              Terima kasih. Laporanmu sudah diteruskan ke admin. Bila kamu meninggalkan email
-              atau kontak di deskripsi, admin bisa membalas lewat sana.
+              {t("reports.sentBody")}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2.5">
               <Button
@@ -145,40 +145,40 @@ export function ReportsView() {
                   setName("");
                 }}
               >
-                Kirim laporan lain
+                {t("reports.sendAnother")}
               </Button>
               <Button asChild>
-                <RouteLink href="/games">Kembali belanja</RouteLink>
+                <RouteLink href="/games">{t("reports.backShop")}</RouteLink>
               </Button>
             </div>
           </section>
         ) : (
           <section aria-labelledby="report-form" className="rounded-2xl border bg-card p-6 shadow-card sm:p-8">
             <h2 id="report-form" className="font-display text-lg font-semibold">
-              Tulis laporan
+              {t("reports.title")}
             </h2>
 
             <div className="mt-6 space-y-6">
               <div className="space-y-2.5">
-                <Label>Jenis laporan</Label>
+                <Label>{t("reports.type")}</Label>
                 <RadioGroup
                   value={type}
                   onValueChange={(v) => setType(v as typeof type)}
                   className="grid gap-2.5 sm:grid-cols-3"
                 >
-                  {TYPES.map((t) => (
+                  {TYPES.map((typeOption) => (
                     <Label
-                      key={t.value}
-                      htmlFor={`report-type-${t.value}`}
+                      key={typeOption.value}
+                      htmlFor={`report-type-${typeOption.value}`}
                       className="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors has-[[data-state=checked]]:border-primary/50 has-[[data-state=checked]]:bg-primary/5"
                     >
-                      <RadioGroupItem id={`report-type-${t.value}`} value={t.value} className="mt-0.5" />
+                      <RadioGroupItem id={`report-type-${typeOption.value}`} value={typeOption.value} className="mt-0.5" />
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5 font-display text-sm font-semibold">
-                          <t.Icon aria-hidden="true" className="h-4 w-4 text-primary" />
-                          {t.label}
+                          <typeOption.Icon aria-hidden="true" className="h-4 w-4 text-primary" />
+                          {t(`reports.${typeOption.value}`)}
                         </span>
-                        <span className="mt-0.5 block text-xs text-muted-foreground">{t.desc}</span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">{t(`reports.${typeOption.value}Desc`)}</span>
                       </span>
                     </Label>
                   ))}
@@ -186,37 +186,31 @@ export function ReportsView() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="report-name">Nama kamu (opsional)</Label>
+                <Label htmlFor="report-name">{t("reports.name")}</Label>
                 <Input
                   id="report-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={40}
-                  placeholder="Agar admin tahu siapa yang mengirim"
+                  placeholder={t("reports.namePlaceholder")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="report-text">Deskripsi</Label>
+                <Label htmlFor="report-text">{t("reports.descriptionLabel")}</Label>
                 <Textarea
                   id="report-text"
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   rows={6}
                   maxLength={1500}
-                  placeholder={
-                    type === "bug"
-                      ? "Ceritakan bug-nya: apa yang kamu lakukan, apa yang terjadi, dan apa yang seharusnya terjadi…"
-                      : type === "feature"
-                        ? "Fitur apa yang kamu inginkan? Kenapa itu membantu?"
-                        : "Tulis pesanmu untuk admin…"
-                  }
+                  placeholder={t(type === "bug" ? "reports.bugPlaceholder" : type === "feature" ? "reports.featurePlaceholder" : "reports.otherPlaceholder")}
                 />
                 <p className="text-right text-xs text-muted-foreground">{text.length}/1500</p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="report-media">Lampiran (opsional)</Label>
+                <Label htmlFor="report-media">{t("reports.attachment")}</Label>
                 <input
                   ref={fileRef}
                   id="report-media"
@@ -231,7 +225,7 @@ export function ReportsView() {
                       /* object URL preview lokal, bukan aset Next */
                       <img
                         src={filePreview}
-                        alt="Preview lampiran"
+                        alt={t("reports.attachment")}
                         className="h-11 w-11 shrink-0 rounded-lg border object-cover"
                       />
                     ) : (
@@ -245,7 +239,7 @@ export function ReportsView() {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      aria-label="Hapus lampiran"
+                      aria-label={t("reports.remove")}
                       className="h-8 w-8 shrink-0 p-0"
                       onClick={() => {
                         setFile(null);
@@ -263,8 +257,7 @@ export function ReportsView() {
                   >
                     <Paperclip aria-hidden="true" className="h-5 w-5" />
                     <span>
-                      Sertakan tangkapan layar atau rekaman singkat — gamb. maks {MAX_IMAGE_MB} MB,
-                      video maks {MAX_VIDEO_MB} MB
+                      {t("reports.attachmentHint")}
                     </span>
                   </button>
                 )}
@@ -276,7 +269,7 @@ export function ReportsView() {
                 className="w-full gap-2 font-semibold sm:w-auto"
               >
                 <Send aria-hidden="true" className="h-4 w-4" />
-                {sending ? "Mengirim…" : "Kirim laporan"}
+                {sending ? t("reports.sending") : t("reports.send")}
               </Button>
             </div>
           </section>

@@ -20,15 +20,12 @@ import { useCatalog, type PublicCatalog } from "@/lib/queries";
 import type { Product } from "@/lib/catalog/types";
 import { ArrowLeft, ArrowRight, Coins, Search, SearchX } from "lucide-react";
 import { toast } from "sonner";
+import { useLocale } from "@/components/locale-provider";
 
 type OrderTarget = { product: Product; game: PublicCatalog["games"][number] } | null;
 type SortMode = "default" | "asc" | "desc";
 
-const SORT_LABEL: Record<SortMode, string> = {
-  default: "Urutan standar",
-  asc: "Harga terendah",
-  desc: "Harga tertinggi",
-};
+
 
 /** /games/[slug] — denomination selection for one game. */
 export function GameDetailView({ slug }: { slug: string }) {
@@ -37,6 +34,7 @@ export function GameDetailView({ slug }: { slug: string }) {
   const [sort, setSort] = useState<SortMode>("default");
   const [orderTarget, setOrderTarget] = useState<OrderTarget>(null);
   const reducedMotion = useReducedMotion();
+  const { t, locale } = useLocale();
 
   const game = useMemo(() => data?.games.find((g) => g.slug === slug) ?? null, [data, slug]);
 
@@ -61,7 +59,7 @@ export function GameDetailView({ slug }: { slug: string }) {
   if (isPending) {
     return (
       <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
-        <LoadingState label="Memuat produk…" className="min-h-[60vh]" />
+        <LoadingState label={t("gameDetail.loading")} className="min-h-[60vh]" />
       </main>
     );
   }
@@ -70,12 +68,12 @@ export function GameDetailView({ slug }: { slug: string }) {
     return (
       <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
         <ErrorState
-          title="Katalog tidak dapat dimuat"
-          description="Periksa koneksi kamu, lalu coba lagi."
+          title={t("gameDetail.error")}
+          description={t("games.errorBody")}
           className="min-h-[60vh]"
           action={
             <Button variant="outline" size="sm" onClick={() => refetch()}>
-              Coba lagi
+              {t("gameDetail.retry")}
             </Button>
           }
         />
@@ -89,13 +87,13 @@ export function GameDetailView({ slug }: { slug: string }) {
         <EmptyState
           className="min-h-[40vh]"
           icon={<Coins className="h-8 w-8" />}
-          title="Game tidak ditemukan"
-          description="Mungkin sudah dihapus atau alamatnya salah."
+          title={t("gameDetail.notFound")}
+          description={t("gameDetail.notFoundBody")}
           action={
             <Button variant="outline" size="sm" asChild>
               <RouteLink href="/games" className="gap-1.5">
                 <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-                Kembali ke katalog
+                {t("gameDetail.backGames")}
               </RouteLink>
             </Button>
           }
@@ -125,7 +123,7 @@ export function GameDetailView({ slug }: { slug: string }) {
               className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-              Semua game
+              {t("gameDetail.allGames")}
             </RouteLink>
           </motion.div>
 
@@ -148,11 +146,11 @@ export function GameDetailView({ slug }: { slug: string }) {
               </h1>
               {game.description ? (
                 <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                  {game.description}
+                  {game.slug.includes("pubg") ? t("game.pubg") : game.slug.includes("free-fire") ? t("game.freefire") : game.slug.includes("fc-mobile") ? t("game.fc") : game.slug.includes("efootball") ? t("game.efootball") : game.description}
                 </p>
               ) : null}
               <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
-                {game.productCount} nominal tersedia
+                {game.productCount} {t("gameDetail.packages")}
               </p>
             </motion.div>
           </div>
@@ -176,14 +174,14 @@ export function GameDetailView({ slug }: { slug: string }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari nominal…"
-              aria-label="Cari nominal"
+              placeholder={t("gameDetail.search")}
+              aria-label={t("gameDetail.searchLabel")}
               className="h-10 rounded-full border bg-card pl-9 pr-9 shadow-card transition-shadow duration-200 focus-visible:shadow-card-hover"
             />
             {query ? (
               <button
                 type="button"
-                aria-label="Hapus pencarian"
+                aria-label={t("gameDetail.clear")}
                 onClick={() => setQuery("")}
                 className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
@@ -194,16 +192,16 @@ export function GameDetailView({ slug }: { slug: string }) {
 
           <div className="flex items-center gap-2 sm:ml-auto">
             <span className="text-xs text-muted-foreground" role="status">
-              {products.length} nominal
+              {products.length} {t("gameDetail.packages")}
             </span>
             <Select value={sort} onValueChange={(v) => setSort(v as SortMode)}>
-              <SelectTrigger aria-label="Urutkan nominal" className="h-10 w-44 rounded-full border bg-card shadow-card">
-                <SelectValue>{SORT_LABEL[sort]}</SelectValue>
+              <SelectTrigger aria-label={t("gameDetail.sort")} className="h-10 w-44 rounded-full border bg-card shadow-card">
+                <SelectValue>{sort === "default" ? t("gameDetail.defaultSort") : sort === "asc" ? t("gameDetail.lowPrice") : t("gameDetail.highPrice")}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="default">Urutan standar</SelectItem>
-                <SelectItem value="asc">Harga terendah</SelectItem>
-                <SelectItem value="desc">Harga tertinggi</SelectItem>
+                <SelectItem value="default">{t("gameDetail.defaultSort")}</SelectItem>
+                <SelectItem value="asc">{t("gameDetail.lowPrice")}</SelectItem>
+                <SelectItem value="desc">{t("gameDetail.highPrice")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -214,22 +212,22 @@ export function GameDetailView({ slug }: { slug: string }) {
           <EmptyState
             className="mt-8"
             icon={<Coins className="h-8 w-8" />}
-            title={query ? "Tidak ada hasil" : "Belum ada nominal"}
+            title={query ? t("gameDetail.noResults") : t("gameDetail.noPackages")}
             description={
               query
-                ? `Tidak ada nominal yang cocok dengan "${query}".`
-                : "Nominal yang tersedia akan muncul di sini."
+                ? locale === "ar" ? `لا توجد باقات تطابق "${query}".` : `No packages match "${query}".`
+                : t("gameDetail.noPackagesBody")
             }
             action={
               query ? (
                 <Button variant="outline" size="sm" onClick={() => setQuery("")}>
                   <SearchX aria-hidden="true" className="mr-1.5 h-3.5 w-3.5" />
-                  Hapus pencarian
+                  {t("gameDetail.clear")}
                 </Button>
               ) : (
                 <Button variant="outline" size="sm" asChild>
                   <RouteLink href="/games" className="gap-1.5">
-                    Lihat game lain
+                    {t("gameDetail.otherGames")}
                     <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                   </RouteLink>
                 </Button>
@@ -250,8 +248,8 @@ export function GameDetailView({ slug }: { slug: string }) {
                 disabled={maintenance}
                 onOrder={(p) => {
                   if (maintenance) {
-                    toast.info("Pemesanan sedang ditutup", {
-                      description: data.store.maintenanceMessage || "Store dalam mode perbaikan.",
+                    toast.info(t("gameDetail.maintenance"), {
+                      description: data.store.maintenanceMessage || t("gameDetail.maintenance"),
                     });
                     return;
                   }
