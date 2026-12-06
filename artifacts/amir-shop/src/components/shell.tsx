@@ -28,9 +28,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const language = (i18n.resolvedLanguage || i18n.language || 'ar').split('-')[0];
   const isRTL = language === 'ar';
   const labels = language === 'en'
-    ? { categories: 'Browse categories', account: 'Your account', orders: 'My orders', admin: 'Administration', support: 'Customer support', soon: 'Coming soon', home: 'Marketplace', search: 'Search games, subscriptions, gift cards…', searchButton: 'Search' }
+    ? { categories: 'Browse categories', account: 'My account', orders: 'My orders', admin: 'Administration', support: 'Customer support', soon: 'Coming soon', home: 'Home', search: 'Search games, subscriptions, gift cards…', searchButton: 'Search' }
     : language === 'fr'
-      ? { categories: 'Parcourir les catégories', account: 'Votre compte', orders: 'Mes commandes', admin: 'Administration', support: 'Assistance client', soon: 'Bientôt', home: 'Marketplace', search: 'Rechercher jeux, abonnements, cartes…', searchButton: 'Rechercher' }
+      ? { categories: 'Parcourir les catégories', account: 'Mon compte', orders: 'Mes commandes', admin: 'Administration', support: 'Assistance client', soon: 'Bientôt', home: 'Accueil', search: 'Rechercher jeux, abonnements, cartes…', searchButton: 'Rechercher' }
       : { categories: 'تصفح الأقسام', account: 'حسابك', orders: 'طلباتي', admin: 'الإدارة', support: 'خدمة العملاء', soon: 'قريبًا', home: 'السوق الرقمي', search: 'ابحث عن لعبة أو اشتراك أو بطاقة…', searchButton: 'بحث' };
 
   useEffect(() => {
@@ -71,18 +71,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {categoryItems.map(({ key, href, icon: Icon, ar, en, fr, available }) => {
               const label = language === 'en' ? en : language === 'fr' ? fr : ar;
               const active = key === 'games' && location === '/';
-              return available ? (
+              return (
                 <Link key={key} href={href} onClick={() => setIsMobileMenuOpen(false)} className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition ${active ? 'border border-[#c6a15b]/25 bg-[#c6a15b]/10 text-[#f1d28c]' : 'text-[#b7ad9b] hover:bg-white/[.04] hover:text-[#f4e9d1]'}`}>
                   <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#dfbd73]' : 'text-[#82765f] group-hover:text-[#d5b36b]'}`} />
                   <span className="min-w-0 flex-1">{label}</span>
+                  {!available && <span className="rounded-full border border-white/[.07] px-1.5 py-0.5 text-[9px] text-[#a99a7d]">{labels.soon}</span>}
                   {active && <span className="h-1.5 w-1.5 rounded-full bg-[#d9b96e] shadow-[0_0_9px_#d9b96e]" />}
                 </Link>
-              ) : (
-                <div key={key} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] text-[#746d60]" aria-disabled="true" title={labels.soon}>
-                  <Icon className="h-4 w-4 shrink-0 text-[#76694e]" />
-                  <span className="min-w-0 flex-1">{label}</span>
-                  <span className="rounded-full border border-white/[.07] px-1.5 py-0.5 text-[9px]">{labels.soon}</span>
-                </div>
               );
             })}
           </div>
@@ -91,6 +86,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <section>
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-[#8f805f]">{language === 'en' ? 'Your space' : language === 'fr' ? 'Votre espace' : 'مساحتك'}</p>
           <div className="space-y-1.5">
+            <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><ShoppingBag className="h-4 w-4 text-[#82765f]" />{labels.home}</Link>
             <Link href="/orders" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><CreditCard className="h-4 w-4 text-[#82765f]" />{labels.orders}</Link>
             <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><UserRound className="h-4 w-4 text-[#82765f]" />{labels.account}</Link>
             <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold text-[#b7ad9b] transition hover:bg-white/[.04] hover:text-[#f4e9d1]"><LayoutDashboard className="h-4 w-4 text-[#82765f]" />{labels.admin}</Link>
@@ -122,7 +118,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="ms-auto flex items-center gap-2.5">
             <span className="hidden rounded-full border border-[#c6a15b]/20 bg-[#c6a15b]/[.07] px-3 py-2 text-[10px] font-bold tracking-wide text-[#d8bd82] sm:inline-flex">MRU · MURITANIA</span>
             <NotificationsCenter />
-            <button onClick={cycleLanguage} aria-label="Change language" className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#cfc4ac] transition hover:border-[#c6a15b]/40 hover:text-[#f4d995]"><Globe2 className="h-4 w-4 text-[#c6a15b]" /><span>{languageLabels[language] || 'العربية'}</span></button>
+            <button onClick={cycleLanguage} aria-label={languageLabels[language] || 'العربية'} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#cfc4ac] transition hover:border-[#c6a15b]/40 hover:text-[#f4d995]"><Globe2 className="h-4 w-4 text-[#c6a15b]" /><span>{languageLabels[language] || 'العربية'}</span></button>
             <Link href="/account" aria-label={labels.account} className="hidden rounded-xl border border-[#c6a15b]/20 bg-[#c6a15b]/[.08] p-2.5 text-[#d8bd82] transition hover:bg-[#c6a15b]/[.15] sm:inline-flex"><UserRound className="h-4 w-4" /></Link>
           </div>
         </div>
