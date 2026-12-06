@@ -145,45 +145,45 @@ export default function AccountPage() {
     <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 py-12">
       <div className="rounded-3xl border border-white/10 bg-card p-7 shadow-2xl">
         <div className="mb-7 flex flex-col items-center text-center">
-          <div className="mb-4 rounded-2xl border border-violet-400/20 bg-violet-500/10 p-4 text-violet-300"><UserRound className="h-8 w-8" /></div>
-          <p className="mb-2 text-[10px] font-bold tracking-[.25em] text-cyan-300">AMIR SHOP • ACCOUNT</p>
+          <div className="mb-4 rounded-2xl border border-[#c6a15b]/20 bg-[#c6a15b]/10 p-4 text-[#d7b86f]"><UserRound className="h-8 w-8" /></div>
+          <p className="mb-2 text-[10px] font-bold tracking-[.25em] text-[#d7b86f]">AMIR SHOP • ACCOUNT</p>
           <h1 className="text-2xl font-black text-white">{title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{description}</p>
         </div>
 
         {!recoveryMode && mode !== 'reset' && (
           <div className="mb-5 grid grid-cols-2 rounded-xl bg-background p-1">
-            <button type="button" onClick={() => setMode('login')} className={`rounded-lg py-2.5 text-sm font-semibold transition ${mode === 'login' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-white'}`}>تسجيل الدخول</button>
-            <button type="button" onClick={() => setMode('signup')} className={`rounded-lg py-2.5 text-sm font-semibold transition ${mode === 'signup' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-white'}`}>حساب جديد</button>
+            <button type="button" onClick={() => setMode('login')} className={`rounded-lg py-2.5 text-sm font-semibold transition ${mode === 'login' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-[#f4ead6]'}`}>تسجيل الدخول</button>
+            <button type="button" onClick={() => setMode('signup')} className={`rounded-lg py-2.5 text-sm font-semibold transition ${mode === 'signup' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-[#f4ead6]'}`}>حساب جديد</button>
           </div>
         )}
 
         <form onSubmit={submit} className="space-y-4">
           {!recoveryMode && (
             <label className="block text-sm font-medium text-white/80">البريد الإلكتروني
-              <span className="relative mt-2 block"><Mail className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-left text-white outline-none focus:border-violet-400/50" dir="ltr" placeholder="name@example.com" /></span>
+              <span className="relative mt-2 block"><Mail className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-left text-white outline-none focus:border-[#c6a15b]/50" dir="ltr" placeholder="name@example.com" /></span>
             </label>
           )}
           {(mode !== 'reset' || recoveryMode) && (
             <label className="block text-sm font-medium text-white/80">{recoveryMode ? 'كلمة المرور الجديدة' : 'كلمة المرور'}
-              <span className="relative mt-2 block"><LockKeyhole className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="password" minLength={8} autoComplete={recoveryMode || mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-white outline-none focus:border-violet-400/50" placeholder="8 أحرف على الأقل" /></span>
+              <span className="relative mt-2 block"><LockKeyhole className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="password" minLength={8} autoComplete={recoveryMode || mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-white outline-none focus:border-[#c6a15b]/50" placeholder="8 أحرف على الأقل" /></span>
             </label>
           )}
           {(mode === 'signup' || recoveryMode) && (
             <label className="block text-sm font-medium text-white/80">تأكيد كلمة المرور
-              <span className="relative mt-2 block"><LockKeyhole className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="password" minLength={8} autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-white outline-none focus:border-violet-400/50" /></span>
+              <span className="relative mt-2 block"><LockKeyhole className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="password" minLength={8} autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-white outline-none focus:border-[#c6a15b]/50" /></span>
             </label>
           )}
-          <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-violet-600 to-violet-500 py-3.5 font-bold text-white shadow-lg shadow-violet-950/30 transition hover:brightness-110 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[#c6a15b] to-[#b78b43] py-3.5 font-black text-[#17130b] shadow-lg shadow-violet-950/30 transition hover:brightness-110 disabled:opacity-60">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : recoveryMode || mode === 'reset' ? <KeyRound className="h-4 w-4" /> : mode === 'login' ? <LogIn className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
             {busy ? 'يرجى الانتظار...' : recoveryMode ? 'حفظ كلمة المرور الجديدة' : mode === 'reset' ? 'إرسال رابط الاستعادة' : mode === 'login' ? 'دخول' : 'إنشاء الحساب'}
           </button>
         </form>
 
-        {!recoveryMode && mode === 'login' && <button type="button" onClick={() => setMode('reset')} className="mt-4 w-full text-center text-sm text-cyan-300 hover:text-cyan-200">نسيت كلمة المرور؟</button>}
-        {!recoveryMode && mode === 'reset' && <button type="button" onClick={() => setMode('login')} className="mt-4 w-full text-center text-sm text-cyan-300 hover:text-cyan-200">العودة لتسجيل الدخول</button>}
+        {!recoveryMode && mode === 'login' && <button type="button" onClick={() => setMode('reset')} className="mt-4 w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">نسيت كلمة المرور؟</button>}
+        {!recoveryMode && mode === 'reset' && <button type="button" onClick={() => setMode('login')} className="mt-4 w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">العودة لتسجيل الدخول</button>}
         {!recoveryMode && mode !== 'reset' && <Link href="/admin/bootstrap" className="mt-5 block text-center text-xs text-muted-foreground hover:text-primary">إعداد المشرف الأول (للمالك فقط)</Link>}
-        <Link href="/" className="mt-5 block text-center text-sm text-muted-foreground hover:text-white">العودة للمتجر</Link>
+        <Link href="/" className="mt-5 block text-center text-sm text-muted-foreground hover:text-[#f4ead6]">العودة للمتجر</Link>
       </div>
     </div>
   );
