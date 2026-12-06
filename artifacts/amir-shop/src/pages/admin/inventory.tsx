@@ -115,10 +115,10 @@ export default function AdminInventory() {
   const importCodes = async () => {
     const productId = Number(selectedProduct);
     const codes = codesText.split(/\r?\n/).map(code => code.trim()).filter(Boolean);
-    if (!productId) return toast.error(copy.selectError);
-    if (!codes.length) return toast.error(copy.codesError);
-    if (codes.length > 500) return toast.error(copy.limitError);
-    if (new Set(codes).size !== codes.length) return toast.error(copy.duplicateError);
+    if (!productId) { toast.error(copy.selectError); return; }
+    if (!codes.length) { toast.error(copy.codesError); return; }
+    if (codes.length > 500) { toast.error(copy.limitError); return; }
+    if (new Set(codes).size !== codes.length) { toast.error(copy.duplicateError); return; }
 
     setImporting(true);
     try {
