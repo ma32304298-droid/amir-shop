@@ -146,7 +146,7 @@ function TestimonialCard({
             {t.description}
           </p>
           <p className="text-[11px] text-muted-foreground/80">
-            {t.customerName ?? "Customer Nexa Store"} · {formatWib(new Date(t.createdAt))}
+            {t.customerName ?? "عميل أمير شوب"} · {formatWib(new Date(t.createdAt))}
           </p>
         </div>
       </button>
@@ -205,7 +205,7 @@ function TestimonialGalleryDialog({ id, onClose }: { id: string | null; onClose:
                   ))}
                 </span>
                 <span className="font-medium text-foreground/80">
-                  {detail.customerName ?? "Customer Nexa Store"}
+                  {detail.customerName ?? "عميل أمير شوب"}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{formatWib(new Date(detail.createdAt))}</span>

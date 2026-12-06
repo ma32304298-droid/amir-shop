@@ -138,7 +138,7 @@ export function LoginView({ onAuthenticated }: { onAuthenticated: (role: Role) =
 
         <div className="relative flex shrink-0 items-center gap-2.5">
           <BrandMark size={32} />
-          <span className="font-display text-base font-semibold uppercase tracking-tight">Nexa Store</span>
+          <span className="font-display text-base font-semibold uppercase tracking-tight">Amir Shop</span>
         </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col justify-center py-5">
@@ -317,12 +317,12 @@ export function LoginView({ onAuthenticated }: { onAuthenticated: (role: Role) =
         >
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
             <BrandMark size={32} />
-            <span className="font-display text-base font-semibold uppercase tracking-tight">Nexa Store</span>
+            <span className="font-display text-base font-semibold uppercase tracking-tight">Amir Shop</span>
           </div>
 
           <h1 className="font-display text-2xl font-bold tracking-tight">Masuk ke dashboard</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Halaman khusus pengelola Nexa Store.
+            لوحة خاصة بإدارة أمير شوب.
           </p>
 
           <form

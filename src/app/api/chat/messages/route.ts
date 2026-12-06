@@ -24,7 +24,7 @@ export const maxDuration = 30;
  * Instant delivery rides WebSocket when available; this endpoint is the
  * always-works fallback (and the write path for user messages).
  *
- * v1.14.0: pesan pengunjung dijawab OTOMATIS oleh Nexa Bot (AI lokal,
+ * v1.14.0: pesan pengunjung dijawab OTOMATIS oleh مساعد أمير الذكي (AI lokal,
  * @nlpjs/basic) selama saklar nexaBot.autoReply aktif di data store. Mode AI
  * dimatikan → hanya developer/admin yang menjawab (balasan tetap ke Telegram).
  */
@@ -91,7 +91,7 @@ function prune(conversations: ChatConversation[]): ChatConversation[] {
   }));
 }
 
-/** Tambahkan balasan Nexa Bot ke percakapan (commit terpisah agar preview
+/** Tambahkan balasan مساعد أمير الذكي ke percakapan (commit terpisah agar preview
  *  notifikasi pemilik tetap menampilkan pesan PENGGUNA, bukan jawaban bot). */
 async function appendBotMessage(conversationId: string, text: string): Promise<ChatMessage | null> {
   let appended: ChatMessage | null = null;
@@ -306,7 +306,7 @@ export async function POST(req: NextRequest) {
       } else {
         // v1.8.0: after() menjamin notifikasi dieksekusi setelah respons —
         // `void` biasa bisa ter-freeze runtime serverless sebelum terkirim.
-        // v1.14.0: sertakan cuplikan jawaban Nexa Bot bila AI ikut menjawab.
+        // v1.14.0: sertakan cuplikan jawaban مساعد أمير الذكي bila AI ikut menjawab.
         after(() =>
           sendOwnerChatNotification(
             conversation,
@@ -317,7 +317,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // v1.14.0: Nexa Bot menjawab otomatis (mode AI aktif). Kegagalan bot
+    // v1.14.0: مساعد أمير الذكي menjawab otomatis (mode AI aktif). Kegagalan bot
     // TIDAK pernah menggagalkan pesan pengunjung.
     let botMessage: ChatMessage | null = null;
     const botActions: AgentAction[] = [];
@@ -368,7 +368,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // v1.21.0: balasan Nexa Bot → push notification ke perangkat pengunjung.
+    // v1.21.0: balasan مساعد أمير الذكي → push notification ke perangkat pengunjung.
     // Service worker melewati notifikasi bila tab toko sedang terlihat
     // (balasan sudah tampil di layar — notifikasi hanya saat pergi/ditutup).
     if (botMessage) {

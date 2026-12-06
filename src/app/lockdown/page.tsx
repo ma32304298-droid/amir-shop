@@ -142,7 +142,7 @@ export default async function LockdownPage() {
         ) : null}
 
         <p className="mt-10 text-[11px] text-[oklch(0.55_0.03_25)]">
-          Nexa Store · akses ditutup sementara oleh pengelola
+          Amir Shop · akses ditutup sementara oleh pengelola
         </p>
       </div>
     </main>

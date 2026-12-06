@@ -649,7 +649,7 @@ function OrderSuccessBlock({
       </div>
       <p className="max-w-[42ch] text-[11px] leading-relaxed text-muted-foreground/80">
         Pindai barcode-nya dengan Google Lens atau kamera mana pun — resi
-        pesanan ini langsung terbuka di Nexa Store.
+        pesanan ini langsung terbuka di Amir Shop.
       </p>
     </div>
   );

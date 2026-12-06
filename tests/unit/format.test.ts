@@ -1,7 +1,7 @@
 import { test, expect } from "bun:test";
 import { formatIdr, parseIdrInput } from "@/lib/format/idr";
 import { toWaDigits, displayPhone } from "@/lib/format/phone";
-import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
+import { buildWhatsAppUrl, buildOptionalWhatsAppUrl } from "@/lib/whatsapp/url";
 
 test("formatIdr formats integer rupiah with id-ID", () => {
   expect(formatIdr(56000)).toBe("Rp56.000");
@@ -58,4 +58,14 @@ test("buildWhatsAppUrl encodes line breaks and unicode safely", () => {
 test("buildWhatsAppUrl throws for invalid destination", () => {
   expect(() => buildWhatsAppUrl("", "x")).toThrow();
   expect(() => buildWhatsAppUrl("12", "x")).toThrow();
+});
+
+test("buildOptionalWhatsAppUrl safely disables checkout when the store number is blank", () => {
+  expect(buildOptionalWhatsAppUrl("", "hello")).toBeNull();
+  expect(buildOptionalWhatsAppUrl("   ", "hello")).toBeNull();
+  expect(buildOptionalWhatsAppUrl(undefined, "hello")).toBeNull();
+  expect(buildOptionalWhatsAppUrl("1234567", "hello")).toBeNull();
+  expect(buildOptionalWhatsAppUrl("+62 888-6567-888", "hello")).toBe(
+    "https://wa.me/628886567888?text=hello"
+  );
 });

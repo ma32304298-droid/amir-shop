@@ -62,7 +62,7 @@ export function DevChat() {
       {
         onSuccess: () => {
           toast.success(
-            enabled ? "Nexa Bot aktif — obrolan dijawab AI" : "Mode manual — hanya kamu yang menjawab",
+            enabled ? "مساعد أمير الذكي aktif — obrolan dijawab AI" : "Mode manual — hanya kamu yang menjawab",
             { description: enabled ? "Balasan otomatis dari model lokal NEXA STORE." : "Pengunjung menunggu balasan admin/developer." }
           );
         },
@@ -154,11 +154,11 @@ export function DevChat() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {/* v1.14.0: saklar mode jawab — Nexa Bot (AI lokal) vs manual. */}
+          {/* v1.14.0: saklar mode jawab — مساعد أمير الذكي (AI lokal) vs manual. */}
           <div className="flex items-center gap-2.5 rounded-lg border bg-card/60 px-3 py-2">
             <Bot aria-hidden="true" className={cn("h-4 w-4", aiAutoReply ? "text-primary" : "text-muted-foreground")} />
             <div className="min-w-0">
-              <p className="text-xs font-semibold leading-tight">Nexa Bot</p>
+              <p className="text-xs font-semibold leading-tight">مساعد أمير الذكي</p>
               <p className="text-[10px] leading-tight text-muted-foreground">
                 {aiAutoReply ? "AI menjawab otomatis" : "manual — kamu menjawab"}
               </p>
@@ -167,7 +167,7 @@ export function DevChat() {
               checked={aiAutoReply}
               onCheckedChange={toggleAi}
               disabled={mutation.isPending}
-              aria-label={aiAutoReply ? "Matikan jawaban otomatis Nexa Bot" : "Nyalakan jawaban otomatis Nexa Bot"}
+              aria-label={aiAutoReply ? "Matikan jawaban otomatis مساعد أمير الذكي" : "Nyalakan jawaban otomatis مساعد أمير الذكي"}
             />
           </div>
           {conversations.length > 0 ? (
@@ -240,7 +240,7 @@ export function DevChat() {
                       ) : null}
                     </span>
                     <span className={cn("truncate text-xs", c.unreadByOwner > 0 ? "font-medium text-foreground/80" : "text-muted-foreground")}>
-                      {c.lastFrom === "owner" ? "Kamu: " : c.lastFrom === "bot" ? "Nexa Bot: " : ""}
+                      {c.lastFrom === "owner" ? "Kamu: " : c.lastFrom === "bot" ? "مساعد أمير الذكي: " : ""}
                       {c.lastText || "(kosong)"}
                     </span>
                     <span className="text-[10px] text-muted-foreground/70">
@@ -291,7 +291,7 @@ export function DevChat() {
                       {m.from === "bot" ? (
                         <p className="mb-1 flex items-center gap-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-primary/80">
                           <Bot aria-hidden="true" className="h-3 w-3" />
-                          Nexa Bot
+                          مساعد أمير الذكي
                         </p>
                       ) : null}
                       {/* v1.18.0: jawaban bot berformat markdown — dirender rapi. */}

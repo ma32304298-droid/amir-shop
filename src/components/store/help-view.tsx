@@ -8,7 +8,7 @@ import { Reveal } from "@/components/shared/reveal";
 import { FaqLedger } from "./faq-ledger";
 import { displayPhone } from "@/lib/format/phone";
 import { formatIdr } from "@/lib/format/idr";
-import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
+import { buildOptionalWhatsAppUrl } from "@/lib/whatsapp/url";
 import { ArrowLeft, LifeBuoy, MessageCircle } from "lucide-react";
 
 /** Help / FAQ — real answers only, derived from actual store configuration. */
@@ -16,6 +16,7 @@ export function HelpView() {
   const { data } = useCatalog();
   const reducedMotion = useReducedMotion();
   const store = data?.store;
+  const supportUrl = buildOptionalWhatsAppUrl(store?.whatsappNumber, "Halo, saya mau tanya soal top up game.");
   const minPrice = data && data.products.length > 0 ? Math.min(...data.products.map((p) => p.priceIdr)) : null;
   const maxPrice = data && data.products.length > 0 ? Math.max(...data.products.map((p) => p.priceIdr)) : null;
 
@@ -110,10 +111,10 @@ export function HelpView() {
             .
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
-            {store ? (
+            {supportUrl ? (
               <Button className="gap-2 bg-wa font-semibold text-wa-foreground hover:bg-wa/90" asChild>
                 <a
-                  href={buildWhatsAppUrl(store.whatsappNumber, "Halo, saya mau tanya soal top up game.")}
+                  href={supportUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

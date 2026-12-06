@@ -5,6 +5,8 @@ import { updateFeature } from "@/lib/site-features/store";
 import { conversationIdForToken } from "@/lib/site-features/store";
 import { generateOrderReference } from "@/lib/cart/message";
 import { sendOwnerOrderNotification } from "@/lib/telegram-notify";
+import { getRepository } from "@/lib/catalog/repo";
+import { isCurrencyAlignedProduct } from "@/lib/catalog/public-visibility";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -88,6 +90,23 @@ export async function POST(req: NextRequest) {
     return jsonError(400, "validation", "Data pesanan tidak valid.");
   }
   const input = parsed.data;
+  // Fail closed: never create an order when checkout is not configured or the
+  // active catalog has no packages priced in the store currency.
+  try {
+    const { repo } = getRepository(true);
+    const { snapshot } = await repo.readSnapshot();
+    if (!snapshot.settings.whatsappNumber.trim()) {
+      return jsonError(409, "checkout.disabled", "الطلب غير متاح حاليًا؛ لم يتم تفعيل وسيلة التواصل مع المتجر بعد.");
+    }
+    const hasPricedPackages = snapshot.products.some((p) =>
+      isCurrencyAlignedProduct(p, snapshot.settings.currency)
+    );
+    if (!hasPricedPackages) {
+      return jsonError(409, "catalog.unavailable", "لا توجد باقات معتمدة بعملة المتجر حاليًا.");
+    }
+  } catch {
+    return jsonError(503, "catalog.unavailable", "تعذر التحقق من كتالوج المتجر. حاول لاحقًا.");
+  }
   const id = input.reference ?? generateOrderReference();
   const now = new Date().toISOString();
 

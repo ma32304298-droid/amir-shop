@@ -15,7 +15,7 @@ import { LoadingState, EmptyState, ErrorState } from "@/components/shared/state-
 import { FaqLedger } from "./faq-ledger";
 import { useCatalog, type PublicCatalog } from "@/lib/queries";
 import type { Product } from "@/lib/catalog/types";
-import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
+import { buildOptionalWhatsAppUrl } from "@/lib/whatsapp/url";
 import {
   ArrowRight,
   BadgeCheck,
@@ -29,76 +29,13 @@ import {
   UserRoundX,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useLocale } from "@/components/locale-provider";
 
 type OrderTarget = { product: Product; game: PublicCatalog["games"][number] } | null;
 
-const HOW_STEPS = [
-  {
-    title: "Pilih nominal",
-    body: "Tekan kartu produk untuk pesan langsung, atau tekan Tambah untuk mengumpulkan beberapa produk sekaligus.",
-  },
-  {
-    title: "Isi data akun",
-    body: "Masukkan User ID atau data lain yang diminta. Setiap item di keranjang punya data akunnya sendiri.",
-  },
-  {
-    title: "Kirim via WhatsApp",
-    body: "Pesan pesanan tersusun otomatis dalam satu chat. Tinggal kirim, admin akan konfirmasi pembayaran.",
-  },
-] as const;
-
-const WHY_ITEMS = [
-  {
-    Icon: Banknote,
-    title: "Harga tampil, harga akhir",
-    body: "Tidak ada biaya tambahan di tengah proses. Yang tampil di kartu produk itulah yang dibayar.",
-  },
-  {
-    Icon: UserRoundX,
-    title: "Tanpa registrasi",
-    body: "Tidak perlu bikin akun. Pesanan dikirim langsung dari WhatsApp kamu.",
-  },
-  {
-    Icon: BadgeCheck,
-    title: "Dikonfirmasi admin",
-    body: "Setiap pesanan dicek manual oleh admin sebelum diproses, bukan oleh bot.",
-  },
-  {
-    Icon: ShieldCheck,
-    title: "Data akun dipakai seperlunya",
-    body: "Data akun hanya dipakai untuk memproses pesanan kamu, tidak untuk lainnya.",
-  },
-] as const;
-
-const FAQ_ITEMS = [
-  {
-    q: "Bisa pesan beberapa produk sekaligus?",
-    a: "Bisa. Tekan Tambah pada produk yang diinginkan — keranjang menampung maksimal 5 item, dan semua pesanan terkirim dalam satu chat WhatsApp.",
-  },
-  {
-    q: "Apakah harus daftar akun dulu?",
-    a: "Tidak. Pilih nominal, isi data akun game, lalu kirim pesanan lewat WhatsApp.",
-  },
-  {
-    q: "Harga di halaman sudah final?",
-    a: "Ya. Harga yang tampil sudah dikonfirmasi admin. Kalau ada perubahan, admin memberi tahu sebelum pembayaran.",
-  },
-  {
-    q: "Data apa yang perlu disiapkan?",
-    a: "Tergantung game: User ID, Riot ID, atau UID. Kolom yang perlu diisi muncul otomatis saat memesan.",
-  },
-  {
-    q: "Berapa lama pesanan diproses?",
-    a: "Setelah pesan WhatsApp terkirim, admin konfirmasi ketersediaan dan pembayaran, lalu top up diproses. Proses mengikuti jam operasional store.",
-  },
-  {
-    q: "Bagaimana pembayarannya?",
-    a: "Metode pembayaran dikonfirmasi admin lewat WhatsApp setelah pesanan kamu terkirim.",
-  },
-] as const;
-
 export function HomeView() {
   const { data, isPending, isError, refetch } = useCatalog();
+  const { t } = useLocale();
   const reducedMotion = useReducedMotion();
   const [orderTarget, setOrderTarget] = useState<OrderTarget>(null);
 
@@ -157,6 +94,19 @@ export function HomeView() {
   const maintenance = store.maintenanceMode;
   // One real product carries the whole how-it-works story (Fig. 01 → 03).
   const demo = derived.featured[0] ?? null;
+  const supportWhatsAppUrl = buildOptionalWhatsAppUrl(store.whatsappNumber, "Halo, saya mau tanya soal top up game.");
+  const howSteps = [
+    { title: t("home.step1"), body: t("home.step1Body") },
+    { title: t("home.step2"), body: t("home.step2Body") },
+    { title: t("home.step3"), body: t("home.step3Body") },
+  ];
+  const faqItems = [1, 2, 3, 4, 5, 6].map((i) => ({ q: t(`home.faq${i}q`), a: t(`home.faq${i}a`) }));
+  const whyItems = [
+    { Icon: Banknote, title: t("home.whyPrice"), body: t("home.whyPriceBody") },
+    { Icon: UserRoundX, title: t("home.whyNoAccount"), body: t("home.whyNoAccountBody") },
+    { Icon: BadgeCheck, title: t("home.whyReview"), body: t("home.whyReviewBody") },
+    { Icon: ShieldCheck, title: t("home.whyPrivacy"), body: t("home.whyPrivacyBody") },
+  ];
 
   return (
     <main id="main">
@@ -196,7 +146,7 @@ export function HomeView() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
               </span>
-              Store aktif
+              {t("home.active")}
             </motion.p>
 
             <motion.h1
@@ -206,8 +156,7 @@ export function HomeView() {
               transition={{ duration: 0.3, delay: 0.05, ease: "easeOut" }}
               className="font-display text-balance text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl"
             >
-              Top up game, langsung lewat{" "}
-              <span className="text-primary">WhatsApp</span>.
+              {t("home.title")}
             </motion.h1>
 
             <motion.p
@@ -216,8 +165,7 @@ export function HomeView() {
               transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" }}
               className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base"
             >
-              Pilih game, pilih nominal, kirim pesanan. Harga yang tampil
-              adalah harga akhir.
+              {t("home.subtitle")}
             </motion.p>
 
             <motion.div
@@ -229,7 +177,7 @@ export function HomeView() {
               <Button size="lg" className="gap-2 font-semibold" asChild>
                 <RouteLink href="/games">
                   <Gamepad2 aria-hidden="true" className="h-4 w-4" />
-                  Lihat game
+                  {t("home.browse")}
                 </RouteLink>
               </Button>
               <Button size="lg" variant="outline" asChild>
@@ -317,7 +265,7 @@ export function HomeView() {
             action={
               <Button variant="ghost" size="sm" className="gap-1.5 text-primary" asChild>
                 <RouteLink href="/games">
-                  Semua game
+                  {t("home.allGames")}
                   <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </RouteLink>
               </Button>
@@ -343,12 +291,12 @@ export function HomeView() {
         <section aria-labelledby="picks-heading" className="section-line py-10 sm:py-12">
           <SectionHeader
             id="picks-heading"
-            kicker="Nominal"
-            title="Pilihan nominal"
+            kicker={t("home.packages")}
+            title={t("home.packagesTitle")}
             action={
               <Button variant="ghost" size="sm" className="gap-1.5 text-primary" asChild>
                 <RouteLink href="/games">
-                  Lihat semua
+                  {t("home.allPackages")}
                   <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </RouteLink>
               </Button>
@@ -388,9 +336,9 @@ export function HomeView() {
 
         {/* How ordering works — an order rail with live specimens, not card boxes. */}
         <section id="cara-pesan" aria-labelledby="how-heading" className="section-line scroll-mt-24 py-10 sm:py-12">
-          <SectionHeader id="how-heading" kicker="Cara pesan" title="Tiga langkah, selesai." />
+          <SectionHeader id="how-heading" kicker={t("home.how")} title={t("home.howTitle")} />
           <ol className="mt-8 grid gap-10 md:mt-10 md:grid-cols-3 md:gap-8 lg:gap-10">
-            {HOW_STEPS.map((item, i) => (
+            {howSteps.map((item, i) => (
               <motion.li
                 key={item.title}
                 initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -400,7 +348,7 @@ export function HomeView() {
                 className="relative pl-7 md:pl-0"
               >
                 {/* Mobile rail — a vertical hairline threading the nodes. */}
-                {i < HOW_STEPS.length - 1 ? (
+                {i < howSteps.length - 1 ? (
                   <span
                     aria-hidden="true"
                     className="absolute bottom-[-2.5rem] left-[5px] top-3 w-px bg-border md:hidden"
@@ -443,16 +391,14 @@ export function HomeView() {
           <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Reveal>
-                <SectionHeader id="why-heading" kicker="Kenapa Nexa" title="Pesan tanpa drama." />
+                <SectionHeader id="why-heading" kicker={t("home.why")} title={t("home.whyTitle")} />
                 <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                  Empat kepastian yang dipegang di setiap pesanan — bukan sekadar tulisan
-                  di halaman depan. Kalau ada yang tidak sesuai, kirim laporan; admin
-                  membacanya satu per satu.
+                  {t("home.whyBody")}
                 </p>
                 <div className="mt-5">
                   <Button variant="ghost" size="sm" className="-ml-2.5 gap-1.5 text-primary" asChild>
                     <RouteLink href="/reports">
-                      Kirim laporan
+                      {t("home.report")}
                       <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                     </RouteLink>
                   </Button>
@@ -461,7 +407,7 @@ export function HomeView() {
             </div>
             <div>
               <ul>
-                {WHY_ITEMS.map(({ Icon, title, body }, i) => (
+                {whyItems.map(({ Icon, title, body }, i) => (
                   <motion.li
                     key={title}
                     initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -489,7 +435,7 @@ export function HomeView() {
               <Reveal delay={0.1}>
                 <div className="flex items-baseline gap-3 pt-5 sm:-mx-4 sm:px-4">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    Total biaya tersembunyi
+                    {t("home.hiddenCost")}
                   </span>
                   <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
                   <PriceTag value={0} size="sm" className="font-semibold text-primary" />
@@ -508,16 +454,15 @@ export function HomeView() {
               kicker="FAQ"
               title="Pertanyaan yang sering muncul."
               action={
-                store ? (
+                supportWhatsAppUrl ? (
                   <a
-                    href={buildWhatsAppUrl(store.whatsappNumber, "Halo, saya mau tanya soal top up game.")}
+                    href={supportWhatsAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group mb-0.5 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <MessageCircle aria-hidden="true" className="h-3.5 w-3.5 text-wa" />
-                    <span className="hidden sm:inline">belum ketemu jawabannya?</span>
-                    <span className="sm:hidden">tanya admin</span>
+                    <span>{t("home.faqAsk")}</span>
                     <ArrowRight
                       aria-hidden="true"
                       className="h-3.5 w-3.5 text-primary transition-transform duration-200 group-hover:translate-x-0.5"
@@ -528,7 +473,7 @@ export function HomeView() {
             />
           </Reveal>
           <Reveal delay={0.08}>
-            <FaqLedger items={FAQ_ITEMS} className="mt-6" />
+            <FaqLedger items={faqItems} className="mt-6" />
           </Reveal>
         </section>
 
@@ -540,29 +485,27 @@ export function HomeView() {
               <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 id="cta-heading" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                    Siap top up sekarang?
+                    {t("home.cta")}
                   </h2>
                   <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                    Pilih game, kirim pesanan, admin proses. Semua lewat satu chat WhatsApp.
+                    {t("home.ctaBody")}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Button size="lg" className="gap-2 font-semibold" asChild>
                     <RouteLink href="/games">
-                      Lihat semua game
+                      {t("home.allPackages")} game
                       <ArrowRight aria-hidden="true" className="h-4 w-4" />
                     </RouteLink>
                   </Button>
-                  <Button size="lg" variant="outline" className="gap-2" asChild>
-                    <a
-                      href={buildWhatsAppUrl(store.whatsappNumber, "Halo, saya mau tanya soal top up game.")}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                      Chat store
-                    </a>
-                  </Button>
+                  {supportWhatsAppUrl ? (
+                    <Button size="lg" variant="outline" className="gap-2" asChild>
+                      <a href={supportWhatsAppUrl} target="_blank" rel="noopener noreferrer">
+                        <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                        Chat store
+                      </a>
+                    </Button>
+                  ) : null}
                 </div>
               </div>
             </div>

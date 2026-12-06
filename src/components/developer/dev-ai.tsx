@@ -57,7 +57,7 @@ import {
 } from "lucide-react";
 
 /**
- * Panel AI Bot (v1.17.0) — pusat kendali otak Nexa Bot.
+ * Panel AI Bot (v1.17.0) — pusat kendali otak مساعد أمير الذكي.
  *
  * 1. Status otak aktif (model bawaan repo vs model hasil latih ulang)
  * 2. Dataset kustom — CRUD intent; langsung hidup via overlay TF-IDF
@@ -273,7 +273,7 @@ export function DevAi() {
       <header>
         <h1 className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight">
           <BrainCircuit aria-hidden="true" className="h-5 w-5 text-amber-500" />
-          AI Bot — Nexa Bot
+          AI Bot — مساعد أمير الذكي
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Latih ulang otak bot, impor dataset tanya-jawab, dan uji langsung — semua tanpa redeploy.

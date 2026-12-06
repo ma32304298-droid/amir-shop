@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * MarkdownMessage — renderer markdown ringan khusus jawaban Nexa Bot (v1.18.0).
+ * MarkdownMessage — renderer markdown ringan khusus jawaban مساعد أمير الذكي (v1.18.0).
  *
  * Mendukung persis subset yang dipakai bot: heading #–######, **tebal**,
  * *miring*, `kode`, blok kode ```, daftar -/1., kutipan >, dan autolink URL.

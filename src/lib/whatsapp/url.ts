@@ -19,3 +19,9 @@ export function buildWhatsAppUrl(destination: string, message: string): string {
   const text = encodeURIComponent(message);
   return `https://wa.me/${digits}?text=${text}`;
 }
+
+/** Returns null when WhatsApp checkout is not configured; storefront UI should hide the action. */
+export function buildOptionalWhatsAppUrl(destination: string | null | undefined, message: string): string | null {
+  if (!destination?.trim()) return null;
+  try { return buildWhatsAppUrl(destination, message); } catch { return null; }
+}

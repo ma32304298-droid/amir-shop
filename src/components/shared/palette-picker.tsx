@@ -127,7 +127,7 @@ export function PalettePicker({ className }: { className?: string }) {
           })}
         </div>
         <p className="px-1 pt-2.5 text-[10px] text-muted-foreground/70">
-          Amber adalah warna bawaan Nexa Store.
+          Amber adalah warna bawaan Amir Shop.
         </p>
       </PopoverContent>
     </Popover>

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Space_Grotesk, Noto_Sans_Arabic, Inter } from "next/
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LocaleProvider } from "@/components/locale-provider";
 import { APP_NAME, APP_VERSION } from "@/lib/version";
 
 const geistSans = Geist({
@@ -55,9 +56,8 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: `/logo.svg?v=${APP_VERSION}`, type: "image/svg+xml" },
-      { url: `/logo.png?v=${APP_VERSION}`, sizes: "256x256", type: "image/png" },
     ],
-    apple: [{ url: "/logo.png", sizes: "256x256", type: "image/png" }],
+    apple: [{ url: `/logo.png?v=${APP_VERSION}`, sizes: "256x256", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -92,7 +92,9 @@ export default function RootLayout({
       >
         <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT }} />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-          {children}
+          <LocaleProvider>
+            {children}
+          </LocaleProvider>
           <Toaster position="top-center" richColors />
         </ThemeProvider>
       </body>

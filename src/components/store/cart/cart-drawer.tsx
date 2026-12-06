@@ -149,7 +149,7 @@ function CartDrawerInner({
   ).length;
 
   const maintenance = data?.store.maintenanceMode ?? false;
-  const storeName = data?.store.name ?? "Nexa Store";
+  const storeName = data?.store.name ?? "أمير شوب";
 
   function toggleExpanded(id: string, next: boolean) {
     setExpanded((prev) => {

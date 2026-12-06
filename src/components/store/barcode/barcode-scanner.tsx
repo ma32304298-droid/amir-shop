@@ -100,7 +100,7 @@ export function BarcodeScannerDialog({
           </DialogTitle>
           <DialogDescription id="scan-description">
             Arahkan kamera ke barcode resi, atau ambil dari galeri — resi
-            pesanan terbuka otomatis di Nexa Store.
+            pesanan terbuka otomatis di Amir Shop.
           </DialogDescription>
         </DialogHeader>
 

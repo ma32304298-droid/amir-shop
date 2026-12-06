@@ -1,7 +1,7 @@
-/* Nexa Store service worker — Web Push (v1.6.0 → v1.21.0).
+/* Amir Shop service worker — Web Push (v1.6.0 → v1.21.0).
  *
  * Menangani push notification untuk pengunjung yang menyetujui notifikasi:
- * balasan admin (manusia), balasan Nexa Bot (AI), dan perubahan status
+ * balasan admin (manusia), balasan مساعد أمير الذكي (AI), dan perubahan status
  * pesanan. Klik notifikasi membuka/memfokuskan toko lalu mengarah ke URL
  * terkait (chat atau resi pesanan).
  *
@@ -24,9 +24,9 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: "Nexa Store", body: event.data ? event.data.text() : "" };
+    data = { title: "Amir Shop", body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "Nexa Store";
+  const title = data.title || "Amir Shop";
   const body = data.body || "";
   const url = data.url || "/";
   const skipWhenVisible = data.skipWhenVisible === true;

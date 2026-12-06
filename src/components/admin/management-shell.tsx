@@ -240,7 +240,7 @@ export function ManagementShell({
             {!collapsed ? (
               <span className="min-w-0">
                 <span className="block truncate font-display text-sm font-semibold uppercase leading-tight tracking-tight">
-                  Nexa Store
+                  Amir Shop
                 </span>
                 <span className="block text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
                   Panel {panelName}
@@ -285,7 +285,7 @@ export function ManagementShell({
         </Button>
         <span className="min-w-0">
           <span className="block truncate font-display text-sm font-semibold leading-tight">
-            Nexa Store
+            Amir Shop
           </span>
           <span className="block text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
             Panel {panelName}
@@ -315,7 +315,7 @@ export function ManagementShell({
             </span>
             <span>
               <span className="block font-display text-sm font-semibold uppercase leading-tight tracking-tight">
-                Nexa Store
+                Amir Shop
               </span>
               <span className="block text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
                 Panel {panelName}

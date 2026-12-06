@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  * POST → { conversationId, text } owner reply, { conversationId, action: "markRead" },
  *        { action: "clearOne" | "clearAll" },
  *        atau { action: "aiToggle", enabled: boolean } (v1.14.0 — saklar
- *        mode jawab: Nexa Bot otomatis vs manual oleh admin/developer).
+ *        mode jawab: مساعد أمير الذكي otomatis vs manual oleh admin/developer).
  *
  * The Telegram bot uses the same endpoints (developer session) — replies from
  * the panel and from Telegram land in one conversation stream.
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
   const input = parsed.data;
 
   try {
-    // v1.14.0: saklar mode jawab — Nexa Bot (AI lokal) vs manual admin.
+    // v1.14.0: saklar mode jawab — مساعد أمير الذكي (AI lokal) vs manual admin.
     if (input.action === "aiToggle") {
       const next = (await updateFeature("bot-state", "ops: toggle nexa bot auto-reply", (current) => ({
         ...(typeof current === "object" && current !== null ? current : {}),

@@ -5,7 +5,7 @@ import { resolveSiteGate } from "@/lib/auth/site-control";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
 
 /**
- * Nexa Store — single user-visible route (sandbox platform constraint, A1).
+ * Amir Shop — single user-visible route (sandbox platform constraint, A1).
  * All views are client-side routes rendered by this shell; server-side logic
  * lives in /api route handlers.
  *

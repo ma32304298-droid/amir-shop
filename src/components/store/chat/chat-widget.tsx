@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { track } from "@/lib/analytics/tracker";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/locale-provider";
 
 /**
  * Live chat widget (v1.18.0) — pengunjung ↔ مساعد أمير الذكي (AI personal assistant) ↔ pemilik.
@@ -91,6 +92,13 @@ function loadToken(): string {
 
 export function ChatWidget() {
   const reduced = useReducedMotion();
+  const { locale, t } = useLocale();
+  const quickChips = locale === "ar" ? QUICK_CHIPS : [
+    { label: "Available games", text: "What games can I top up?" },
+    { label: "How to order", text: "Explain how to place an order step by step" },
+    { label: "Cheapest package", text: "Recommend the cheapest available package" },
+    { label: "Help me order", text: "Help me choose a package and place an order" },
+  ];
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessageDto[]>([]);
   const [name, setName] = useState("");
@@ -592,7 +600,7 @@ export function ChatWidget() {
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-sm font-semibold tracking-tight">مساعد أمير الذكي</p>
+                <p className="truncate font-display text-sm font-semibold tracking-tight">{t("chat.title")}</p>
                 <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span
                     aria-hidden="true"
@@ -606,7 +614,7 @@ export function ChatWidget() {
               </div>
               <button
                 type="button"
-                aria-label={aiMode ? "Matikan jawaban AI — biarkan admin menjawab" : "Nyalakan jawaban AI Nexa Bot"}
+                aria-label={aiMode ? "Matikan jawaban AI — biarkan admin menjawab" : "تفعيل مساعد أمير الذكي"}
                 aria-pressed={aiMode}
                 title={aiMode ? "المساعد الذكي يرد فورًا — اضغط لإيقافه" : "الرد من الإدارة — اضغط لتفعيل المساعد"}
                 onClick={() => void toggleAi()}
@@ -684,13 +692,11 @@ export function ChatWidget() {
                       أهلًا{name.trim() ? `، ${name.trim().split(" ")[0]}` : ""}! أنا مساعد أمير الذكي
                     </p>
                     <p className="mx-auto mt-1.5 max-w-[290px] text-[13px] leading-relaxed text-muted-foreground">
-                      Agent AI NEXA STORE — tanya harga, minta rekomendasi, atau{" "}
-                      <span className="font-semibold text-foreground">langsung pesan</span> dan kumasukkan ke
-                      keranjangmu.
+                      {t("chat.welcome")}
                     </p>
                   </div>
                   <div className="grid w-full max-w-[310px] grid-cols-2 gap-2">
-                    {QUICK_CHIPS.map((chip) => (
+                    {quickChips.map((chip) => (
                       <button
                         key={chip.label}
                         type="button"

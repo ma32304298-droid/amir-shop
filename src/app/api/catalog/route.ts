@@ -3,6 +3,7 @@ import { jsonError, jsonOk } from "@/lib/api/http";
 import { getRepository } from "@/lib/catalog/repo";
 import { RepoError } from "@/lib/catalog/repo/types";
 import type { Product } from "@/lib/catalog/types";
+import { isPublicGame, isCurrencyAlignedProduct } from "@/lib/catalog/public-visibility";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ async function buildBody(): Promise<Record<string, unknown>> {
   const { snapshot } = read;
 
   const enabledGames = snapshot.games
-    .filter((g) => g.enabled)
+    .filter(isPublicGame)
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((g) => ({
       id: g.id,
@@ -41,14 +42,14 @@ async function buildBody(): Promise<Record<string, unknown>> {
       description: g.description ?? null,
       image: g.image ?? null,
       orderFields: g.orderFieldSchema,
-      productCount: snapshot.products.filter((p) => p.gameId === g.id && p.enabled).length,
+      productCount: snapshot.products.filter((p) => p.gameId === g.id && isCurrencyAlignedProduct(p, snapshot.settings.currency)).length,
       categoryIds: g.categoryIds,
       sortOrder: g.sortOrder,
     }));
 
   const gameIds = new Set(enabledGames.map((g) => g.id));
   const enabledProducts: Product[] = snapshot.products
-    .filter((p) => p.enabled && gameIds.has(p.gameId))
+    .filter((p) => isCurrencyAlignedProduct(p, snapshot.settings.currency) && gameIds.has(p.gameId))
     .sort((a, b) => (a.gameId === b.gameId ? a.sortOrder - b.sortOrder : 0));
 
   return {

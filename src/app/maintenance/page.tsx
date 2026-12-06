@@ -130,7 +130,7 @@ export default async function MaintenancePage() {
         ) : null}
 
         <p className="mt-10 text-[11px] text-[oklch(0.55_0.012_75)]">
-          Nexa Store · pemeliharaan dijalankan oleh tim teknis
+          Amir Shop · pemeliharaan dijalankan oleh tim teknis
         </p>
       </div>
     </main>

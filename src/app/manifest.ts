@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${APP_NAME} — Top Up Game`,
     short_name: APP_NAME,
     description:
-      "Top up game favorit di Nexa Store: pilih nominal, isi data akun, pesan langsung via WhatsApp. Lacak status pesanan real-time.",
+      "متجر أمير شوب للشحن الرقمي في موريتانيا. اختر الباقة وأرسل طلبك وتابع حالته.",
     id: "/",
     start_url: "/",
     scope: "/",
@@ -22,16 +22,11 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary",
     background_color: "#1a1b1f",
     theme_color: "#1a1b1f",
-    lang: "id",
-    dir: "ltr",
+    lang: "ar",
+    dir: "rtl",
     categories: ["shopping", "games"],
     icons: [
-      {
-        src: "/logo.png",
-        sizes: "256x256",
-        type: "image/png",
-        purpose: "any",
-      },
+      { src: "/logo.png", sizes: "256x256", type: "image/png", purpose: "any" },
       {
         src: "/logo.svg",
         sizes: "any",

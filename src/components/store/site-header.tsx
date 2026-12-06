@@ -16,6 +16,7 @@ import { useAppRoute, type Route } from "@/lib/router";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/locale-provider";
 import { ChevronRight, Flag, Gamepad2, Heart, LifeBuoy, Menu, PackageSearch, Quote, ScanBarcode, ShoppingCart, X } from "lucide-react";
 
 /**
@@ -30,11 +31,11 @@ import { ChevronRight, Flag, Gamepad2, Heart, LifeBuoy, Menu, PackageSearch, Quo
  * in the footer. Portaled to <body> so it layers above the z-50 chat widget.
  */
 const NAV_LINKS = [
-  { href: "/games", label: "Game", Icon: Gamepad2 },
-  { href: "/track", label: "Lacak Pesanan", Icon: PackageSearch },
-  { href: "/testimoni", label: "Testimoni", Icon: Quote },
-  { href: "/reports", label: "Laporan", Icon: Flag },
-  { href: "/help", label: "Bantuan", Icon: LifeBuoy },
+  { href: "/games", labelKey: "nav.games", Icon: Gamepad2 },
+  { href: "/track", labelKey: "nav.track", Icon: PackageSearch },
+  { href: "/testimoni", labelKey: "nav.reviews", Icon: Quote },
+  { href: "/reports", labelKey: "nav.reports", Icon: Flag },
+  { href: "/help", labelKey: "nav.help", Icon: LifeBuoy },
 ] as const;
 
 /** Section aktif untuk indikator nav — halaman detail game tetap menyorot "Game". */
@@ -63,7 +64,8 @@ export function SiteHeader() {
   const [route] = useAppRoute();
   const activeHref = activeNavHref(route.view);
   const { data } = useCatalog();
-  const storeName = data?.store.name ?? "Nexa Store";
+  const { locale, setLocale, t } = useLocale();
+  const storeName = data?.store.name ?? "أمير شوب";
   const { setOpen: setCartOpen } = useCartUI();
   const cartCount = useCartStore((s) => s.items.length);
   const wishlistCount = useWishlistStore((s) => s.entries.length);
@@ -125,13 +127,16 @@ export function SiteHeader() {
           </span>
         </RouteLink>
 
-        <nav aria-label="Navigasi utama" className="ml-auto flex items-center gap-1">
+        <nav aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"} className="ml-auto flex items-center gap-1">
+          <button type="button" onClick={() => setLocale(locale === "ar" ? "en" : "ar")} aria-label={locale === "ar" ? "Switch to English" : "التبديل إلى العربية"} className="inline-flex h-8 min-w-10 items-center justify-center rounded-full border border-border px-2 text-xs font-semibold tracking-wide text-foreground/80 transition-colors hover:bg-accent">
+            {locale === "ar" ? "EN" : "عربي"}
+          </button>
           {/* Desktop nav — icon links + sliding active pill (layoutId).
               md (768px)+: with icons the 4 links need ~700px — at sm the
               store name would collapse to nothing, so the drawer serves
               640–767px instead. */}
           <ul className="hidden items-center gap-1 md:flex">
-            {NAV_LINKS.map(({ href, label, Icon }) => {
+            {NAV_LINKS.map(({ href, labelKey, Icon }) => {
               const active = activeHref === href;
               return (
                 <li key={href}>
@@ -170,7 +175,7 @@ export function SiteHeader() {
                           : "text-muted-foreground group-hover:scale-110 group-hover:text-primary"
                       )}
                     />
-                    <span className="relative">{label}</span>
+                    <span className="relative">{t(labelKey)}</span>
                   </RouteLink>
                 </li>
               );
@@ -333,7 +338,7 @@ export function SiteHeader() {
 
                     <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overscroll-contain px-3 py-4">
                       <ul className="flex flex-col gap-1">
-                        {NAV_LINKS.map(({ href, label, Icon }, i) => {
+                        {NAV_LINKS.map(({ href, labelKey, Icon }, i) => {
                           const active = activeHref === href;
                           return (
                             <motion.li
@@ -368,7 +373,7 @@ export function SiteHeader() {
                                 >
                                   <Icon aria-hidden="true" className="h-4 w-4" />
                                 </span>
-                                <span className="flex-1 truncate">{label}</span>
+                                <span className="flex-1 truncate">{t(labelKey)}</span>
                                 <ChevronRight
                                   aria-hidden="true"
                                   className={cn(

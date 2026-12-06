@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
   }
 
   return jsonOk({
-    app: { name: "Nexa Store", version: APP_VERSION },
+    app: { name: "Amir Shop", version: APP_VERSION },
     runtime: {
       nodeEnv: process.env.NODE_ENV ?? "development",
       persistenceMode: mode,

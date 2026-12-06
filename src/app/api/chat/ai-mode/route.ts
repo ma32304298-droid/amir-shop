@@ -11,7 +11,7 @@ export const runtime = "nodejs";
  * Saklar mode AI obrolan (v1.15.0) — dipakai tombol di widget chat.
  *
  * POST {enabled: boolean} → ubah nexaBot.autoReply di data store bot-state.
- * ON  → Nexa Bot menjawab instan.
+ * ON  → مساعد أمير الذكي menjawab instan.
  * OFF → hanya admin/developer yang menjawab (balasan lewat Telegram).
  *
  * Sengaja publik (permintaan pemilik): pengunjung boleh mematikan AI agar
