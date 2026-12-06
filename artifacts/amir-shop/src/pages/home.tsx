@@ -211,7 +211,7 @@ export default function Home() {
       <section id="games" className="mx-auto max-w-[1320px] scroll-mt-28 px-5 py-12 sm:px-8 lg:px-12">
         <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div><p className="mb-2 text-[10px] font-bold tracking-[.22em] text-[#b99b5d]">GAME TOP-UPS</p><h2 className="text-2xl font-black text-[#f1e7d3] sm:text-3xl">{copy.games}</h2><p className="mt-2 max-w-xl text-xs leading-6 text-[#93866c]">{copy.gamesSub}</p></div>
-          <label className="flex w-full items-center gap-2 rounded-xl border border-[#c6a15b]/20 bg-[#11100c] px-4 py-3 sm:w-64"><Search className="h-4 w-4 text-[#b99b5d]" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={copy.search} aria-label={copy.search} className="w-full bg-transparent text-xs text-[#eee3cd] outline-none placeholder:text-[#746b59]" /></label>
+          <label className="flex w-full items-center gap-2 rounded-xl border border-[#c6a15b]/20 bg-[#11100c] px-4 py-3 sm:w-64"><Search className="h-4 w-4 text-[#b99b5d]" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={copy.search} aria-label={copy.search} className="w-full bg-transparent text-xs text-[#eee3cd] outline-none placeholder:text-[#94876e]" /></label>
         </div>
         {loading ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">{[1,2,3,4].map(n => <div key={n} className="aspect-[4/5] animate-pulse rounded-2xl border border-[#c6a15b]/10 bg-[#11100c]" />)}</div> :
           loadError ? <div role="alert" className="rounded-2xl border border-amber-500/20 bg-amber-500/[.07] py-10 text-center text-sm text-amber-200">{loadError}</div> :
