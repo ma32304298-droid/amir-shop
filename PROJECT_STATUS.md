@@ -979,3 +979,10 @@ No source code or live service changed in this status refresh.
 1. Recheck CI on exact PR #28 repair head `474e6e752e6e5c219742f5642d559033b1fe4ce1`; inspect job logs if it fails and repair on the same feature branch.
 2. If green, continue safe isolated engineering improvements on the existing stacked PR branches and keep the handoff doc refreshed.
 3. Vercel Preview requires explicit owner authorization to create project `amir-shop`; never launch Production without separate approval.
+
+
+### PR #28 regression-validator hardening (2026-12-06 UTC)
+- Reviewed the PR #28 UI validator and strengthened it to assert the actual intended local filtering contract: case-insensitive trimmed search across brand/package/category/source item ID, exact category matching, private-vs-promoted state distinction, filtered/total count, and preventing re-review of promoted products.
+- New feature-branch commit: `f5d7f9a36ca4154cb8052598803e704f0e340d41` ("Strengthen price draft search and filter regression checks").
+- CI for this latest validator commit has not surfaced yet. The previous repair commit's CI run `47610899396` was in progress when checked; verify CI against the newest head before calling PR #28 green.
+- This remains a narrow admin-only UI/validator change; no database, checkout, payment, deployment, or public catalog behavior changed.
