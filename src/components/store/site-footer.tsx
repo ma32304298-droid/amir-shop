@@ -33,7 +33,7 @@ export function SiteFooter() {
               </span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              متجر أمير شوب للشحن الرقمي في موريتانيا.
+              {t("footer.description")}
             </p>
             {whatsappUrl ? (
               <a

@@ -181,7 +181,7 @@ export function HomeView() {
                 </RouteLink>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <a href="#cara-pesan">Cara pesan</a>
+                <a href="#cara-pesan">{t("home.howLink")}</a>
               </Button>
             </motion.div>
 
@@ -192,19 +192,19 @@ export function HomeView() {
               className="mt-8 flex flex-wrap gap-x-8 gap-y-3"
             >
               <div className="flex items-baseline gap-2">
-                <dt className="sr-only">Jumlah game</dt>
+                <dt className="sr-only">{t("home.gameCount")}</dt>
                 <dd className="font-display text-2xl font-bold tabular">{derived.games.length}</dd>
-                <dd className="text-xs text-muted-foreground">game tersedia</dd>
+                <dd className="text-xs text-muted-foreground">{t("home.gameCount")}</dd>
               </div>
               <div className="flex items-baseline gap-2">
-                <dt className="sr-only">Jumlah nominal</dt>
+                <dt className="sr-only">{t("home.packageCount")}</dt>
                 <dd className="font-display text-2xl font-bold tabular">{derived.totalNominal}</dd>
-                <dd className="text-xs text-muted-foreground">pilihan nominal</dd>
+                <dd className="text-xs text-muted-foreground">{t("home.packageCount")}</dd>
               </div>
               <div className="flex items-baseline gap-2">
-                <dt className="sr-only">Metode pemesanan</dt>
-                <dd className="font-display text-2xl font-bold">1</dd>
-                <dd className="text-xs text-muted-foreground">chat WhatsApp</dd>
+                <dt className="sr-only">{t("home.currency")}</dt>
+                <dd className="font-display text-2xl font-bold">MRU</dd>
+                <dd className="text-xs text-muted-foreground">{t("home.currency")}</dd>
               </div>
             </motion.dl>
           </div>
@@ -245,7 +245,7 @@ export function HomeView() {
                   <div className="mt-1.5 flex items-center justify-between">
                     <PriceTag value={product.priceIdr} size="md" />
                     <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                      tersedia
+                      {t("home.available")}
                     </span>
                   </div>
                 </motion.div>
@@ -260,8 +260,8 @@ export function HomeView() {
         <section aria-labelledby="featured-heading" className="py-10 sm:py-12">
           <SectionHeader
             id="featured-heading"
-            kicker="Game"
-            title="Pilihan game"
+            kicker={t("home.games")}
+            title={t("home.featured")}
             action={
               <Button variant="ghost" size="sm" className="gap-1.5 text-primary" asChild>
                 <RouteLink href="/games">
@@ -272,7 +272,7 @@ export function HomeView() {
             }
           />
           {derived.games.length === 0 ? (
-            <EmptyState className="mt-5" title="Belum ada game" description="Game yang tersedia akan muncul di sini." />
+            <EmptyState className="mt-5" title={t("home.emptyGames")} description={t("home.emptyGamesBody")} />
           ) : (
             <EdgeFadeScroller
               ariaLabel="Pilihan game"
@@ -303,10 +303,10 @@ export function HomeView() {
             }
           />
           <p className="mt-2 font-mono text-[11px] tracking-wide text-muted-foreground">
-            Satu nominal pilihan per game — harga yang tampil adalah harga yang dibayar.
+            {t("home.packagesNote")}
           </p>
           {derived.featured.length === 0 ? (
-            <EmptyState className="mt-5" title="Belum ada produk" description="Produk yang tersedia akan muncul di sini." />
+            <EmptyState className="mt-5" title={t("home.emptyPackages")} description={t("home.emptyPackagesBody")} />
           ) : (
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {derived.featured.slice(0, 8).map(({ product, game }, i) => (
@@ -438,7 +438,7 @@ export function HomeView() {
                     {t("home.hiddenCost")}
                   </span>
                   <span aria-hidden="true" className="mb-1 flex-1 border-b border-dotted border-border" />
-                  <PriceTag value={0} size="sm" className="font-semibold text-primary" />
+                  <span className="font-mono tabular text-sm font-semibold text-primary">0 MRU</span>
                 </div>
               </Reveal>
             </div>
@@ -452,7 +452,7 @@ export function HomeView() {
             <SectionHeader
               id="faq-heading"
               kicker="FAQ"
-              title="Pertanyaan yang sering muncul."
+              title={t("home.faqTitle")}
               action={
                 supportWhatsAppUrl ? (
                   <a
@@ -494,7 +494,7 @@ export function HomeView() {
                 <div className="flex flex-wrap gap-3">
                   <Button size="lg" className="gap-2 font-semibold" asChild>
                     <RouteLink href="/games">
-                      {t("home.allPackages")} game
+                      {t("home.allGames")}
                       <ArrowRight aria-hidden="true" className="h-4 w-4" />
                     </RouteLink>
                   </Button>
@@ -502,7 +502,7 @@ export function HomeView() {
                     <Button size="lg" variant="outline" className="gap-2" asChild>
                       <a href={supportWhatsAppUrl} target="_blank" rel="noopener noreferrer">
                         <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                        Chat store
+                        {t("home.chatStore")}
                       </a>
                     </Button>
                   ) : null}
@@ -515,7 +515,7 @@ export function HomeView() {
         {store.supportNote ? (
           <section aria-labelledby="support-heading" className="pb-14">
             <h2 id="support-heading" className="sr-only">
-              Catatan pemesanan
+              {t("home.supportNote")}
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{store.supportNote}</p>
           </section>
@@ -570,19 +570,20 @@ function Specimen({
  * filled in, and the order is sent as one WhatsApp chat.
  */
 function StepArtifact({ index, demo }: { index: number; demo: OrderTarget }) {
+  const { t } = useLocale();
   if (index === 0) {
     return (
-      <Specimen figure="01" caption="Kartu produk">
+      <Specimen figure="01" caption={t("home.specProduct")}>
         <div className="flex items-center gap-3">
           {demo ? (
             <GameMark name={demo.game.name} image={demo.game.image} className="h-8 w-8 rounded-md text-[10px]" />
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-[13px] font-semibold leading-tight">
-              {demo ? `${demo.product.denomination} ${demo.product.name}` : "Nominal pilihan"}
+              {demo ? `${demo.product.denomination} ${demo.product.name}` : t("home.selectedPackage")}
             </p>
             <p className="mt-1 truncate text-[11px] text-muted-foreground">
-              {demo ? demo.game.name : "Nama game"}
+              {demo ? demo.game.name : t("home.gameName")}
             </p>
           </div>
           <div className="shrink-0 text-right">
@@ -593,7 +594,7 @@ function StepArtifact({ index, demo }: { index: number; demo: OrderTarget }) {
             )}
             <p className="mt-1 flex items-center justify-end gap-1 text-[10px] font-medium text-primary">
               <Check className="h-3 w-3" />
-              tersedia
+              {t("home.available")}
             </p>
           </div>
         </div>
@@ -603,7 +604,7 @@ function StepArtifact({ index, demo }: { index: number; demo: OrderTarget }) {
 
   if (index === 1) {
     return (
-      <Specimen figure="02" caption="Form isian">
+      <Specimen figure="02" caption={t("home.specData")}>
         <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           User ID
         </p>
@@ -617,11 +618,11 @@ function StepArtifact({ index, demo }: { index: number; demo: OrderTarget }) {
   }
 
   return (
-    <Specimen figure="03" caption="Chat WhatsApp">
+    <Specimen figure="03" caption={t("home.specMessage")}>
       <div className="flex justify-end">
         <div className="max-w-[88%] rounded-2xl rounded-tr-md border border-wa/25 bg-wa/10 px-3.5 py-2.5">
           <p className="font-mono text-[11.5px] leading-relaxed text-foreground">
-            {demo ? `1× ${demo.product.denomination} ${demo.product.name}` : "1× Nominal pilihan"}
+            {demo ? `1× ${demo.product.denomination} ${demo.product.name}` : `1× ${t("home.selectedPackage")}`}
             <br />
             User ID 12345678
           </p>

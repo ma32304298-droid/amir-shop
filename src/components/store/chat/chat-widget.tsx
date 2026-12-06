@@ -561,11 +561,9 @@ export function ChatWidget() {
     });
   }, []);
 
-  const statusText = !aiMode
-    ? "Dijawab pemilik store"
-    : wsLive
-      ? "AI Agent · tersambung langsung"
-      : "AI Agent · online 24 jam";
+  const statusText = locale === "ar"
+    ? (!aiMode ? "الرد من إدارة المتجر" : wsLive ? "المساعد متصل مباشرة" : "المساعد متاح الآن")
+    : (!aiMode ? "Store admin will reply" : wsLive ? "Assistant connected" : "Assistant is online");
 
   return (
     <>
@@ -609,7 +607,7 @@ export function ChatWidget() {
                       botTyping ? "animate-pulse bg-primary" : aiMode ? "bg-emerald-500" : "bg-muted-foreground/60"
                     )}
                   />
-                  {botTyping ? "sedang mengetik…" : statusText}
+                  {botTyping ? (locale === "ar" ? "يكتب الآن…" : "Typing…") : statusText}
                 </p>
               </div>
               <button
