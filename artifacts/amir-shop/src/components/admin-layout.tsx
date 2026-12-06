@@ -22,7 +22,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex-1 flex flex-col md:flex-row w-full bg-background min-h-screen">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-sidebar border-r border-sidebar-border shrink-0 md:sticky md:top-16 md:h-[calc(100vh-4rem)] flex flex-col">
+      <aside className="w-full md:w-64 bg-sidebar border-e border-sidebar-border shrink-0 md:sticky md:top-[76px] md:h-[calc(100dvh-76px)] flex flex-col">
         <div className="p-6 border-b border-sidebar-border hidden md:block">
           <h2 className="font-black text-xl text-white tracking-widest text-glow uppercase">Admin Panel</h2>
         </div>
