@@ -125,6 +125,17 @@ create policy "Users and admins read wallet proofs"
     )
   );
 
+drop policy if exists "Users remove unsubmitted wallet proofs" on storage.objects;
+create policy "Users remove unsubmitted wallet proofs"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'wallet-proofs'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and not exists (
+      select 1 from public.wallet_deposit_requests r where r.proof_path = name
+    )
+  );
+
 create or replace function public.submit_wallet_deposit_request(
   p_amount_mru bigint,
   p_payment_method_id bigint,
