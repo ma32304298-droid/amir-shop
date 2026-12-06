@@ -17,7 +17,7 @@ assert.match(migration, /fulfillment_method_snapshot\s*<>\s*'digital_code'/i);
 assert.match(migration, /order_deliveries/i, 'allocation must write to the existing private delivery record');
 assert.match(migration, /revoke all on function public\.admin_fulfill_digital_code_order\(bigint\) from public, anon/i);
 assert.match(migration, /grant execute on function public\.admin_fulfill_digital_code_order\(bigint\) to authenticated/i);
-assert.match(migration, /jsonb_build_object\('status'.*'key_count'/is, 'RPC must return status/count, not plaintext keys');
+assert.match(migration, /jsonb_build_object\(\s*'status'.*'key_count'/is, 'RPC must return status/count, not plaintext keys');
 
 assert.match(types, /digital_inventory_keys:/);
 assert.match(types, /admin_fulfill_digital_code_order:/);
