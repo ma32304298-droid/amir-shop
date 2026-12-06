@@ -235,7 +235,7 @@ export default function AdminOrders() {
     <AdminLayout>
       <div className="flex flex-col gap-6" dir="rtl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div><p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • ORDER OPERATIONS</p><h1 className="text-2xl font-black text-white md:text-3xl">إدارة الطلبات</h1><p className="mt-2 text-sm text-slate-400">راجع أحدث 5,000 طلب كحد أقصى، وإثباتات الدفع، وحالة التنفيذ من مكان واحد.</p></div>
+          <div><p className="mb-2 text-xs tracking-[.2em] text-[#d7b86f]">AMIR SHOP • ORDER OPERATIONS</p><h1 className="text-2xl font-black text-white md:text-3xl">إدارة الطلبات</h1><p className="mt-2 text-sm text-[#a99b7e]">راجع أحدث 5,000 طلب كحد أقصى، وإثباتات الدفع، وحالة التنفيذ من مكان واحد.</p></div>
           
           <div className="flex flex-wrap items-center gap-2 bg-card border border-white/10 rounded-lg p-1">
             {['all', 'pending', 'paid', 'processing', 'completed', 'rejected', 'cancelled'].map(status => (
@@ -254,10 +254,10 @@ export default function AdminOrders() {
           </div>
         </div>
 
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{[{label:'كل الطلبات',value:orderCounts.total,style:'text-white'},{label:'بانتظار الدفع',value:orderCounts.pending,style:'text-amber-300'},{label:'مدفوعة',value:orderCounts.paid,style:'text-violet-300'},{label:'قيد التنفيذ',value:orderCounts.processing,style:'text-cyan-300'},{label:'مكتملة',value:orderCounts.completed,style:'text-emerald-300'}].map(card => <div key={card.label} className="rounded-2xl border border-white/10 bg-[#11111b] p-4"><p className="text-xs text-slate-400">{card.label}</p><p className={`mt-2 text-2xl font-black ${card.style}`}>{loading ? '—' : card.value}</p></div>)}</section>
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{[{label:'كل الطلبات',value:orderCounts.total,style:'text-white'},{label:'بانتظار الدفع',value:orderCounts.pending,style:'text-amber-300'},{label:'مدفوعة',value:orderCounts.paid,style:'text-[#d7b86f]'},{label:'قيد التنفيذ',value:orderCounts.processing,style:'text-[#d7b86f]'},{label:'مكتملة',value:orderCounts.completed,style:'text-emerald-300'}].map(card => <div key={card.label} className="rounded-2xl border border-white/10 bg-[#11100c] p-4"><p className="text-xs text-[#a99b7e]">{card.label}</p><p className={`mt-2 text-2xl font-black ${card.style}`}>{loading ? '—' : card.value}</p></div>)}</section>
 
         <div className="bg-card border border-white/10 rounded-2xl overflow-hidden shadow-xl">
-          <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold text-white">سجل الطلبات</h2><p className="mt-1 text-xs text-slate-500">{filteredOrders.length} طلب مطابق</p></div><div className="flex items-center gap-2"><label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 sm:w-72"><Search className="h-4 w-4 shrink-0 text-slate-500"/><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="ابحث برقم الطلب أو اللاعب..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-600"/></label><button onClick={() => fetchOrders()} disabled={loading} aria-label="تحديث الطلبات" className="rounded-xl border border-white/10 p-2.5 text-slate-300 hover:bg-white/5 disabled:opacity-40"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}/></button></div></div>
+          <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold text-white">سجل الطلبات</h2><p className="mt-1 text-xs text-[#95886e]">{filteredOrders.length} طلب مطابق</p></div><div className="flex items-center gap-2"><label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 sm:w-72"><Search className="h-4 w-4 shrink-0 text-[#95886e]"/><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="ابحث برقم الطلب أو اللاعب..." className="w-full bg-transparent text-sm text-white outline-none placeholder:text-[#756b57]"/></label><button onClick={() => fetchOrders()} disabled={loading} aria-label="تحديث الطلبات" className="rounded-xl border border-white/10 p-2.5 text-slate-300 hover:bg-white/5 disabled:opacity-40"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}/></button></div></div>
           {loading ? (
             <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
           ) : (
@@ -285,7 +285,7 @@ export default function AdminOrders() {
                       <td className="px-6 py-4">
                         <div className="text-white font-medium">{order.product_name_snapshot || order.games?.name || '—'}</div>
                         {order.packages && <div className="text-secondary font-mono text-xs mt-1 bg-secondary/10 inline-block px-1.5 rounded">{order.packages.amount} {order.packages.name}</div>}
-                        {order.product_category_snapshot && <div className="mt-1 text-xs text-slate-500">{order.product_category_snapshot}{order.product_region_snapshot ? ` • ${order.product_region_snapshot}` : ''}</div>}
+                        {order.product_category_snapshot && <div className="mt-1 text-xs text-[#95886e]">{order.product_category_snapshot}{order.product_region_snapshot ? ` • ${order.product_region_snapshot}` : ''}</div>}
                       </td>
                       <td className="px-6 py-4 text-white/80">{order.currency}</td>
                       <td className="px-6 py-4 text-muted-foreground text-xs whitespace-nowrap">
@@ -296,7 +296,7 @@ export default function AdminOrders() {
                           order.status === 'pending' ? 'bg-amber-500/20 text-amber-500' :
                           order.status === 'completed' ? 'bg-green-500/20 text-green-500' :
                           order.status === 'cancelled' || order.status === 'rejected' ? 'bg-red-500/20 text-red-500' :
-                          order.status === 'paid' ? 'bg-violet-500/20 text-violet-300' :
+                          order.status === 'paid' ? 'bg-violet-500/20 text-[#d7b86f]' :
                           'bg-blue-500/20 text-blue-500'
                         }`}>
                           {order.status}
@@ -319,7 +319,7 @@ export default function AdminOrders() {
               </table>
             </div>
           )}
-          {!loading && <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3"><span className="text-xs text-slate-500">{filteredOrders.length.toLocaleString('fr-FR')} طلب</span><div className="flex items-center gap-2"><button aria-label="الصفحة السابقة" disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronRight className="h-4 w-4"/></button><span className="min-w-20 text-center text-xs text-slate-400">صفحة {page} من {pageCount}</span><button aria-label="الصفحة التالية" disabled={page >= pageCount} onClick={() => setPage(value => Math.min(pageCount, value + 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronLeft className="h-4 w-4"/></button></div></div>}
+          {!loading && <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3"><span className="text-xs text-[#95886e]">{filteredOrders.length.toLocaleString('fr-FR')} طلب</span><div className="flex items-center gap-2"><button aria-label="الصفحة السابقة" disabled={page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronRight className="h-4 w-4"/></button><span className="min-w-20 text-center text-xs text-[#a99b7e]">صفحة {page} من {pageCount}</span><button aria-label="الصفحة التالية" disabled={page >= pageCount} onClick={() => setPage(value => Math.min(pageCount, value + 1))} className="rounded-lg border border-white/10 p-2 text-slate-300 disabled:opacity-30"><ChevronLeft className="h-4 w-4"/></button></div></div>}
         </div>
       </div>
 
@@ -423,10 +423,10 @@ export default function AdminOrders() {
                 <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/[0.04] p-4">
                   <h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-cyan-200">التسليم الرقمي</h3>
                   {loadingDelivery ? (
-                    <div className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> تحميل بيانات التسليم...</div>
+                    <div className="flex items-center gap-2 text-sm text-[#a99b7e]"><Loader2 className="h-4 w-4 animate-spin" /> تحميل بيانات التسليم...</div>
                   ) : (
                     <div className="flex flex-col gap-3">
-                      <div className="text-xs leading-5 text-slate-400">
+                      <div className="text-xs leading-5 text-[#a99b7e]">
                         {delivery?.status === 'delivered'
                           ? 'تم التسليم في ' + (delivery.delivered_at ? format(new Date(delivery.delivered_at), 'dd/MM/yyyy HH:mm') : '—')
                           : 'يمكن حفظ مسودة داخلية، ولا تظهر بيانات التسليم للعميل حتى اعتماد التسليم.'}
