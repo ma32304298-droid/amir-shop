@@ -22,6 +22,7 @@ import AccountPage from '@/pages/account';
 import AdminPayments from '@/pages/admin/payments';
 import AdminCustomers from '@/pages/admin/customers';
 import AdminInventory from '@/pages/admin/inventory';
+import DigitalLibrary from '@/pages/digital-library';
 import AdminBootstrap from '@/pages/admin/bootstrap';
 import '@/lib/i18n';
 
@@ -36,6 +37,7 @@ function MainRouter() {
         <Route path="/catalog/:id/order" component={CatalogOrderForm} />
         <Route path="/orders/:id" component={OrderDetails} />
         <Route path="/orders" component={MyOrders} />
+        <Route path="/library" component={DigitalLibrary} />
         <Route path="/account" component={AccountPage} />
         <Route path="/games/:id" component={GameDetail} />
         <Route path="/order/:gameId/:packageId" component={OrderForm} />
