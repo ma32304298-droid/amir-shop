@@ -9,7 +9,7 @@ import {
   RefreshCw, ShieldCheck, UploadCloud, XCircle,
 } from 'lucide-react';
 
-type Product = { id: number; name: string; category: string; active: boolean | null };
+type Product = { id: number; name: string; category: string; active: boolean | null; fulfillment_method: string };
 type InventoryRow = { id: number; catalog_product_id: number; status: string; created_at: string; order_id: number | null; sold_at: string | null };
 type DigitalOrder = { id: number; status: string; quantity: number; product_name_snapshot: string | null; catalog_product_id: number | null; created_at: string };
 
@@ -73,21 +73,31 @@ export default function AdminInventory() {
   const [importing, setImporting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [fulfillingId, setFulfillingId] = useState<number | null>(null);
+  const [stockCounts, setStockCounts] = useState({ total: 0, available: 0, sold: 0, void: 0 });
 
   const loadData = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true); else setLoading(true);
     try {
-      const [productResult, inventoryResult, orderResult] = await Promise.all([
-        supabase.from('catalog_products').select('id,name,category,active').order('name'),
+      const [productResult, inventoryResult, orderResult, totalCount, availableCount, soldCount, voidCount] = await Promise.all([
+        supabase.from('catalog_products').select('id,name,category,active,fulfillment_method').order('name'),
         supabase.from('digital_inventory_keys').select('id,catalog_product_id,status,created_at,order_id,sold_at').order('created_at', { ascending: false }).limit(500),
         supabase.from('orders').select('id,status,quantity,product_name_snapshot,catalog_product_id,created_at').eq('fulfillment_method_snapshot', 'digital_code').in('status', ['paid', 'processing']).order('created_at', { ascending: true }).limit(100),
+        supabase.from('digital_inventory_keys').select('id', { count: 'exact', head: true }),
+        supabase.from('digital_inventory_keys').select('id', { count: 'exact', head: true }).eq('status', 'available'),
+        supabase.from('digital_inventory_keys').select('id', { count: 'exact', head: true }).eq('status', 'sold'),
+        supabase.from('digital_inventory_keys').select('id', { count: 'exact', head: true }).eq('status', 'void'),
       ]);
       if (productResult.error) throw productResult.error;
       if (inventoryResult.error) throw inventoryResult.error;
       if (orderResult.error) throw orderResult.error;
+      if (totalCount.error) throw totalCount.error;
+      if (availableCount.error) throw availableCount.error;
+      if (soldCount.error) throw soldCount.error;
+      if (voidCount.error) throw voidCount.error;
       setProducts(productResult.data || []);
       setInventory(inventoryResult.data || []);
       setOrders(orderResult.data || []);
+      setStockCounts({ total: totalCount.count || 0, available: availableCount.count || 0, sold: soldCount.count || 0, void: voidCount.count || 0 });
     } catch (error) {
       console.error('Digital inventory load failed:', error);
       toast.error(copy.failed);
@@ -100,12 +110,7 @@ export default function AdminInventory() {
   useEffect(() => { void loadData(); }, [loadData]);
 
   const productNames = useMemo(() => new Map(products.map(product => [product.id, product.name])), [products]);
-  const counts = useMemo(() => ({
-    total: inventory.length,
-    available: inventory.filter(row => row.status === 'available').length,
-    sold: inventory.filter(row => row.status === 'sold').length,
-    void: inventory.filter(row => row.status === 'void').length,
-  }), [inventory]);
+  const counts = stockCounts;
 
   const importCodes = async () => {
     const productId = Number(selectedProduct);
@@ -124,7 +129,10 @@ export default function AdminInventory() {
         status: 'available',
       })));
       const { error } = await supabase.from('digital_inventory_keys').insert(rows);
-      if (error) throw error;
+      if (error) {
+        if (error.code === '23505') throw new Error(copy.duplicateError);
+        throw error;
+      }
       setCodesText('');
       toast.success(copy.importSuccess);
       await loadData(true);
@@ -193,7 +201,7 @@ export default function AdminInventory() {
             <label className="mb-2 block text-xs font-bold text-muted-foreground" htmlFor="inventory-product">{copy.select}</label>
             <select id="inventory-product" value={selectedProduct} onChange={event => setSelectedProduct(event.target.value)} className="mb-4 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-[#c6a15b]/60">
               <option value="">{copy.select}</option>
-              {products.filter(product => product.category === 'digital_code' || product.category === 'gift_card').map(product => <option key={product.id} value={product.id}>{product.name} · {product.active ? copy.active : copy.inactive}</option>)}
+              {products.filter(product => product.fulfillment_method === 'digital_code').map(product => <option key={product.id} value={product.id}>{product.name} · {product.active ? copy.active : copy.inactive}</option>)}
             </select>
             <label className="mb-2 block text-xs font-bold text-muted-foreground" htmlFor="inventory-codes">{copy.paste}</label>
             <textarea id="inventory-codes" value={codesText} onChange={event => setCodesText(event.target.value)} rows={8} spellCheck={false} autoComplete="off" className="w-full resize-y rounded-xl border border-border bg-background p-4 font-mono text-xs leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-[#c6a15b]/60" placeholder="CODE-XXXX-XXXX&#10;CODE-YYYY-YYYY" />
