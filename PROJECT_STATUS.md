@@ -952,3 +952,30 @@ No source code or live service changed in this status refresh.
 - Validator now asserts these controls exist alongside the pre-existing RPC-only access, fresh evidence, and save-before-promote safety guards.
 - PR #28 currently open, Draft, unmerged, mergeable=true. At this update no workflow run/status check has surfaced for its head; CI is pending/unverified. Do not claim tests pass until GitHub Actions confirms.
 - No live Supabase changes, migrations, PR merges, or deployments.
+
+
+## 41. Fresh live GitHub verification and PR #28 CI repair (2026-12-06 UTC)
+
+### Current GitHub state
+- Refetched the complete handoff file from `docs/project-status-memory` and checked live open PR metadata, branch refs, latest commit search, and Vercel team context.
+- PR #25 RLS consolidation: open, Draft, unmerged, mergeable=true; head `b35f93f4e5e5bc51239e08222ee6b8bd52206c1f`.
+- PR #26 save-before-promote bug fix: open, Draft, unmerged, mergeable=true; head `1a5e6ee08d72d753079a6e02cb96889c47482261`; CI run `47430279199` successful.
+- PR #27 Vercel static hosting prep: open, Draft, unmerged, mergeable=true; head `7389c5c4a925a161c30410e5164ae970625c804c`; CI run `47431196254` successful, including normal workspace build, static-host build, validators, Chromium/Playwright.
+- PR #28 admin price-draft search/filter: open, Draft, unmerged, mergeable=true; latest previous head `9df27144cef4db7c46e609cb56703d9e68bf0e33`, stacked on #27.
+- Live branch refs show #28 branch still current atop #27. Main currently at `ada2fbec26464251b6d98fe0fedb6f17169709bb`. No PR merged.
+
+### PR #28 CI failure diagnosis and fix
+- New CI run `47432324408` on old #28 head failed. All static validators passed; both build/typecheck and Playwright E2E failed.
+- Build root cause: TS2657 in `artifacts/amir-shop/src/pages/admin/price-draft-review.tsx:25`: ternary's false branch emitted multiple sibling JSX elements without a parent wrapper. The 11 E2E failures were cascading because the app build/typecheck failed first; reported UI test locator timeout was not treated as an independent confirmed product regression.
+- Applied minimal JSX fragment wrapper around the loading=false branch, preserving UI and filtering logic. New commit: `474e6e752e6e5c219742f5642d559033b1fe4ce1` ("Fix JSX sibling wrapper in price draft filters"). Branch: `feature/admin-price-draft-search-filter`.
+- Checked GitHub Actions runs for the new exact commit; none had surfaced at update time. CI is pending/unverified; do not claim fix passes until latest run completes.
+- Change is isolated to the PR #28 feature branch. No PR merge, Vercel project/deployment, Supabase migration/write, or production configuration change.
+
+### Vercel status (fresh check)
+- Connected Vercel MCP team is `amir` / slug `amir-86ce`, Hobby plan; linkedProjects=[] and originConnections=[]. The integration is accessible, but there is still no project linked to Amir Shop.
+- PR #27 contains the hosting config and owner runbook only. Vercel project creation/Preview deployment still awaits the user's explicit approval; no project created or deploy triggered.
+
+### Next
+1. Recheck CI on exact PR #28 repair head `474e6e752e6e5c219742f5642d559033b1fe4ce1`; inspect job logs if it fails and repair on the same feature branch.
+2. If green, continue safe isolated engineering improvements on the existing stacked PR branches and keep the handoff doc refreshed.
+3. Vercel Preview requires explicit owner authorization to create project `amir-shop`; never launch Production without separate approval.
