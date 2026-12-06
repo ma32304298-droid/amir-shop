@@ -40,7 +40,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     ? { categories: 'Browse categories', account: 'My account', orders: 'My orders', admin: 'Administration', support: 'Customer support', library: 'Digital library', wallet: 'Wallet', soon: 'Coming soon', home: 'Home', search: 'Search games, subscriptions, gift cards…', searchButton: 'Search' }
     : language === 'fr'
       ? { categories: 'Parcourir les catégories', account: 'Mon compte', orders: 'Mes commandes', admin: 'Administration', support: 'Assistance client', library: 'Bibliothèque numérique', wallet: 'Portefeuille', soon: 'Bientôt', home: 'Accueil', search: 'Rechercher jeux, abonnements, cartes…', searchButton: 'Rechercher' }
-      : { categories: 'تصفح الأقسام', account: 'حسابك', orders: 'طلباتي', admin: 'الإدارة', support: 'خدمة العملاء', soon: 'قريبًا', home: 'السوق الرقمي', search: 'ابحث عن لعبة أو اشتراك أو بطاقة…', searchButton: 'بحث' };
+      : { categories: 'تصفح الأقسام', account: 'حسابي', orders: 'طلباتي', admin: 'الإدارة', support: 'خدمة العملاء', library: 'مكتبتي الرقمية', wallet: 'المحفظة', soon: 'قريبًا', home: 'الرئيسية', search: 'ابحث عن لعبة أو اشتراك أو بطاقة…', searchButton: 'بحث' };
 
   useEffect(() => {
     document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
