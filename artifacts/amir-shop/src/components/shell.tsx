@@ -134,13 +134,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      <footer className="border-t border-[#c6a15b]/15 bg-[#090908] py-8">
+      {!isAdmin && <footer className="border-t border-[#c6a15b]/15 bg-[#090908] py-8">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-4 px-5 text-center sm:flex-row sm:text-start">
           <div><div className="font-black tracking-[.12em] text-[#f3e9d7]">AMIR<span className="text-[#d7b56d]"> SHOP</span></div><p className="mt-1 text-[11px] text-[#91846a]">متجر أمير الرقمي الموريتاني 🇲🇷</p></div>
           <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#a69a81]"><Link href="/" className="hover:text-[#e5c477]">{labels.home}</Link><Link href="/orders" className="hover:text-[#e5c477]">{labels.orders}</Link><Link href="/account" className="hover:text-[#e5c477]">{labels.account}</Link><span className="inline-flex items-center gap-1"><CircleHelp className="h-3.5 w-3.5" />{labels.support}</span></div>
           <span className="text-[10px] text-[#6e6656]">© {new Date().getFullYear()} Amir Shop</span>
         </div>
-      </footer>
+      </footer>}
 
       <AnimatePresence>
         {!isAdmin && isMobileMenuOpen && <motion.div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsMobileMenuOpen(false)}>
