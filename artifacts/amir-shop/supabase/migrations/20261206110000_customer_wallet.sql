@@ -23,6 +23,24 @@ create table if not exists public.wallet_transactions (
   created_at timestamptz not null default now()
 );
 
+create or replace function public.prevent_wallet_transaction_mutation()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $wallet_immutable$
+begin
+  raise exception 'Wallet transactions are immutable';
+end;
+$wallet_immutable$;
+
+revoke all on function public.prevent_wallet_transaction_mutation() from public, anon, authenticated;
+
+drop trigger if exists prevent_wallet_transaction_mutation on public.wallet_transactions;
+create trigger prevent_wallet_transaction_mutation
+before update or delete on public.wallet_transactions
+for each row execute function public.prevent_wallet_transaction_mutation();
+
 create index if not exists wallet_transactions_user_created_idx
   on public.wallet_transactions (user_id, created_at desc);
 
