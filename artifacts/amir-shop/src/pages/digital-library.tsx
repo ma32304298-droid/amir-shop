@@ -87,7 +87,7 @@ export default function DigitalLibrary() {
   return (
     <div className="mx-auto min-h-[70vh] max-w-[1180px] px-4 py-10 sm:px-6 lg:py-14" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-        <div><div className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[.18em] text-[#d7b86f]"><BookOpen className="h-4 w-4" /> DIGITAL LIBRARY</div><h1 className="text-3xl font-black text-[#f3ead8] sm:text-4xl">{copy.title}</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-[#a99b7e]">{copy.subtitle}</p></div>
+        <div><div className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[.18em] text-[#d7b86f]"><BookOpen className="h-4 w-4" /> {language === 'ar' ? 'المكتبة الرقمية' : language === 'fr' ? 'BIBLIOTHÈQUE NUMÉRIQUE' : 'DIGITAL LIBRARY'}</div><h1 className="text-3xl font-black text-[#f3ead8] sm:text-4xl">{copy.title}</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-[#a99b7e]">{copy.subtitle}</p></div>
         <button onClick={() => void loadLibrary(true)} disabled={refreshing} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#c6a15b]/25 bg-[#c6a15b]/[.07] px-4 py-3 text-xs font-bold text-[#e0c27b] transition hover:bg-[#c6a15b]/[.14] disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />{copy.refresh}</button>
       </div>
 
