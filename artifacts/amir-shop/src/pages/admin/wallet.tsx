@@ -93,6 +93,7 @@ export default function AdminWallet() {
       toast.error(copy.failed);
       return;
     }
+    if (direction === 'debit' && !window.confirm(language === 'ar' ? 'سيتم خصم المبلغ من رصيد العميل. هل تريد المتابعة؟' : language === 'fr' ? 'Cette opération débitera le portefeuille du client. Continuer ?' : 'This will debit the customer wallet. Continue?')) return;
     setAdjusting(true);
     try {
       const { error: rpcError } = await supabase.rpc('admin_adjust_wallet', {
