@@ -1,0 +1,27 @@
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const migration = await readFile('../supabase/migrations/20261206100000_digital_inventory_keys.sql', 'utf8');
+const types = await readFile('../src/lib/database.types.ts', 'utf8');
+const app = await readFile('../src/App.tsx', 'utf8');
+const adminLayout = await readFile('../src/components/admin-layout.tsx', 'utf8');
+
+assert.match(migration, /create table if not exists public\.digital_inventory_keys/i);
+assert.match(migration, /enable row level security/i);
+assert.match(migration, /private\.is_admin\(\)/i);
+assert.match(migration, /key_fingerprint[^,]*unique|unique\s*\(\s*catalog_product_id\s*,\s*key_fingerprint\s*\)/i);
+assert.match(migration, /for update skip locked/i, 'allocation must lock stock rows and avoid concurrent double sales');
+assert.match(migration, /status in \('paid', 'processing'\)/i, 'only paid/processing orders can receive digital codes');
+assert.match(migration, /fulfillment_method_snapshot\s*<>\s*'digital_code'/i);
+assert.match(migration, /order_deliveries/i, 'allocation must write to the existing private delivery record');
+assert.match(migration, /revoke all on function public\.admin_fulfill_digital_code_order\(bigint\) from public, anon/i);
+assert.match(migration, /grant execute on function public\.admin_fulfill_digital_code_order\(bigint\) to authenticated/i);
+assert.match(migration, /jsonb_build_object\('status'.*'key_count'/is, 'RPC must return status/count, not plaintext keys');
+
+assert.match(types, /digital_inventory_keys:/);
+assert.match(types, /admin_fulfill_digital_code_order:/);
+assert.match(app, /AdminInventory/);
+assert.match(app, /\/admin\/inventory/);
+assert.match(adminLayout, /\/admin\/inventory/);
+
+console.log('Digital inventory RLS, atomic stock allocation, paid-order gate, protected delivery, and admin route verified.');
