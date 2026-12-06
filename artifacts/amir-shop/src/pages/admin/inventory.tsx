@@ -181,7 +181,7 @@ export default function AdminInventory() {
       <div className="space-y-8" dir={language === 'ar' ? 'rtl' : 'ltr'}>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-[#d7b86f]"><KeyRound className="h-5 w-5" /><span className="text-xs font-bold tracking-[.18em] uppercase">Digital fulfillment</span></div>
+            <div className="mb-2 flex items-center gap-2 text-[#d7b86f]"><KeyRound className="h-5 w-5" /><span className="text-xs font-bold tracking-[.18em] uppercase">{language === 'ar' ? 'تنفيذ المنتجات الرقمية' : language === 'fr' ? 'Livraison numérique' : 'Digital fulfillment'}</span></div>
             <h1 className="text-3xl font-black text-foreground">{copy.title}</h1>
             <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">{copy.subtitle}</p>
           </div>
