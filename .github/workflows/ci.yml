@@ -87,6 +87,9 @@ jobs:
       - name: Validate secure digital inventory and atomic fulfillment
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:digital-inventory
+      - name: Validate wallet RLS and private top-up flow
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:wallet
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
