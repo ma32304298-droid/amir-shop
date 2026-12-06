@@ -2,9 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'wouter';
 import {
-  BadgePercent, Bell, ChevronLeft, CircleHelp, CreditCard, Gamepad2, Gift,
-  Globe2, LayoutDashboard, Menu, Search, ShieldCheck, ShoppingBag,
-  Smartphone, Sparkles, Wallet, X, UserRound, KeyRound,
+  BadgePercent, CircleHelp, CreditCard, Gamepad2, Gift, Globe2, LayoutDashboard,
+  Menu, Search, ShieldCheck, ShoppingBag, Smartphone, Sparkles, X, UserRound,
 } from 'lucide-react';
 import { NotificationsCenter } from '@/components/notifications-center';
 import { motion, AnimatePresence } from 'framer-motion';
