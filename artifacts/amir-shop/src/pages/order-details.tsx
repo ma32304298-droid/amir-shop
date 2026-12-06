@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'wouter';
 import { supabase } from '@/lib/supabase';
-import { AlertCircle, ArrowRight, CheckCircle2, Clock3, Loader2, PackageCheck, RefreshCw, XCircle } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, CheckCircle2, Clock3, Copy, Loader2, PackageCheck, RefreshCw, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
 import { format } from 'date-fns';
 
 type OrderDetailsRecord = {
@@ -50,6 +51,7 @@ export default function OrderDetails() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [copiedDelivery, setCopiedDelivery] = useState(false);
 
   const load = async () => {
     setRefreshing(true);
@@ -113,6 +115,17 @@ export default function OrderDetails() {
   useEffect(() => { void load(); }, [id]);
 
   const terminal = order?.status === 'cancelled' || order?.status === 'rejected';
+  const copyDelivery = async () => {
+    if (!delivery?.delivery_payload) return;
+    try {
+      await navigator.clipboard.writeText(delivery.delivery_payload);
+      setCopiedDelivery(true);
+      toast.success('تم نسخ الأكواد الرقمية');
+      window.setTimeout(() => setCopiedDelivery(false), 1800);
+    } catch {
+      toast.error('تعذر نسخ الأكواد. يمكنك تحديدها ونسخها يدويًا.');
+    }
+  };
   const steps = [
     { key: 'pending', label: 'تم استلام الطلب', description: 'وصل طلبك إلى المتجر.' },
     { key: 'paid', label: 'تم تأكيد الدفع', description: 'تمت مراجعة إثبات التحويل وقبوله.' },
@@ -125,7 +138,7 @@ export default function OrderDetails() {
     <main dir="rtl" className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="mb-2 text-xs tracking-[.2em] text-cyan-300">AMIR SHOP • ORDER DETAILS</p>
+          <p className="mb-2 text-xs tracking-[.2em] text-[#d7b86f]">AMIR SHOP • ORDER DETAILS</p>
           <h1 className="text-3xl font-black text-white">تفاصيل الطلب {id ? `#${id}` : ''}</h1>
         </div>
         <Link href="/orders" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-card px-4 py-2.5 text-sm font-semibold text-white"><ArrowRight className="h-4 w-4" /> طلباتي</Link>
@@ -146,7 +159,7 @@ export default function OrderDetails() {
           <section className="mb-5 rounded-2xl border border-white/10 bg-card p-5 sm:p-7">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div><p className="text-sm text-muted-foreground">حالة الطلب الحالية</p><p className="mt-1 text-lg font-bold text-white">{statusText[order.status] || order.status}</p></div>
-              <span className={`rounded-xl border px-3 py-2 text-sm font-bold ${order.status === 'completed' ? 'border-green-500/20 bg-green-500/10 text-green-300' : terminal ? 'border-red-500/20 bg-red-500/10 text-red-300' : order.status === 'processing' || order.status === 'paid' ? 'border-blue-500/20 bg-blue-500/10 text-blue-300' : 'border-amber-500/20 bg-amber-500/10 text-amber-200'}`}>{statusText[order.status] || order.status}</span>
+              <span className={`rounded-xl border px-3 py-2 text-sm font-bold ${order.status === 'completed' ? 'border-green-500/20 bg-green-500/10 text-green-300' : terminal ? 'border-red-500/20 bg-red-500/10 text-red-300' : order.status === 'processing' || order.status === 'paid' ? 'border-[#c6a15b]/20 bg-blue-500/10 text-[#d7b86f]' : 'border-amber-500/20 bg-amber-500/10 text-amber-200'}`}>{statusText[order.status] || order.status}</span>
             </div>
             {terminal ? (
               <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-200"><XCircle className="mb-2 h-5 w-5" />هذا الطلب في حالة نهائية. إذا كنت تحتاج توضيحًا، تواصل مع دعم المتجر واذكر رقم الطلب.</div>
@@ -155,8 +168,8 @@ export default function OrderDetails() {
                 {steps.map((step, index) => {
                   const done = index < activeStep || order.status === 'completed' && index === 3;
                   const current = index === activeStep && order.status !== 'completed';
-                  return <div key={step.key} className={`rounded-xl border p-4 ${done ? 'border-emerald-500/25 bg-emerald-500/5' : current ? 'border-cyan-400/30 bg-cyan-400/5' : 'border-white/10 bg-black/10'}`}>
-                    {done || order.status === 'completed' && index === 3 ? <CheckCircle2 className="mb-3 h-5 w-5 text-emerald-300" /> : current ? <Clock3 className="mb-3 h-5 w-5 text-cyan-300" /> : <PackageCheck className="mb-3 h-5 w-5 text-slate-500" />}
+                  return <div key={step.key} className={`rounded-xl border p-4 ${done ? 'border-emerald-500/25 bg-emerald-500/5' : current ? 'border-[#c6a15b]/30 bg-[#c6a15b]/[.05]' : 'border-white/10 bg-black/10'}`}>
+                    {done || order.status === 'completed' && index === 3 ? <CheckCircle2 className="mb-3 h-5 w-5 text-emerald-300" /> : current ? <Clock3 className="mb-3 h-5 w-5 text-[#d7b86f]" /> : <PackageCheck className="mb-3 h-5 w-5 text-[#95886e]" />}
                     <p className="font-bold text-white">{step.label}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{step.description}</p>
                   </div>;
                 })}
@@ -176,7 +189,7 @@ export default function OrderDetails() {
                 {order.fulfillment_method_snapshot && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">طريقة التنفيذ</dt><dd className="text-left text-white">{order.fulfillment_method_snapshot}</dd></div>}
                 {order.customer_identifier && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">معرّف العميل</dt><dd className="font-mono text-white">{order.customer_identifier}</dd></div>}
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">الكمية</dt><dd className="text-white">{order.quantity}</dd></div>
-                <div className="flex justify-between gap-3 border-t border-white/10 pt-3"><dt className="font-bold text-white">الإجمالي</dt><dd className="font-black text-cyan-200">{money(order.total_amount, order.currency)}</dd></div>
+                <div className="flex justify-between gap-3 border-t border-white/10 pt-3"><dt className="font-bold text-white">الإجمالي</dt><dd className="font-black text-[#d7b86f]">{money(order.total_amount, order.currency)}</dd></div>
               </dl>
             </div>
             <div className="rounded-2xl border border-white/10 bg-card p-5">
@@ -192,9 +205,9 @@ export default function OrderDetails() {
           {delivery && (
             <section className="mb-5 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.04] p-5">
               <div className="mb-4 flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-emerald-300" /><h2 className="font-bold text-white">تفاصيل التسليم</h2></div>
-              {delivery.customer_message && <p className="mb-4 whitespace-pre-wrap text-sm leading-7 text-slate-200">{delivery.customer_message}</p>}
-              {delivery.delivery_payload && <div className="rounded-xl border border-white/10 bg-black/30 p-4"><p className="mb-2 text-xs font-semibold text-cyan-200">الكود أو بيانات المنتج</p><pre dir="auto" className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-sm leading-7 text-white">{delivery.delivery_payload}</pre></div>}
-              {delivery.delivered_at && <p className="mt-3 text-xs text-slate-400">تاريخ التسليم: {format(new Date(delivery.delivered_at), 'dd/MM/yyyy HH:mm')}</p>}
+              {delivery.customer_message && <p className="mb-4 whitespace-pre-wrap text-sm leading-7 text-[#d4c6a9]">{delivery.customer_message}</p>}
+              {delivery.delivery_payload && <div className="rounded-xl border border-[#c6a15b]/20 bg-black/30 p-4"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold text-[#d7b86f]">أكوادك الرقمية</p><button onClick={() => void copyDelivery()} className="inline-flex items-center gap-2 rounded-lg border border-[#c6a15b]/25 bg-[#c6a15b]/[.08] px-3 py-2 text-xs font-bold text-[#e0c27b] transition hover:bg-[#c6a15b]/[.14]">{copiedDelivery ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copiedDelivery ? 'تم النسخ' : 'نسخ الأكواد'}</button></div><pre dir="auto" className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-[#080807] p-3 font-mono text-sm leading-7 text-[#f4ead6] select-all">{delivery.delivery_payload}</pre></div>}
+              {delivery.delivered_at && <p className="mt-3 text-xs text-[#a99b7e]">تاريخ التسليم: {format(new Date(delivery.delivered_at), 'dd/MM/yyyy HH:mm')}</p>}
             </section>
           )}
 
