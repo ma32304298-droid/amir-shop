@@ -13,7 +13,7 @@ assert.match(migration, /enable row level security/i);
 assert.match(migration, /private\.is_admin\(\)/i);
 assert.match(migration, /key_fingerprint[^,]*unique|unique\s*\(\s*catalog_product_id\s*,\s*key_fingerprint\s*\)/i);
 assert.match(migration, /for update skip locked/i, 'allocation must lock stock rows and avoid concurrent double sales');
-assert.match(migration, /status in \('paid', 'processing'\)/i, 'only paid/processing orders can receive digital codes');
+assert.match(migration, /status not in \('paid', 'processing'\)/i, 'only paid/processing orders can receive digital codes');
 assert.match(migration, /fulfillment_method_snapshot\s*<>\s*'digital_code'/i);
 assert.match(migration, /order_deliveries/i, 'allocation must write to the existing private delivery record');
 assert.match(migration, /revoke all on function public\.admin_fulfill_digital_code_order\(bigint\) from public, anon/i);
