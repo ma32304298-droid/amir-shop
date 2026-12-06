@@ -23,6 +23,8 @@ import AdminPayments from '@/pages/admin/payments';
 import AdminCustomers from '@/pages/admin/customers';
 import AdminInventory from '@/pages/admin/inventory';
 import DigitalLibrary from '@/pages/digital-library';
+import WalletPage from '@/pages/wallet';
+import AdminWallet from '@/pages/admin/wallet';
 import AdminBootstrap from '@/pages/admin/bootstrap';
 import '@/lib/i18n';
 
@@ -38,6 +40,7 @@ function MainRouter() {
         <Route path="/orders/:id" component={OrderDetails} />
         <Route path="/orders" component={MyOrders} />
         <Route path="/library" component={DigitalLibrary} />
+        <Route path="/wallet" component={WalletPage} />
         <Route path="/account" component={AccountPage} />
         <Route path="/games/:id" component={GameDetail} />
         <Route path="/order/:gameId/:packageId" component={OrderForm} />
@@ -50,6 +53,7 @@ function MainRouter() {
         <Route path="/admin/packages" component={AdminPackages} />
         <Route path="/admin/catalog" component={AdminCatalog} />
         <Route path="/admin/inventory" component={AdminInventory} />
+        <Route path="/admin/wallet" component={AdminWallet} />
         <Route path="/admin/price-drafts" component={AdminPriceDraftReview} />
         <Route path="/admin/orders" component={AdminOrders} />
         <Route path="/admin/payments" component={AdminPayments} />
