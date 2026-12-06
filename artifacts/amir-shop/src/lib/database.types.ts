@@ -587,6 +587,60 @@ export type Database = {
           },
         ]
       }
+      digital_inventory_keys: {
+        Row: {
+          id: number
+          catalog_product_id: number
+          key_value: string
+          key_fingerprint: string
+          status: string
+          order_id: number | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+          sold_at: string | null
+        }
+        Insert: {
+          id?: number
+          catalog_product_id: number
+          key_value: string
+          key_fingerprint: string
+          status?: string
+          order_id?: number | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+          sold_at?: string | null
+        }
+        Update: {
+          id?: number
+          catalog_product_id?: number
+          key_value?: string
+          key_fingerprint?: string
+          status?: string
+          order_id?: number | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+          sold_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "digital_inventory_keys_catalog_product_id_fkey"
+            columns: ["catalog_product_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "digital_inventory_keys_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_deliveries: {
         Row: {
           created_at: string
@@ -699,6 +753,7 @@ export type Database = {
       bootstrap_first_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       calculate_package_price: { Args: { package_id: number }; Returns: number }
       mark_notification_read: { Args: { p_notification_id: number }; Returns: boolean }
+      admin_fulfill_digital_code_order: { Args: { p_order_id: number }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
