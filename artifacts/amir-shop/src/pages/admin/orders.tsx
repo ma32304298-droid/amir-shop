@@ -165,7 +165,16 @@ export default function AdminOrders() {
       setOrderProofs(prev => prev.map(p => p.id === proofId ? { ...p, status: newStatus } : p));
       const resultingOrderStatus = newStatus === 'approved' ? 'paid' : newStatus === 'rejected' ? 'rejected' : null;
       if (resultingOrderStatus && selectedOrder) setSelectedOrder(prev => prev ? { ...prev, status: resultingOrderStatus } : prev);
-      toast.success(newStatus === 'approved' ? 'تم اعتماد إثبات الدفع' : newStatus === 'rejected' ? 'تم رفض إثبات الدفع' : 'تم تحديث إثبات الدفع');
+      if (newStatus === 'approved' && selectedOrder?.fulfillment_method_snapshot === 'digital_code') {
+        const { error: fulfillmentError } = await supabase.rpc('admin_fulfill_digital_code_order', { p_order_id: selectedOrder.id });
+        if (fulfillmentError) {
+          toast.warning('تم اعتماد الدفع، لكن تعذر التسليم التلقائي. تحقق من مخزون الأكواد ثم أعد المحاولة من صفحة المخزون.');
+        } else {
+          toast.success('تم اعتماد الدفع وتسليم الأكواد الرقمية تلقائيًا');
+        }
+      } else {
+        toast.success(newStatus === 'approved' ? 'تم اعتماد إثبات الدفع' : newStatus === 'rejected' ? 'تم رفض إثبات الدفع' : 'تم تحديث إثبات الدفع');
+      }
       await fetchOrders();
     } catch (err: any) {
       toast.error(err.message);
