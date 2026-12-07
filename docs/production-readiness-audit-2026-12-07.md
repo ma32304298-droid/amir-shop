@@ -46,3 +46,13 @@ Read-only inventory and source review of GitHub, linked Supabase and Vercel. No 
 
 ## Status
 Initial inventory and focused source review complete. Full threat model, comprehensive automated tests, browser functional QA and production readiness are still pending. No guarantee of zero defects is possible; readiness requires evidence and repeatable tests.
+
+
+## Live Supabase launch-readiness snapshot (read-only, 2026-12-07)
+- `auth.users`: 0 rows; `profiles`: 0 rows. The owner account must still register and verify email before one-time first-admin bootstrap can complete.
+- `payment_accounts`: 0 rows. The four payment-method records exist and are active, but no real receiving destinations are configured; checkout correctly has no usable method until admin adds them.
+- `packages`: one placeholder row, inactive, with USD source price 0.00. There are no approved active package prices ready for sale. Do not activate or present it as a real offer.
+- `games`: PUBG Mobile, Free Fire, eFootball and EA FC Mobile active; FC Mobile alias inactive. New rebuild adds a database guard to preserve the approved game scope.
+- Live `orders` has two overlapping status CHECK constraints with inconsistent sets: one includes `rejected`, one omits it. The new migration `20261206130000_normalize_order_status_constraints.sql` removes both and recreates one consistent status constraint including `rejected`.
+- Live authenticated profile update privileges are correctly column-restricted to `display_name` and `phone`; the new migration `20261206140000_profile_column_privileges.sql` carries this hardening into a reproducible migration chain.
+- A new baseline migration `20261130190000_core_schema.sql` now defines the existing core schema, signup profile trigger, notification table, private proof storage and safe seed names for a clean local database. The isolated Supabase migration CI is being rerun after this addition; it has not yet passed.
