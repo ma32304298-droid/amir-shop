@@ -101,7 +101,7 @@ test('mobile navigation opens and reaches the customer account page', async ({ p
 
   await page.getByRole('button', { name: 'فتح القائمة' }).click();
   await expect(page.getByRole('link', { name: 'طلباتي' }).first()).toBeVisible();
-  await page.getByRole('link', { name: 'حسابي' }).first().click();
+  await page.getByRole('link', { name: 'حسابي', exact: true }).click();
 
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole('heading', { name: /مرحبًا بعودتك|أنشئ حسابك/ })).toBeVisible();
@@ -113,7 +113,7 @@ test('language control switches the document direction and language', async ({ p
 
   await expect.poll(() => page.locator('html').getAttribute('lang')).toBe('en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Browse categories' }).getByRole('link', { name: 'Home', exact: true })).toBeVisible();
 });
 
 
@@ -162,7 +162,7 @@ test('public digital catalog shows only verified offers with MRU prices', async 
 
 test('home category cards open the matching catalog filter', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /اشتراكات الذكاء الاصطناعي/ }).click();
+  await page.getByRole('link', { name: 'اشتراكات الذكاء الاصطناعي — قريبًا', exact: true }).click();
 
   await expect(page).toHaveURL(url => new URL(url).pathname === '/catalog' && new URL(url).searchParams.get('category') === 'ai_subscription');
   await expect(page.getByRole('button', { name: 'اشتراكات الذكاء الاصطناعي' })).toHaveAttribute('aria-pressed', 'true');
