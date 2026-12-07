@@ -99,6 +99,9 @@ jobs:
       - name: Validate normalized order status constraints
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:order-status-constraints
+      - name: Validate profile update privileges
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:profile-privileges
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
@@ -130,6 +133,9 @@ jobs:
       - name: Apply all migrations to isolated local database
         working-directory: artifacts/amir-shop
         run: supabase db reset --local
+      - name: Assert fresh database security invariants
+        working-directory: artifacts/amir-shop/e2e
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f sql/verify-core-security.sql
       - name: Lint database functions and policies
         working-directory: artifacts/amir-shop
         run: supabase db lint --local --level error
