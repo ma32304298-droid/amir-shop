@@ -126,13 +126,12 @@ begin
 end;
 $$;
 
-insert into storage.objects (id, bucket_id, name, owner, owner_id, metadata, path_tokens, is_delete_marker, is_versioned, created_at, updated_at)
+insert into storage.objects (id, bucket_id, name, owner, owner_id, metadata, is_delete_marker, is_versioned, created_at, updated_at)
 select gen_random_uuid(), 'payment-proofs',
        '11111111-1111-1111-1111-111111111111/' || o.id::text || '/ci-proof.png',
        '11111111-1111-1111-1111-111111111111'::uuid,
        '11111111-1111-1111-1111-111111111111',
        '{"mimetype":"image/png","size":128}'::jsonb,
-       array['11111111-1111-1111-1111-111111111111', o.id::text, 'ci-proof.png'],
        false, false, now(), now()
 from public.orders o
 where o.customer_identifier = 'CI_LEGACY_ORDER';
@@ -211,13 +210,12 @@ returning id \gset ci_catalog_order_
 
 reset role;
 
-insert into storage.objects (id, bucket_id, name, owner, owner_id, metadata, path_tokens, is_delete_marker, is_versioned, created_at, updated_at)
+insert into storage.objects (id, bucket_id, name, owner, owner_id, metadata, is_delete_marker, is_versioned, created_at, updated_at)
 select gen_random_uuid(), 'payment-proofs',
        '11111111-1111-1111-1111-111111111111/' || o.id::text || '/ci-catalog-proof.png',
        '11111111-1111-1111-1111-111111111111'::uuid,
        '11111111-1111-1111-1111-111111111111',
        '{"mimetype":"image/png","size":128}'::jsonb,
-       array['11111111-1111-1111-1111-111111111111', o.id::text, 'ci-catalog-proof.png'],
        false, false, now(), now()
 from public.orders o
 join public.catalog_products cp on cp.id = o.catalog_product_id
