@@ -17,6 +17,8 @@
     "validate:marketplace-ui": "node validate-marketplace-ui.mjs",
     "validate:digital-inventory": "node validate-digital-inventory.mjs",
     "validate:wallet": "node validate-wallet.mjs",
-    "validate:approved-game-scope": "node validate-approved-game-scope.mjs",\n    "validate:core-schema": "node validate-core-schema.mjs",\n    "validate:order-status-constraints": "node validate-order-status-constraints.mjs"
+    "validate:approved-game-scope": "node validate-approved-game-scope.mjs",
+    "validate:core-schema": "node validate-core-schema.mjs",
+    "validate:order-status-constraints": "node validate-order-status-constraints.mjs"
   }
 }
