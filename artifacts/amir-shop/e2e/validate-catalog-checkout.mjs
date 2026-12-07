@@ -24,7 +24,7 @@ assert.match(checkout, /amount,/);
 assert.match(checkout, /proofUploaded && orderId/);
 assert.doesNotMatch(checkout, /amount:\s*0/);
 assert.doesNotMatch(checkout, /total_amount:\s*product\.price_mru/);
-assert.match(migration, /new\.total_amount := v_price \* new\.quantity/);
+assert.match(migration, /security definer/i);\nassert.match(migration, /new\.total_amount := v_price \* new\.quantity/);
 assert.match(migration, /cp\.active is true/);
 assert.match(migration, /cp\.source_verified_at is not null/);
 assert.match(gameCheckout, /\.select\('id,total_amount'\)/);

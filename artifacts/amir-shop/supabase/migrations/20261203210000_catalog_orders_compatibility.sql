@@ -41,7 +41,7 @@ create index if not exists orders_catalog_product_id_idx
 create or replace function public.enforce_order_price_snapshot()
 returns trigger
 language plpgsql
-security invoker
+security definer
 set search_path = pg_catalog, public
 as $order_snapshot$
 declare
