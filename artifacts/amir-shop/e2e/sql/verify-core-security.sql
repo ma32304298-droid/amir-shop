@@ -15,6 +15,14 @@ begin
      or not has_column_privilege('authenticated', 'public.profiles', 'phone', 'UPDATE') then
     raise exception 'Safe self-service profile columns should remain updateable';
   end if;
+  if has_column_privilege('anon', 'public.payment_methods', 'account_info', 'SELECT')
+     or has_column_privilege('authenticated', 'public.payment_methods', 'account_info', 'SELECT') then
+    raise exception 'Legacy payment method account_info must not be exposed to public/authenticated readers';
+  end if;
+  if not has_column_privilege('anon', 'public.payment_methods', 'code', 'SELECT')
+     or not has_column_privilege('authenticated', 'public.payment_methods', 'name', 'SELECT') then
+    raise exception 'Public payment method labels and codes should remain readable';
+  end if;
   if not (select relrowsecurity from pg_class where oid = 'public.orders'::regclass)
      or not (select relrowsecurity from pg_class where oid = 'public.profiles'::regclass)
      or not (select relrowsecurity from pg_class where oid = 'public.payment_proofs'::regclass) then
