@@ -1,0 +1,28 @@
+{
+  "name": "amir-shop-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "validate:workflow": "node validate-workflow.mjs",
+    "validate:pricing": "node validate-pricing.mjs",
+    "validate:catalog-checkout": "node validate-catalog-checkout.mjs",
+    "validate:fulfillment": "node validate-fulfillment.mjs",
+    "validate:notifications": "node validate-notifications.mjs",
+    "validate:price-freshness": "node validate-price-freshness.mjs",
+    "validate:payment-accounts": "node validate-payment-accounts.mjs",
+    "validate:price-draft-review": "node validate-price-draft-review.mjs",
+    "validate:price-draft-ui": "node validate-price-draft-ui.mjs",
+    "validate:rls-consolidation": "node validate-rls-consolidation.mjs",
+    "validate:hosting-config": "node validate-hosting-config.mjs",
+    "validate:marketplace-ui": "node validate-marketplace-ui.mjs",
+    "validate:digital-inventory": "node validate-digital-inventory.mjs",
+    "validate:wallet": "node validate-wallet.mjs",
+    "validate:approved-game-scope": "node validate-approved-game-scope.mjs",
+    "validate:core-schema": "node validate-core-schema.mjs",
+    "validate:order-status-constraints": "node validate-order-status-constraints.mjs",
+    "validate:profile-privileges": "node validate-profile-privileges.mjs",
+    "validate:payment-method-public-columns": "node validate-payment-method-public-columns.mjs",
+    "validate:commerce-flows": "node validate-commerce-flows.mjs",
+    "validate:payment-method-public-columns": "node validate-payment-method-public-columns.mjs"
+  }
+}

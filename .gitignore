@@ -47,3 +47,7 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Playwright artifacts
+artifacts/amir-shop/e2e/test-results/
+artifacts/amir-shop/e2e/playwright-report/
