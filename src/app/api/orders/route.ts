@@ -1,0 +1,171 @@
+import { NextRequest, after } from "next/server";
+import { z } from "zod";
+import { clientIp, jsonError, jsonOk } from "@/lib/api/http";
+import { updateFeature } from "@/lib/site-features/store";
+import { conversationIdForToken } from "@/lib/site-features/store";
+import { generateOrderReference } from "@/lib/cart/message";
+import { sendOwnerOrderNotification } from "@/lib/telegram-notify";
+import { getRepository } from "@/lib/catalog/repo";
+import { verifyCatalogOrder } from "@/lib/orders/verify-catalog-order";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/**
+ * Pesanan baru (v1.6.0) — dipanggil storefront sebelum membuka WhatsApp.
+ * Membuat rekaman terlacak dengan ID AMIR-YYMMDD-XXXX, lalu mem-notifikasi
+ * Telegram pemilik lengkap dengan tombol status (ord:<id>:<status>).
+ */
+
+const createSchema = z.object({
+  reference: z.string().regex(/^(?:AMIR|NEXA)-\d{6}-[A-HJKMNP-TV-Z23-9]{4}$/).optional(),
+  source: z.enum(["instant", "cart"]),
+  summary: z.string().trim().min(1).max(200),
+  customerName: z.string().trim().max(80).optional(),
+  // v1.21.0: token percakapan perangkat — jadi pesanan tahu ke device mana
+  // notifikasi status dikirim (hash SHA-256 disimpan, token mentah tidak).
+  chatToken: z.string().regex(/^[a-f0-9]{32}$/).optional(),
+  items: z
+    .array(
+      z.object({
+        gameName: z.string().trim().min(1).max(80),
+        productName: z.string().trim().min(1).max(120),
+        price: z.number().int().min(0),
+      })
+    )
+    .min(1)
+    .max(20),
+  total: z.number().int().min(0),
+});
+
+export type OrderRecord = {
+  id: string;
+  source: "instant" | "cart";
+  summary: string;
+  customerName: string | null;
+  items: Array<{ gameName: string; productName: string; price: number }>;
+  total: number;
+  status: "pending" | "processing" | "success" | "cancel";
+  statusReason: string | null;
+  statusUpdatedAt: string | null;
+  createdAt: string;
+  history: Array<{ status: "pending" | "processing" | "success" | "cancel"; at: string; reason: string | null }>;
+  /** v1.21.0: percakapan push pemilik pesanan (device yang membuat order). */
+  conversationId?: string | null;
+};
+
+const buckets = new Map<string, number[]>();
+function orderAllowed(ip: string): boolean {
+  const now = Date.now();
+  const window = 5 * 60 * 1000;
+  const hits = (buckets.get(ip) ?? []).filter((t) => now - t < window);
+  if (hits.length >= 20) return false;
+  hits.push(now);
+  buckets.set(ip, hits);
+  return true;
+}
+
+function formatWib(iso: string): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date(iso));
+}
+
+export async function POST(req: NextRequest) {
+  const ip = clientIp(req);
+  if (!orderAllowed(ip)) {
+    return jsonError(429, "rate-limited", "Terlalu banyak permintaan. Tunggu sebentar.");
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return jsonError(400, "bad-request", "Permintaan tidak valid.");
+  }
+  const parsed = createSchema.safeParse(body);
+  if (!parsed.success) {
+    return jsonError(400, "validation", "Data pesanan tidak valid.");
+  }
+  const input = parsed.data;
+  // Fail closed: never create an order when checkout is not configured or the
+  // active catalog has no packages priced in the store currency.
+  try {
+    const { repo } = getRepository(true);
+    const { snapshot } = await repo.readSnapshot();
+    if (!snapshot.settings.whatsappNumber.trim()) {
+      return jsonError(409, "checkout.disabled", "الطلب غير متاح حاليًا؛ لم يتم تفعيل وسيلة التواصل مع المتجر بعد.");
+    }
+    const verification = verifyCatalogOrder(
+      input.items,
+      input.total,
+      snapshot.games,
+      snapshot.products,
+      snapshot.settings.currency
+    );
+    if (!verification.ok) {
+      const message = verification.reason === "price-mismatch" || verification.reason === "total-mismatch"
+        ? "تغير السعر أو الإجمالي. حدّث السلة قبل إرسال الطلب."
+        : "الباقة غير متاحة أو لم تعتمد بعد بعملة المتجر.";
+      return jsonError(409, "order.catalog-verification-failed", message);
+    }
+    // From this point on, only server-resolved names and prices are persisted.
+    input.items = verification.items;
+    input.total = verification.total;
+    input.summary = `${verification.items.length} باقة معتمدة`;
+  } catch {
+    return jsonError(503, "catalog.unavailable", "تعذر التحقق من كتالوج المتجر. حاول لاحقًا.");
+  }
+  const id = input.reference ?? generateOrderReference();
+  const now = new Date().toISOString();
+
+  const record: OrderRecord = {
+    id,
+    source: input.source,
+    summary: input.summary,
+    customerName: input.customerName?.trim() || null,
+    items: input.items,
+    total: input.total,
+    status: "pending",
+    statusReason: null,
+    statusUpdatedAt: null,
+    createdAt: now,
+    history: [{ status: "pending", at: now, reason: null }],
+    conversationId: input.chatToken ? conversationIdForToken(input.chatToken) : null,
+  };
+
+  try {
+    await updateFeature("orders", "orders: new order", (currentRaw) => {
+      const orders = Array.isArray((currentRaw as { orders?: unknown[] })?.orders)
+        ? (currentRaw as { orders: OrderRecord[] }).orders
+        : [];
+      // Klien biasa me-refresh pesanan yang sama (mis. popup terblokir) —
+      // bila ID sama sudah ada, jangan dobel.
+      if (orders.some((o) => o.id === id)) return { orders };
+      return { orders: [record, ...orders].slice(0, 300) };
+    });
+  } catch {
+    return jsonError(502, "order.save-failed", "Pesanan gagal tersimpan. Coba lagi.");
+  }
+
+  // v1.8.0: after() menjamin notifikasi dieksekusi setelah respons —
+  // `void` biasa bisa ter-freeze runtime serverless sebelum terkirim.
+  after(() =>
+    sendOwnerOrderNotification(
+      {
+        id: record.id,
+        source: record.source,
+        summary: record.summary,
+        customerName: record.customerName,
+        items: record.items,
+        total: record.total,
+        createdAt: record.createdAt,
+      },
+      formatWib(record.createdAt)
+    )
+  );
+
+  return jsonOk({ id: record.id, status: record.status });
+}
