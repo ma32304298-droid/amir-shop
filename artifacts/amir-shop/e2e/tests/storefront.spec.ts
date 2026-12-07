@@ -30,7 +30,7 @@ const games = [
   { id: 1, name: 'PUBG Mobile', slug: 'pubg-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 2, name: 'Free Fire', slug: 'free-fire', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 3, name: 'eFootball', slug: 'efootball', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 4, name: 'FC Mobile', slug: 'fc-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 4, name: 'EA FC Mobile', slug: 'ea-fc-mobile', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 5, name: 'Mobile Legends: Bang Bang', slug: 'mobile-legends', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 6, name: 'Roblox', slug: 'roblox', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 7, name: 'Clash of Clans', slug: 'clash-of-clans', active: true, image: null, created_at: '2026-01-01T00:00:00.000Z' },
@@ -73,7 +73,7 @@ test('Arabic storefront loads and renders the mocked game catalog', async ({ pag
   await expect(page.getByText('PUBG Mobile', { exact: true })).toBeVisible();
   await expect(page.getByText('Free Fire', { exact: true })).toBeVisible();
   await expect(page.getByText('eFootball', { exact: true })).toBeVisible();
-  await expect(page.getByText('FC Mobile', { exact: true })).toBeVisible();
+  await expect(page.getByText('EA FC Mobile', { exact: true })).toBeVisible();\n  await expect(page.locator('article').filter({ has: page.getByRole('heading', { name: 'EA FC Mobile', exact: true }) }).locator('img')).toHaveAttribute('src', /fc-mobile\.svg/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 });
