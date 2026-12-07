@@ -19,7 +19,7 @@ update public.profiles
    set is_admin = true, role = 'admin'
  where user_id = '22222222-2222-2222-2222-222222222222';
 
-do $
+do $$
 declare
   v_active_count integer;
 begin
