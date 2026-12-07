@@ -90,6 +90,9 @@ jobs:
       - name: Validate wallet RLS and private top-up flow
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:wallet
+      - name: Validate approved game brand scope
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:approved-game-scope
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
