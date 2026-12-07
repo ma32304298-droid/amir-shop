@@ -107,3 +107,27 @@ jobs:
           path: artifacts/amir-shop/e2e/playwright-report/
           if-no-files-found: warn
           retention-days: 14
+
+  supabase-migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Supabase CLI
+        run: npm install --global supabase@2
+      - name: Start isolated local Supabase stack
+        working-directory: artifacts/amir-shop
+        run: supabase start -x studio,edge-runtime,logflare,vector,analytics
+      - name: Apply all migrations to isolated local database
+        working-directory: artifacts/amir-shop
+        run: supabase db reset --local
+      - name: Lint database functions and policies
+        working-directory: artifacts/amir-shop
+        run: supabase db lint --local --level error
+      - name: Stop local Supabase stack
+        if: always()
+        working-directory: artifacts/amir-shop
+        run: supabase stop --no-backup
