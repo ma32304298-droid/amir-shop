@@ -19,6 +19,45 @@ update public.profiles
    set is_admin = true, role = 'admin'
  where user_id = '22222222-2222-2222-2222-222222222222';
 
+do $
+declare
+  v_active_count integer;
+begin
+  select count(*) into v_active_count
+    from public.games
+   where active is true
+     and lower(btrim(name)) in ('pubg mobile', 'free fire', 'efootball', 'fc mobile', 'ea fc mobile');
+  if v_active_count < 1 then
+    raise exception 'At least one approved game brand must be available for storefront fixtures';
+  end if;
+
+  begin
+    insert into public.games (name, active) values ('Roblox', true);
+    raise exception 'Approved-game scope guard allowed an unapproved active game';
+  exception when others then
+    if sqlerrm = 'Approved-game scope guard allowed an unapproved active game'
+       or sqlerrm not like 'This game is outside Amir Shop approved game scope%' then
+      raise;
+    end if;
+  end;
+
+  begin
+    insert into public.catalog_products
+      (slug, name, category, brand, description, source_url, source_price_usd,
+       region, platform, fulfillment_method, customer_input_type, source_verified_at, active)
+    values ('ci-unapproved-game', 'CI Roblox top-up', 'game_topup', 'Roblox',
+      'CI only', 'https://example.invalid/official-pricing', 1.00,
+      'Global', 'Digital', 'manual', 'player_id', now(), true);
+    raise exception 'Approved-game scope guard allowed an unapproved game product';
+  exception when others then
+    if sqlerrm = 'Approved-game scope guard allowed an unapproved game product'
+       or sqlerrm not like 'This game product is outside Amir Shop approved game scope%' then
+      raise;
+    end if;
+  end;
+end;
+$;
+
 do $$
 begin
   if not exists (select 1 from public.profiles where user_id = '11111111-1111-1111-1111-111111111111' and is_admin is false and role = 'user') then
