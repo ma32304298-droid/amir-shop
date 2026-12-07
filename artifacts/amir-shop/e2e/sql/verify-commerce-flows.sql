@@ -42,7 +42,7 @@ select pm.id, 'CI Test Receiver', 'CI-ONLY-NOT-REAL', true
 from public.payment_methods pm
 where pm.code = 'bankily';
 
-do $
+do $$
 declare
   v_package jsonb;
 begin
