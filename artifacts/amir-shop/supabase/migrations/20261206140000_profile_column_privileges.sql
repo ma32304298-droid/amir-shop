@@ -3,7 +3,7 @@
 -- this release do not mutate privileged profile fields; trusted service_role
 -- operations remain unaffected.
 
-revoke update on public.profiles from authenticated;
+revoke update on public.profiles from public, anon, authenticated;
 grant update (display_name, phone) on public.profiles to authenticated;
 
 comment on table public.profiles is
