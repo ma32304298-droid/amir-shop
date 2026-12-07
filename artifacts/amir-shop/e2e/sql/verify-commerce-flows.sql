@@ -41,11 +41,49 @@ insert into public.payment_accounts (payment_method_id, account_name, account_nu
 select pm.id, 'CI Test Receiver', 'CI-ONLY-NOT-REAL', true
 from public.payment_methods pm
 where pm.code = 'bankily';
+do $
+declare
+  v_package jsonb;
+begin
+  select jsonb_build_object(
+    'game_id', g.id, 'game_active', g.active,
+    'package_game_id', p.game_id, 'package_active', p.active,
+    'currency', p.currency, 'price', p.price, 'price_is_integer', p.price = trunc(p.price)
+  ) into v_package
+  from public.games g
+  join public.packages p on p.game_id = g.id
+  where g.name = 'PUBG Mobile' and p.name = 'CI Test Package';
+  if v_package is null
+     or v_package ->> 'game_active' <> 'true'
+     or v_package ->> 'package_active' <> 'true'
+     or v_package ->> 'currency' <> 'MRU'
+     or v_package ->> 'price' <> '50'
+     or v_package ->> 'price_is_integer' <> 'true' then
+    raise exception 'CI package fixture must be active, MRU-priced and integer-valued: %', v_package;
+  end if;
+end;
+$;
 
 -- A customer tries to forge the amount, currency and initial status. The
 -- before-insert order trigger must replace them with the package's MRU price.
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+
+do $
+declare
+  v_visible integer;
+begin
+  select count(*) into v_visible
+  from public.games g
+  join public.packages p on p.game_id = g.id
+  where g.name = 'PUBG Mobile' and g.active is true
+    and p.name = 'CI Test Package' and p.active is true
+    and p.currency = 'MRU' and p.price = 50 and p.price = trunc(p.price);
+  if v_visible <> 1 then
+    raise exception 'Authenticated storefront role cannot see the approved active package through RLS (count=%)', v_visible;
+  end if;
+end;
+$;
 
 do $$
 declare
@@ -69,10 +107,10 @@ update public.profiles
  where user_id = '11111111-1111-1111-1111-111111111111';
 
 insert into public.orders (user_id, game_id, package_id, customer_identifier, quantity, total_amount, currency, status)
-select '11111111-1111-1111-1111-111111111111', g.id, p.id, 'CI_LEGACY_ORDER', 2, 1, 'USD', 'completed'
-from public.games g
-join public.packages p on p.game_id = g.id and p.name = 'CI Test Package'
-where g.name = 'PUBG Mobile'
+select '11111111-1111-1111-1111-111111111111', p.game_id, p.id, 'CI_LEGACY_ORDER', 2, 1, 'USD', 'completed'
+from public.packages p
+where p.name = 'CI Test Package'
+  and p.game_id = (select id from public.games where name = 'PUBG Mobile')
 returning id \gset ci_legacy_order_
 
 reset role;

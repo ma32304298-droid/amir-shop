@@ -4,7 +4,7 @@
 create or replace function public.enforce_order_price_snapshot()
 returns trigger
 language plpgsql
-security invoker
+security definer
 set search_path = pg_catalog, public
 as $$
 declare
