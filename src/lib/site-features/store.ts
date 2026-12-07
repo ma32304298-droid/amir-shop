@@ -201,6 +201,39 @@ async function readRaw(key: FeatureKey, forceFresh = false): Promise<CachedFile>
   return fresh;
 }
 
+/**
+ * Runtime feature data contains customer orders, private chat and push tokens.
+ * Never write this data into a public GitHub repository. Catalog-only public
+ * writes use a separate adapter; this guard applies to the feature store.
+ * Fail closed if GitHub cannot confirm repository visibility.
+ */
+const privateRepoCache = new Map<string, { private: boolean; checkedAt: number }>();
+const PRIVATE_CHECK_TTL_MS = 60_000;
+
+async function assertPrivateRepository(cfg: GitHubConfig): Promise<void> {
+  const cacheKey = `${cfg.owner.toLowerCase()}/${cfg.repository.toLowerCase()}`;
+  const cached = privateRepoCache.get(cacheKey);
+  if (cached && Date.now() - cached.checkedAt < PRIVATE_CHECK_TTL_MS) {
+    if (!cached.private) throw new FeatureStoreError("Penyimpanan data pesanan/chat ditolak: repository GitHub terhubung bersifat publik. Gunakan database privat.");
+    return;
+  }
+  let response: Response;
+  try {
+    response = await ghFetch(cfg, `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repository)}`);
+  } catch {
+    throw new FeatureStoreError("Visibilitas repository tidak dapat diverifikasi; penulisan data pelanggan diblokir sementara.");
+  }
+  if (!response.ok) {
+    throw new FeatureStoreError("Visibilitas repository tidak dapat diverifikasi; penulisan data pelanggan diblokir sementara.");
+  }
+  const metadata = (await response.json()) as { private?: unknown };
+  const isPrivate = metadata.private === true;
+  privateRepoCache.set(cacheKey, { private: isPrivate, checkedAt: Date.now() });
+  if (!isPrivate) {
+    throw new FeatureStoreError("Penyimpanan data pesanan/chat ditolak: repository GitHub terhubung bersifat publik. Gunakan database privat.");
+  }
+}
+
 async function writeRaw(key: FeatureKey, raw: string, message: string, expectSha: string | null): Promise<string | null> {
   const cfg = ghConfig();
   const path = FILES[key];
@@ -214,7 +247,7 @@ async function writeRaw(key: FeatureKey, raw: string, message: string, expectSha
     return null;
   }
 
-  const res = await ghFetch(cfg, `/repos/${cfg.owner}/${cfg.repository}/contents/${path}`, {
+  await assertPrivateRepository(cfg);\n\n  const res = await ghFetch(cfg, `/repos/${cfg.owner}/${cfg.repository}/contents/${path}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
