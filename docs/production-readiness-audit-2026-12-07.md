@@ -1,42 +1,48 @@
 # Amir Shop — Production Readiness Audit (initial, 2026-12-07)
 
 ## Scope and safety
-This is an initial read-only audit of the GitHub repository, linked Supabase project, and Vercel project/deployments. No production database writes, migrations, merges, secret changes, or production deployment were performed. This document is not a final security certification.
+Read-only inventory and source review of GitHub, linked Supabase and Vercel. No live DB writes, migrations, merges, secret changes or production deployment. This is not a final security certification.
 
-## Connected services identified
-- GitHub repository: `ma32304298-droid/amir-shop`, default branch `main`.
-- Supabase project: `Amir Shop`, ref `tzgahaybykspmmieaxpa`, region `eu-north-1`, status `ACTIVE_HEALTHY`.
-- Vercel project: `amir-shop`, linked to the repository, team/account slug `amir-86ce`.
-- Supabase and Vercel access are currently available through connected tools; do not assume this proves the user has recovered the original account email.
+## Connected services
+- GitHub: public repository `ma32304298-droid/amir-shop`, default branch `main`.
+- Supabase: `Amir Shop`, ref `tzgahaybykspmmieaxpa`, `eu-north-1`, `ACTIVE_HEALTHY`.
+- Vercel: project `amir-shop`, linked to the repository, team slug `amir-86ce`.
+- Tool access is available; it does not establish that the user recovered the original Supabase account email.
 
-## Repository findings
-- The root is a pnpm workspace with multiple artifacts. The original storefront is under `artifacts/amir-shop` and uses React/Vite/TypeScript/Supabase; separate API-server and mockup artifacts also exist.
-- CI workflow `.github/workflows/ci.yml` installs frozen pnpm dependencies and runs the workspace build/typecheck. This workflow definition alone does not prove a current green CI run.
-- Open PR #30 proposes a Nexa-derived rebuild. It is a large replacement/restructure and must be reviewed carefully; a Vercel preview showing READY is not proof of checkout correctness, backend security, or production suitability.
-- Current code includes customer/account/order routes and admin pages for dashboard, games, packages, orders, and payments. Feature presence in files is not end-to-end validation.
+## Current main branch
+- pnpm workspace; legacy customer storefront at `artifacts/amir-shop` uses React/Vite/TypeScript/Supabase. API-server and mockup artifacts also exist.
+- CI `.github/workflows/ci.yml` installs frozen pnpm dependencies and runs workspace build/typecheck. Workflow config is not evidence of every recent run.
+- Existing storefront includes account, order, game/package and admin pages. Code presence is not E2E validation.
+- Supabase core tables include games, packages, profiles, orders, payment_methods, payment_proofs, payment_accounts, app_settings, order_status_history and notification tables; observed public tables have RLS enabled.
+- Database includes triggers that recompute order price from an active package on insert, lock product/price snapshot on update, bind proof amount to the order, validate active payment methods/accounts and synchronize reviewed proof state with order status. These server-side safeguards are positive; still test them against malicious requests.
+- Owner bootstrap currently uses a verified-email-only private function, and disables setup once admin exists. Frontend/admin bootstrap route compatibility must be checked against the live no-argument function.
+- Supabase issue scanner reports 10 duplicate permissive-policy warnings across tables. The live policies show intended owner/admin restrictions and active storefront reads, but policy consolidation and role-based integration tests remain due. The warnings alone do not prove data exposure.
 
-## Supabase schema and findings
-- Project is healthy and the observed public tables have RLS enabled.
-- Core tables include games, packages, profiles, orders, payment_methods, payment_proofs, payment_accounts, app_settings, order_status_history, and notification/order-history-related tables.
-- Currency conversion setting defaults to USD-to-MRU rate 50. Orders store MRU totals and payment-proof review state.
-- Recorded migrations include function/search-path hardening, RLS hardening, profile privilege escalation fix, first-admin bootstrap, server-side order price snapshot, private payment proofs/method validation, status synchronization, admin helper/RLS performance, order history/notifications, and owner-email bootstrap.
-- Supabase issue scanner currently reports 10 instances of multiple permissive RLS policies for same role/action across several storefront/admin tables. These are performance warnings and require policy consolidation/review; they are not by themselves proof of data exposure. Inspect full policy logic and test authorization before changing.
-- Do not change live policies or schema until a migration is prepared, reviewed, and tested against a safe staging/backup plan.
+## PR #30 rebuild branch — important blockers
+- The rebuild uses a Next.js app with custom HMAC session authentication, environment-stored admin/developer credentials, role capability checks, Zod validation, and unit tests. GitHub Actions run for PR #30 at commit `409fb7d003f5d6f53ae6e1ab2786a7587601c7ee` reported success; this proves that CI job passed at that commit, not production behavior or security.
+- Its storefront checkout is currently an order record + WhatsApp handoff; it does not implement a confirmed payment gateway/manual payment-proof workflow equivalent to the current Supabase storefront, nor guaranteed automated fulfillment. Do not describe it as a full payment-enabled digital marketplace yet.
+- **Currency/catalog mismatch:** domain types and product schema/catalog use integer IDR, and product data is priced in IDR; `data/store/settings.json` sets MRU and locale ar. `verifyCatalogOrder` filters products by exact match to store currency. This means current seeded IDR products are excluded when store currency is MRU and checkout fails closed. It needs a proper MRU-native price model/conversion and validation; never convert the published IDR price as if it were the user-approved price.
+- **Privacy blocker:** repository is public. The rebuild's GitHub persistence adapter commits runtime feature JSON (including `data/store/orders.json`, chat, reports, push subscriptions, bot state, analytics and other feature files) back to the configured branch. Orders include customer name, purchased items, totals and timestamps. If configured to write production customer/order/chat data to this public repository, those records and commit history can be publicly readable. Do not enable public-repo write-through for personal/customer data. Use a private database/private repository with strict access, data minimization, retention and export/deletion controls before launch.
+- Rate limiters are in-memory/per-instance, so serverless scale-out/cold starts can weaken them; use shared atomic limits (Redis/DB) for critical abuse defenses.
+- Admin/developer passwords are environment credentials; plan strong password storage/rotation, MFA or external identity provider, account recovery, and session revocation/rotation before a high-assurance launch.
+- Current settings/catalog model is tailored to IDR/Indonesian locale despite some MRU/Arabic defaults; currency and locale need one consistent domain model throughout UI, catalog, promo rounding, checkout and admin.
+- Rebuild contains many additional games/products in its seed; validate allowed catalog against owner scope (PUBG Mobile, Free Fire, eFootball, FC Mobile) and remove unsupported games/services and unverified prices before public sale.
 
-## External open-source reference evaluation
-- The Merchant Engine documents a broader commerce architecture: idempotent order creation, race-safe inventory, payment webhook deduplication, admin RBAC/audit logs, Arabic/RTL and multi-locale support, manual transfer/COD, Stripe, and install/go-live checks. Use as a design/reference source, not a blind transplant.
-- OpenVend documents digital product delivery with stock reservation locks, signed and amount/currency-checked payment webhooks, idempotent order finalization, gated file delivery, and layered fraud controls. It does not natively cover Mauritanian Bankily/Masrivi/Sedad workflows or game top-up provider fulfillment.
-- Adapt patterns with license attribution and preserve Amir Shop's own schema/product rules. Never claim automated game fulfillment without a genuine supplier/API integration.
+## Open-source references
+- The Merchant Engine documents a commerce architecture with idempotent order creation, race-safe inventory, webhook deduplication, RBAC/audit log, Arabic/RTL multi-locale, manual transfer/COD, Stripe and go-live checks. Use as a reference, not a blind transplant.
+- OpenVend documents digital delivery, stock reservation locks, signed and amount/currency-checked webhooks, idempotent finalization, gated file delivery and layered fraud controls. It does not natively provide Mauritanian Bankily/Masrivi/Sedad or game-top-up supplier fulfillment.
+- Adapt with license attribution. Never claim automated game fulfillment without a genuine supplier/API.
 
-## Priority validation backlog
-1. Inspect and test all RLS policies, admin bootstrap/owner role and user/profile privilege boundaries.
-2. Validate server-side price calculation/snapshots, order creation, duplicate submissions/idempotency, payment-proof storage privacy, payment review/status transitions and audit history.
-3. Review all admin mutations and ensure server/database authorization, not UI-only route guards.
-4. Verify storage buckets, upload MIME/size restrictions, public/private access and signed URLs.
-5. Validate localization/RTL, currency rounding, product catalog data, customer account/order ownership and mobile layout.
-6. Add/confirm unit, integration, RLS authorization, payment state-machine and browser E2E tests; add dependency/security scanning and CI gates.
-7. Check Vercel env var names/configuration without exposing values, live/preview routing, deployment logs and runtime errors.
-8. Decide on final architecture only after comparing the current app, PR #30, Merchant Engine and OpenVend against the actual requirements.
+## Priorities before production
+1. Choose one coherent architecture; preserve current Supabase implementation and live data while evaluating PR #30.
+2. Resolve public-repository customer-data persistence before any production write-through.
+3. Build MRU-native catalog/pricing and conversion policy (USD package entry at 1 USD = 50 MRU, round up where fractional) and ensure every server path uses the same canonical price.
+4. Implement reliable payment method setup, proof upload private storage, admin review, idempotent payment/order state transitions, reconciliation and audit trail; never mark paid from client input.
+5. Add true provider/payment integration only where supported; otherwise present a transparent manual transfer flow. Game top-up fulfillment needs supplier API or explicit admin processing.
+6. Test RLS/admin bootstrap, server-side pricing, request tampering, replay/idempotency, payment proofs, file MIME/size/access, order ownership, admin actions, CSRF, rate limits, and session invalidation.
+7. Add unit, integration, browser E2E, RLS authorization, payment state-machine tests, dependency/security scanning and CI gates.
+8. Validate Arabic RTL/English/French, mobile UX, accessibility, catalog scope, Vercel env config (values must never be exposed), deployment logs and real preview flows.
+9. Consolidate duplicate RLS policies only via reviewed migration and safe test/backup process.
 
 ## Status
-Initial inventory complete. Full source review, threat modeling, automated tests, preview functional QA, and any proposed production changes remain pending. No guarantee of zero defects is possible; readiness must be based on documented evidence and repeatable tests.
+Initial inventory and focused source review complete. Full threat model, comprehensive automated tests, browser functional QA and production readiness are still pending. No guarantee of zero defects is possible; readiness requires evidence and repeatable tests.
