@@ -16,6 +16,7 @@
     "validate:hosting-config": "node validate-hosting-config.mjs",
     "validate:marketplace-ui": "node validate-marketplace-ui.mjs",
     "validate:digital-inventory": "node validate-digital-inventory.mjs",
-    "validate:wallet": "node validate-wallet.mjs"
+    "validate:wallet": "node validate-wallet.mjs",
+    "validate:approved-game-scope": "node validate-approved-game-scope.mjs"
   }
 }
