@@ -210,7 +210,7 @@ async function readRaw(key: FeatureKey, forceFresh = false): Promise<CachedFile>
 const privateRepoCache = new Map<string, { private: boolean; checkedAt: number }>();
 const PRIVATE_CHECK_TTL_MS = 60_000;
 
-async function assertPrivateRepository(cfg: GitHubConfig): Promise<void> {
+export async function assertPrivateRepository(cfg: GitHubConfig): Promise<void> {
   const cacheKey = `${cfg.owner.toLowerCase()}/${cfg.repository.toLowerCase()}`;
   const cached = privateRepoCache.get(cacheKey);
   if (cached && Date.now() - cached.checkedAt < PRIVATE_CHECK_TTL_MS) {
