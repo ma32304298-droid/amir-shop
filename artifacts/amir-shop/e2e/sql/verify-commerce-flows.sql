@@ -41,7 +41,7 @@ insert into public.payment_accounts (payment_method_id, account_name, account_nu
 select pm.id, 'CI Test Receiver', 'CI-ONLY-NOT-REAL', true
 from public.payment_methods pm
 where pm.code = 'bankily';
-do $
+do $$
 declare
   v_package jsonb;
 begin
@@ -69,7 +69,7 @@ $;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
 
-do $
+do $$
 declare
   v_visible integer;
 begin
