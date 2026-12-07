@@ -62,7 +62,7 @@ begin
     raise exception 'CI package fixture must be active, MRU-priced and integer-valued: %', v_package;
   end if;
 end;
-$;
+$$;
 
 -- A customer tries to forge the amount, currency and initial status. The
 -- before-insert order trigger must replace them with the package's MRU price.
@@ -83,7 +83,7 @@ begin
     raise exception 'Authenticated storefront role cannot see the approved active package through RLS (count=%)', v_visible;
   end if;
 end;
-$;
+$$;
 
 do $$
 declare
