@@ -293,9 +293,6 @@ create policy "Admins can manage settings" on public.settings for all to authent
   using ((select private.is_admin())) with check ((select private.is_admin()));
 create policy "Admins can manage notifications" on public.notifications for all to authenticated
   using ((select private.is_admin())) with check ((select private.is_admin()));
-create policy "Customers read own notifications" on public.notifications for select to authenticated
-  using (user_id = (select auth.uid()));
-
 create policy "Admins can manage coupons" on public.coupons for all to authenticated
   using ((select private.is_admin())) with check ((select private.is_admin()));
 create policy "Admins manage audit logs" on public.audit_logs for all to authenticated
