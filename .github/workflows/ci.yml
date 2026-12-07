@@ -1,10 +1,14 @@
 name: CI
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: amir-shop-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   build-and-typecheck:
     runs-on: ubuntu-latest
@@ -22,3 +26,126 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
+      - name: Verify Vercel static-host build without PORT or BASE_PATH
+        run: pnpm --filter @workspace/amir-shop run build
+        env:
+          PORT: ''
+          BASE_PATH: ''
+
+  storefront-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install isolated Playwright test runner
+        working-directory: artifacts/amir-shop/e2e
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 @axe-core/playwright@4.14.1
+      - name: Validate inactive n8n workflow template
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:workflow
+      - name: Validate MRU-only package pricing
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:pricing
+      - name: Validate catalog checkout security invariants
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:catalog-checkout
+      - name: Validate manual fulfillment security invariants
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:fulfillment
+      - name: Validate order notification security invariants
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:notifications
+      - name: Validate catalog source price freshness
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:price-freshness
+      - name: Validate payment account destinations
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:payment-accounts
+      - name: Validate private catalog price-draft review RPCs
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:price-draft-review
+      - name: Validate admin price-draft review UI
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:price-draft-ui
+      - name: Validate consolidated RLS policies
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:rls-consolidation
+      - name: Validate Vercel static-host config and SPA rewrites
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:hosting-config
+      - name: Validate premium digital marketplace UI
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:marketplace-ui
+      - name: Validate secure digital inventory and atomic fulfillment
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:digital-inventory
+      - name: Validate wallet RLS and private top-up flow
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:wallet
+      - name: Validate approved game brand scope
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:approved-game-scope
+      - name: Validate fresh Supabase core schema
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:core-schema
+      - name: Validate normalized order status constraints
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:order-status-constraints
+      - name: Validate profile update privileges
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:profile-privileges
+      - name: Validate payment method column privacy
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:payment-method-public-columns
+      - name: Install Chromium
+        working-directory: artifacts/amir-shop/e2e
+        run: npx playwright install --with-deps chromium
+      - name: Run storefront browser tests
+        working-directory: artifacts/amir-shop/e2e
+        run: npm test
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amir-shop-playwright-report
+          path: artifacts/amir-shop/e2e/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+  supabase-migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Supabase CLI
+        run: npm install --global supabase@2
+      - name: Start isolated local Supabase stack
+        working-directory: artifacts/amir-shop
+        run: supabase start -x studio,edge-runtime,logflare,vector,analytics
+      - name: Apply all migrations to isolated local database
+        working-directory: artifacts/amir-shop
+        run: supabase db reset --local
+      - name: Assert fresh database security invariants
+        working-directory: artifacts/amir-shop/e2e
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f sql/verify-core-security.sql
+      - name: Exercise real order, proof review and digital fulfillment flows
+        working-directory: artifacts/amir-shop/e2e
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f sql/verify-commerce-flows.sql
+      - name: Lint database functions and policies
+        working-directory: artifacts/amir-shop
+        run: supabase db lint --local --level error
+      - name: Stop local Supabase stack
+        if: always()
+        working-directory: artifacts/amir-shop
+        run: supabase stop --no-backup

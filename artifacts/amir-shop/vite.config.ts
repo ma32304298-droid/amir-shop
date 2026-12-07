@@ -5,26 +5,21 @@ import { defineConfig } from 'vite';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
 
+// Vercel and other static hosts do not provide PORT during the build.
+// Keep PORT optional so the same config works in CI, local development,
+// preview servers, and production builds.
 const rawPort = process.env.PORT;
+const port = rawPort ? Number(rawPort) : undefined;
 
-if (!rawPort) {
-  throw new Error(
-    'PORT environment variable is required but was not provided.',
-  );
+if (port !== undefined && (!Number.isInteger(port) || port <= 0 || port > 65535)) {
+  throw new Error(`Invalid PORT value: "${rawPort}". Expected an integer between 1 and 65535.`);
 }
 
-const port = Number(rawPort);
+// Vite serves from the domain root by default. A custom base path is optional.
+const basePath = process.env.BASE_PATH?.trim() || '/';
 
-if (Number.isNaN(port) || port <= 0) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
-}
-
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    'BASE_PATH environment variable is required but was not provided.',
-  );
+if (!basePath.startsWith('/')) {
+  throw new Error(`Invalid BASE_PATH value: "${basePath}". Expected a path beginning with "/".`);
 }
 
 export default defineConfig({
@@ -65,8 +60,8 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
-    port,
-    strictPort: true,
+    port: port ?? 5173,
+    strictPort: port !== undefined,
     host: '0.0.0.0',
     allowedHosts: true,
     fs: {
@@ -74,7 +69,7 @@ export default defineConfig({
     },
   },
   preview: {
-    port,
+    port: port ?? 4173,
     host: '0.0.0.0',
     allowedHosts: true,
   },

@@ -1,10 +1,10 @@
 import { Link, useLocation } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { LayoutDashboard, Gamepad2, PackageSearch, ShoppingCart, LogOut, CreditCard } from 'lucide-react';
+import { LayoutDashboard, Gamepad2, PackageSearch, ShoppingCart, ClipboardCheck, LogOut, CreditCard, Users, Layers3, KeyRound, Wallet } from 'lucide-react';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { logout } = useAdminAuth();
   const [location] = useLocation();
 
@@ -12,14 +12,19 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { href: '/admin/dashboard', label: t('admin.nav.dashboard'), icon: LayoutDashboard },
     { href: '/admin/games', label: t('admin.nav.games'), icon: Gamepad2 },
     { href: '/admin/packages', label: t('admin.nav.packages'), icon: PackageSearch },
+    { href: '/admin/catalog', label: 'الكتالوج الرقمي', icon: Layers3 },
+    { href: '/admin/inventory', label: i18n.language.startsWith('en') ? 'Digital inventory' : i18n.language.startsWith('fr') ? 'Stock numérique' : 'مخزون الأكواد', icon: KeyRound },
+    { href: '/admin/wallet', label: i18n.language.startsWith('en') ? 'Wallet' : i18n.language.startsWith('fr') ? 'Portefeuille' : 'المحفظة', icon: Wallet },
+    { href: '/admin/price-drafts', label: 'مراجعة أسعار الباقات', icon: ClipboardCheck },
     { href: '/admin/orders', label: t('admin.nav.orders'), icon: ShoppingCart },
     { href: '/admin/payments', label: 'الدفع', icon: CreditCard },
+    { href: '/admin/customers', label: 'العملاء', icon: Users },
   ];
 
   return (
     <div className="flex-1 flex flex-col md:flex-row w-full bg-background min-h-screen">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-sidebar border-r border-sidebar-border shrink-0 md:sticky md:top-16 md:h-[calc(100vh-4rem)] flex flex-col">
+      <aside className="w-full md:w-64 bg-sidebar border-e border-sidebar-border shrink-0 md:sticky md:top-[76px] md:h-[calc(100dvh-76px)] flex flex-col">
         <div className="p-6 border-b border-sidebar-border hidden md:block">
           <h2 className="font-black text-xl text-white tracking-widest text-glow uppercase">Admin Panel</h2>
         </div>

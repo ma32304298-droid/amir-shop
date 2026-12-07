@@ -1,62 +1,190 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { supabase } from '@/lib/supabase';
-import { Loader2, UserRound, LogIn, UserPlus } from 'lucide-react';
+import { Loader2, UserRound, LogIn, UserPlus, Mail, LockKeyhole, LogOut, ShoppingBag, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 
+type Mode = 'login' | 'signup' | 'reset';
+
 export default function AccountPage() {
-  const [mode, setMode] = useState<'login'|'signup'>('login');
+  const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [recoveryMode, setRecoveryMode] = useState(() => new URLSearchParams(window.location.search).get('recovery') === '1');
   const [, setLocation] = useLocation();
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password.length < 6) { toast.error('كلمة المرور يجب أن تكون 6 أحرف على الأقل'); return; }
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (alive) setSignedInEmail(data.session?.user.email || null);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setSignedInEmail(session?.user.email || null);
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+    });
+    return () => {
+      alive = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const cleanEmail = email.trim().toLowerCase();
+    if (!recoveryMode && mode !== 'reset' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      toast.error('أدخل بريدًا إلكترونيًا صحيحًا.');
+      return;
+    }
+    if (mode === 'reset' && !recoveryMode) {
+      setBusy(true);
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+          redirectTo: `${window.location.origin}/account?recovery=1`,
+        });
+        if (error) throw error;
+        toast.success('إذا كان البريد مسجلًا، ستصلك رسالة لإعادة تعيين كلمة المرور.');
+        setMode('login');
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'تعذر إرسال رسالة الاستعادة.');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    if (password.length < 8) {
+      toast.error('كلمة المرور يجب أن تكون 8 أحرف على الأقل.');
+      return;
+    }
+    if ((mode === 'signup' || recoveryMode) && password !== confirmPassword) {
+      toast.error('كلمتا المرور غير متطابقتين.');
+      return;
+    }
+
     setBusy(true);
     try {
-      if (mode === 'login') {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (recoveryMode) {
+        const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
-        toast.success('تم تسجيل الدخول');
+        setRecoveryMode(false);
+        setPassword('');
+        setConfirmPassword('');
+        window.history.replaceState({}, document.title, '/account');
+        toast.success('تم تحديث كلمة المرور بنجاح.');
+        setLocation('/orders');
+      } else if (mode === 'login') {
+        const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+        if (error) throw error;
+        toast.success('تم تسجيل الدخول بنجاح.');
         setLocation('/orders');
       } else {
-        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+        const { data, error } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/account` },
+        });
         if (error) throw error;
-        if (!data.session) toast.success('تم إنشاء الحساب. تحقق من بريدك لتفعيل الحساب ثم سجل الدخول.');
-        else { toast.success('تم إنشاء الحساب'); setLocation('/orders'); }
+        if (!data.session) {
+          toast.success('تم إنشاء الحساب. افتح رسالة التفعيل في بريدك ثم ارجع لتسجيل الدخول.');
+          setMode('login');
+          setPassword('');
+          setConfirmPassword('');
+        } else {
+          toast.success('تم إنشاء الحساب وتسجيل الدخول.');
+          setLocation('/orders');
+        }
       }
-    } catch (error: any) {
-      toast.error(error.message || 'تعذر تسجيل الدخول');
-    } finally { setBusy(false); }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'تعذر إكمال العملية. حاول مرة أخرى.');
+    } finally {
+      setBusy(false);
+    }
   };
 
-  return <div className="flex-1 w-full max-w-md mx-auto px-4 py-12">
-    <div className="bg-card border border-white/10 rounded-2xl p-7 shadow-2xl">
-      <div className="flex flex-col items-center text-center mb-7">
-        <div className="p-4 rounded-2xl bg-primary/10 text-primary mb-4"><UserRound className="w-8 h-8"/></div>
-        <h1 className="text-2xl font-bold text-white">حسابك في أمير شوب</h1>
-        <p className="text-sm text-muted-foreground mt-2">أنشئ حسابًا لمتابعة طلباتك وحماية بياناتها</p>
+  const signOut = async () => {
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setSignedInEmail(null);
+      toast.success('تم تسجيل الخروج.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'تعذر تسجيل الخروج.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (signedInEmail && !recoveryMode && mode !== 'reset') {
+    return (
+      <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 py-12">
+        <div className="rounded-3xl border border-white/10 bg-card p-7 shadow-2xl">
+          <div className="mb-6 flex flex-col items-center text-center">
+            <div className="mb-4 rounded-2xl bg-emerald-400/10 p-4 text-emerald-300"><UserRound className="h-8 w-8" /></div>
+            <h1 className="text-2xl font-black text-white">حسابك في أمير شوب</h1>
+            <p className="mt-2 text-sm text-muted-foreground">أنت مسجل الدخول بهذا البريد</p>
+            <p dir="ltr" className="mt-3 break-all rounded-xl border border-white/10 bg-black/20 px-4 py-2 text-sm text-white">{signedInEmail}</p>
+          </div>
+          <div className="grid gap-3">
+            <Link href="/orders" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-white"><ShoppingBag className="h-4 w-4" /> عرض طلباتي</Link>
+            <button onClick={() => { setMode('reset'); setEmail(signedInEmail); }} className="flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/5"><KeyRound className="h-4 w-4" /> إعادة تعيين كلمة المرور</button>
+            <button onClick={signOut} disabled={busy} className="flex items-center justify-center gap-2 rounded-xl border border-red-400/20 px-4 py-3 text-sm font-semibold text-red-300 disabled:opacity-50"><LogOut className="h-4 w-4" /> {busy ? 'جارٍ تسجيل الخروج...' : 'تسجيل الخروج'}</button>
+          </div>
+        </div>
       </div>
-      <div className="grid grid-cols-2 p-1 bg-background rounded-xl mb-5">
-        <button onClick={()=>setMode('login')} className={`rounded-lg py-2 text-sm font-semibold ${mode==='login'?'bg-primary text-white':'text-muted-foreground'}`}>تسجيل الدخول</button>
-        <button onClick={()=>setMode('signup')} className={`rounded-lg py-2 text-sm font-semibold ${mode==='signup'?'bg-primary text-white':'text-muted-foreground'}`}>حساب جديد</button>
+    );
+  }
+
+  const title = recoveryMode ? 'تعيين كلمة مرور جديدة' : mode === 'reset' ? 'استعادة كلمة المرور' : mode === 'login' ? 'مرحبًا بعودتك' : 'أنشئ حسابك';
+  const description = recoveryMode ? 'اختر كلمة مرور جديدة لحسابك.' : mode === 'reset' ? 'سنرسل رابط استعادة إلى بريدك الإلكتروني.' : 'أنشئ حسابًا لمتابعة طلباتك وحماية بياناتها.';
+
+  return (
+    <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 py-12">
+      <div className="rounded-3xl border border-white/10 bg-card p-7 shadow-2xl">
+        <div className="mb-7 flex flex-col items-center text-center">
+          <div className="mb-4 rounded-2xl border border-[#c6a15b]/20 bg-[#c6a15b]/10 p-4 text-[#d7b86f]"><UserRound className="h-8 w-8" /></div>
+          <p className="mb-2 text-[10px] font-bold tracking-[.25em] text-[#d7b86f]">AMIR SHOP • ACCOUNT</p>
+          <h1 className="text-2xl font-black text-white">{title}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+        </div>
+
+        {!recoveryMode && mode !== 'reset' && (
+          <div className="mb-5 grid grid-cols-2 rounded-xl bg-background p-1">
+            <button type="button" onClick={() => setMode('login')} className={`rounded-lg py-2.5 text-sm font-semibold transition ${mode === 'login' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-[#f4ead6]'}`}>تسجيل الدخول</button>
+            <button type="button" onClick={() => setMode('signup')} className={`rounded-lg py-2.5 text-sm font-semibold transition ${mode === 'signup' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-[#f4ead6]'}`}>حساب جديد</button>
+          </div>
+        )}
+
+        <form onSubmit={submit} className="space-y-4">
+          {!recoveryMode && (
+            <label className="block text-sm font-medium text-white/80">البريد الإلكتروني
+              <span className="relative mt-2 block"><Mail className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-left text-white outline-none focus:border-[#c6a15b]/50" dir="ltr" placeholder="name@example.com" /></span>
+            </label>
+          )}
+          {(mode !== 'reset' || recoveryMode) && (
+            <label className="block text-sm font-medium text-white/80">{recoveryMode ? 'كلمة المرور الجديدة' : 'كلمة المرور'}
+              <span className="relative mt-2 block"><LockKeyhole className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="password" minLength={8} autoComplete={recoveryMode || mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-white outline-none focus:border-[#c6a15b]/50" placeholder="8 أحرف على الأقل" /></span>
+            </label>
+          )}
+          {(mode === 'signup' || recoveryMode) && (
+            <label className="block text-sm font-medium text-white/80">تأكيد كلمة المرور
+              <span className="relative mt-2 block"><LockKeyhole className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="password" minLength={8} autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-white outline-none focus:border-[#c6a15b]/50" /></span>
+            </label>
+          )}
+          <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[#c6a15b] to-[#b78b43] py-3.5 font-black text-[#17130b] shadow-lg shadow-violet-950/30 transition hover:brightness-110 disabled:opacity-60">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : recoveryMode || mode === 'reset' ? <KeyRound className="h-4 w-4" /> : mode === 'login' ? <LogIn className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+            {busy ? 'يرجى الانتظار...' : recoveryMode ? 'حفظ كلمة المرور الجديدة' : mode === 'reset' ? 'إرسال رابط الاستعادة' : mode === 'login' ? 'دخول' : 'إنشاء الحساب'}
+          </button>
+        </form>
+
+        {!recoveryMode && mode === 'login' && <button type="button" onClick={() => setMode('reset')} className="mt-4 w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">نسيت كلمة المرور؟</button>}
+        {!recoveryMode && mode === 'reset' && <button type="button" onClick={() => setMode('login')} className="mt-4 w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">العودة لتسجيل الدخول</button>}
+        {!recoveryMode && mode !== 'reset' && <Link href="/admin/bootstrap" className="mt-5 block text-center text-xs text-muted-foreground hover:text-primary">إعداد المشرف الأول (للمالك فقط)</Link>}
+        <Link href="/" className="mt-5 block text-center text-sm text-muted-foreground hover:text-[#f4ead6]">العودة للمتجر</Link>
       </div>
-      <form onSubmit={submit} className="space-y-4">
-        <label className="block text-sm text-white/80">البريد الإلكتروني
-          <input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-background px-4 py-3 text-white"/>
-        </label>
-        <label className="block text-sm text-white/80">كلمة المرور
-          <input required type="password" minLength={6} autoComplete={mode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-background px-4 py-3 text-white"/>
-        </label>
-        <button disabled={busy} className="w-full rounded-xl bg-primary py-3 font-bold text-white disabled:opacity-60 flex items-center justify-center gap-2">
-          {busy?<Loader2 className="w-4 h-4 animate-spin"/>:mode==='login'?<LogIn className="w-4 h-4"/>:<UserPlus className="w-4 h-4"/>}
-          {mode==='login'?'دخول':'إنشاء حساب'}
-        </button>
-      </form>
-      <Link href="/admin/bootstrap" className="block text-center mt-4 text-sm text-primary hover:underline">إعداد المشرف الأول (مرة واحدة)</Link>
-      <Link href="/" className="block text-center mt-5 text-sm text-muted-foreground hover:text-primary">العودة للمتجر</Link>
     </div>
-  </div>;
+  );
 }
