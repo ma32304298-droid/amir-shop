@@ -93,6 +93,12 @@ jobs:
       - name: Validate approved game brand scope
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:approved-game-scope
+      - name: Validate fresh Supabase core schema
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:core-schema
+      - name: Validate normalized order status constraints
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:order-status-constraints
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium
