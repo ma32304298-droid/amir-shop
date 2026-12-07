@@ -19,7 +19,7 @@ test("feature persistence refuses public repositories", async () => {
     new Response(JSON.stringify({ private: false }), {
       status: 200,
       headers: { "content-type": "application/json" },
-    })) as typeof fetch;
+    })) as unknown as typeof fetch;
   try {
     await expect(assertPrivateRepository(config("public-repo-test"))).rejects.toThrow(
       "repository GitHub terhubung bersifat publik"
@@ -35,7 +35,7 @@ test("feature persistence accepts a verified private repository", async () => {
     new Response(JSON.stringify({ private: true }), {
       status: 200,
       headers: { "content-type": "application/json" },
-    })) as typeof fetch;
+    })) as unknown as typeof fetch;
   try {
     await expect(assertPrivateRepository(config("private-repo-test"))).resolves.toBeUndefined();
   } finally {
