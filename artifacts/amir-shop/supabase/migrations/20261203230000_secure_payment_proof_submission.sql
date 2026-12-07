@@ -54,6 +54,18 @@ begin
       raise exception 'Selected payment method has no active receiving account';
     end if;
 
+    if not exists (
+      select 1
+        from storage.objects so
+       where so.bucket_id = 'payment-proofs'
+         and so.name = new.proof_url
+         and so.is_delete_marker is false
+         and (so.owner_id = auth.uid()::text or so.owner = auth.uid())
+         and lower(coalesce(so.metadata ->> 'mimetype', '')) in ('image/jpeg', 'image/png', 'image/webp')
+    ) then
+      raise exception 'Payment proof file must exist in the private bucket and belong to the authenticated user';
+    end if;
+
     return new;
   end if;
 

@@ -33,7 +33,7 @@ assert.doesNotMatch(gameCheckout, /amount:\s*0/);
 
 assert.match(proofMigration, /new\.status is distinct from 'pending'/);
 assert.match(proofMigration, /new\.amount is distinct from v_order_total/);
-assert.match(proofMigration, /Selected payment method has no active receiving account/);
+assert.match(proofMigration, /Selected payment method has no active receiving account/);\nassert.match(proofMigration, /from storage\.objects so[\s\S]*so\.bucket_id = 'payment-proofs'[\s\S]*so\.name = new\.proof_url[\s\S]*so\.owner_id = auth\.uid\(\)::text or so\.owner = auth\.uid\(\)/i);\nassert.match(proofMigration, /Payment proof file must exist in the private bucket and belong to the authenticated user/);
 assert.match(proofMigration, /private\.is_admin\(\)/);
 assert.match(proofMigration, /file_size_limit = 10485760/);
 assert.match(proofMigration, /allowed_mime_types = array\['image\/jpeg', 'image\/png', 'image\/webp'\]/);

@@ -139,6 +139,9 @@ jobs:
       - name: Assert fresh database security invariants
         working-directory: artifacts/amir-shop/e2e
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f sql/verify-core-security.sql
+      - name: Exercise real order, proof review and digital fulfillment flows
+        working-directory: artifacts/amir-shop/e2e
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f sql/verify-commerce-flows.sql
       - name: Lint database functions and policies
         working-directory: artifacts/amir-shop
         run: supabase db lint --local --level error
