@@ -101,7 +101,7 @@ test('mobile navigation opens and reaches the customer account page', async ({ p
 
   await page.getByRole('button', { name: 'فتح القائمة' }).click();
   await expect(page.getByRole('link', { name: 'طلباتي' }).first()).toBeVisible();
-  await page.getByRole('link', { name: 'حسابي', exact: true }).click();
+  await page.locator('div.fixed.inset-0.z-50').getByRole('link', { name: 'حسابي', exact: true }).click();
 
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole('heading', { name: /مرحبًا بعودتك|أنشئ حسابك/ })).toBeVisible();
