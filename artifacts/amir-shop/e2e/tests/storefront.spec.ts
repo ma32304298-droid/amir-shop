@@ -73,7 +73,8 @@ test('Arabic storefront loads and renders the mocked game catalog', async ({ pag
   await expect(page.getByText('PUBG Mobile', { exact: true })).toBeVisible();
   await expect(page.getByText('Free Fire', { exact: true })).toBeVisible();
   await expect(page.getByText('eFootball', { exact: true })).toBeVisible();
-  await expect(page.getByText('EA FC Mobile', { exact: true })).toBeVisible();\n  await expect(page.locator('article').filter({ has: page.getByRole('heading', { name: 'EA FC Mobile', exact: true }) }).locator('img')).toHaveAttribute('src', /fc-mobile\.svg/);
+  await expect(page.getByText('EA FC Mobile', { exact: true })).toBeVisible();
+  await expect(page.locator('article').filter({ has: page.getByRole('heading', { name: 'EA FC Mobile', exact: true }) }).locator('img')).toHaveAttribute('src', /fc-mobile\.svg/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 });
