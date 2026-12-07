@@ -247,7 +247,9 @@ async function writeRaw(key: FeatureKey, raw: string, message: string, expectSha
     return null;
   }
 
-  await assertPrivateRepository(cfg);\n\n  const res = await ghFetch(cfg, `/repos/${cfg.owner}/${cfg.repository}/contents/${path}`, {
+  await assertPrivateRepository(cfg);
+
+  const res = await ghFetch(cfg, `/repos/${cfg.owner}/${cfg.repository}/contents/${path}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
