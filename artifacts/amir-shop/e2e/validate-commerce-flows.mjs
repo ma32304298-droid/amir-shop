@@ -5,7 +5,10 @@ const [sql, migration] = await Promise.all([
   readFile('sql/verify-commerce-flows.sql', 'utf8'),
   readFile('../supabase/migrations/20261203230000_secure_payment_proof_submission.sql', 'utf8'),
 ]);
-assert.match(sql, /CI_LEGACY_ORDER/);\nassert.match(sql, /Roblox/);\nassert.match(sql, /Approved-game scope guard allowed an unapproved active game/);\nassert.match(sql, /Approved-game scope guard allowed an unapproved game product/);
+assert.match(sql, /CI_LEGACY_ORDER/);
+assert.match(sql, /Roblox/);
+assert.match(sql, /Approved-game scope guard allowed an unapproved active game/);
+assert.match(sql, /Approved-game scope guard allowed an unapproved game product/);
 assert.match(sql, /request\.jwt\.claim\.sub/);
 assert.match(sql, /total_amount <> 100/);
 assert.match(sql, /status <> 'paid'/);
