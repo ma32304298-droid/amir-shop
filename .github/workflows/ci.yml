@@ -105,6 +105,9 @@ jobs:
       - name: Validate payment method column privacy
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:payment-method-public-columns
+      - name: Validate payment method column privacy
+        working-directory: artifacts/amir-shop/e2e
+        run: npm run validate:payment-method-public-columns
       - name: Install Chromium
         working-directory: artifacts/amir-shop/e2e
         run: npx playwright install --with-deps chromium

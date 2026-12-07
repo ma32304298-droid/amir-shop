@@ -21,6 +21,7 @@
     "validate:core-schema": "node validate-core-schema.mjs",
     "validate:order-status-constraints": "node validate-order-status-constraints.mjs",
     "validate:profile-privileges": "node validate-profile-privileges.mjs",
+    "validate:payment-method-public-columns": "node validate-payment-method-public-columns.mjs",
     "validate:payment-method-public-columns": "node validate-payment-method-public-columns.mjs"
   }
 }
