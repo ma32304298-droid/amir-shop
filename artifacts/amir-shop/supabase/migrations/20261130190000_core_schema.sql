@@ -304,7 +304,7 @@ create policy "Admins manage audit logs" on public.audit_logs for all to authent
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.games, public.packages, public.payment_methods, public.payment_accounts to anon, authenticated;
 grant select, insert, update, delete on public.profiles, public.orders, public.payment_proofs, public.games, public.packages, public.payment_methods, public.payment_accounts, public.app_settings, public.settings, public.coupons, public.audit_logs to authenticated;
-revoke update on public.profiles from authenticated;
+revoke update on public.profiles from public, anon, authenticated;
 grant update (display_name, phone) on public.profiles to authenticated;
 grant all on public.admin_bootstrap_tokens to service_role;
 grant usage, select on all sequences in schema public to authenticated, service_role;
