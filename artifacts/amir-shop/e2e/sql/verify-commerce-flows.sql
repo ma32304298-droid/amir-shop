@@ -3,16 +3,16 @@
 -- Integration-only users, products, proof files and codes. This script runs
 -- exclusively against the isolated CI Supabase database after db reset.
 insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmed_at)
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 values
   ('11111111-1111-1111-1111-111111111111', 'authenticated', 'authenticated',
    'ci-customer@example.invalid', '', now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
-   '{"display_name":"CI Customer"}'::jsonb, now(), now(), now()),
+   '{"display_name":"CI Customer"}'::jsonb, now(), now()),
   ('22222222-2222-2222-2222-222222222222', 'authenticated', 'authenticated',
    'ci-admin@example.invalid', '', now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
-   '{"display_name":"CI Admin"}'::jsonb, now(), now(), now())
+   '{"display_name":"CI Admin"}'::jsonb, now(), now())
 on conflict (id) do nothing;
 
 update public.profiles
