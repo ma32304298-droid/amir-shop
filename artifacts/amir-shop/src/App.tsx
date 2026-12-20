@@ -1,34 +1,38 @@
+import { lazy, Suspense } from 'react';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 
 import { Shell } from '@/components/shell';
 import Home from '@/pages/home';
-import GameDetail from '@/pages/game-detail';
-import OrderForm from '@/pages/order-form';
-import CatalogPage from '@/pages/catalog';
-import CatalogOrderForm from '@/pages/catalog-order-form';
-import MyOrders from '@/pages/my-orders';
-import OrderDetails from '@/pages/order-details';
-import AdminLogin from '@/pages/admin/login';
-import AdminDashboard from '@/pages/admin/dashboard';
-import AdminGames from '@/pages/admin/games';
-import AdminPackages from '@/pages/admin/packages';
-import AdminCatalog from '@/pages/admin/catalog';
-import AdminPriceDraftReview from '@/pages/admin/price-draft-review';
-import AdminOrders from '@/pages/admin/orders';
-import NotFound from '@/pages/not-found';
-import AccountPage from '@/pages/account';
-import AdminPayments from '@/pages/admin/payments';
-import AdminPaymentAudit from '@/pages/admin/payment-audit';
-import AdminOps from '@/pages/admin/ops';
-import AdminCustomers from '@/pages/admin/customers';
-import AdminInventory from '@/pages/admin/inventory';
-import DigitalLibrary from '@/pages/digital-library';
-import WalletPage from '@/pages/wallet';
-import { AppsPage, OffersPage, SupportPage, TrackPage } from '@/pages/storefront-extra';
-import AdminWallet from '@/pages/admin/wallet';
-import AdminBootstrap from '@/pages/admin/bootstrap';
+const GameDetail = lazy(() => import('@/pages/game-detail'));
+const OrderForm = lazy(() => import('@/pages/order-form'));
+const CatalogPage = lazy(() => import('@/pages/catalog'));
+const CatalogOrderForm = lazy(() => import('@/pages/catalog-order-form'));
+const MyOrders = lazy(() => import('@/pages/my-orders'));
+const OrderDetails = lazy(() => import('@/pages/order-details'));
+const AdminLogin = lazy(() => import('@/pages/admin/login'));
+const AdminDashboard = lazy(() => import('@/pages/admin/dashboard'));
+const AdminGames = lazy(() => import('@/pages/admin/games'));
+const AdminPackages = lazy(() => import('@/pages/admin/packages'));
+const AdminCatalog = lazy(() => import('@/pages/admin/catalog'));
+const AdminPriceDraftReview = lazy(() => import('@/pages/admin/price-draft-review'));
+const AdminOrders = lazy(() => import('@/pages/admin/orders'));
+const NotFound = lazy(() => import('@/pages/not-found'));
+const AccountPage = lazy(() => import('@/pages/account'));
+const AdminPayments = lazy(() => import('@/pages/admin/payments'));
+const AdminPaymentAudit = lazy(() => import('@/pages/admin/payment-audit'));
+const AdminOps = lazy(() => import('@/pages/admin/ops'));
+const AdminCustomers = lazy(() => import('@/pages/admin/customers'));
+const AdminInventory = lazy(() => import('@/pages/admin/inventory'));
+const DigitalLibrary = lazy(() => import('@/pages/digital-library'));
+const WalletPage = lazy(() => import('@/pages/wallet'));
+const AppsPage = lazy(() => import('@/pages/storefront-extra').then(m => ({ default: m.AppsPage })));
+const OffersPage = lazy(() => import('@/pages/storefront-extra').then(m => ({ default: m.OffersPage })));
+const SupportPage = lazy(() => import('@/pages/storefront-extra').then(m => ({ default: m.SupportPage })));
+const TrackPage = lazy(() => import('@/pages/storefront-extra').then(m => ({ default: m.TrackPage })));
+const AdminWallet = lazy(() => import('@/pages/admin/wallet'));
+const AdminBootstrap = lazy(() => import('@/pages/admin/bootstrap'));
 import '@/lib/i18n';
 
 const queryClient = new QueryClient();
@@ -36,6 +40,7 @@ const queryClient = new QueryClient();
 function MainRouter() {
   return (
     <Shell>
+      <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">جارٍ التحميل…</div>}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/catalog" component={CatalogPage} />
@@ -70,6 +75,7 @@ function MainRouter() {
         
         <Route component={NotFound} />
       </Switch>
+      </Suspense>
     </Shell>
   );
 }
