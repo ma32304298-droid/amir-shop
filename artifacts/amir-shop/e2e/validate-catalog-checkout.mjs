@@ -2,11 +2,12 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const read = (path) => readFile(path, 'utf8');
-const [app, catalog, checkout, gameCheckout, migration, proofMigration] = await Promise.all([
+const [app, catalog, checkout, gameCheckout, proofSubmit, migration, proofMigration] = await Promise.all([
   read('../src/App.tsx'),
   read('../src/pages/catalog.tsx'),
   read('../src/pages/catalog-order-form.tsx'),
   read('../src/pages/order-form.tsx'),
+  read('../src/lib/submit-payment-proof.ts'),
   read('../supabase/migrations/20261203210000_catalog_orders_compatibility.sql'),
   read('../supabase/migrations/20261203230000_secure_payment_proof_submission.sql'),
 ]);
@@ -29,8 +30,12 @@ assert.match(migration, /new\.total_amount := v_price \* new\.quantity/);
 assert.match(migration, /cp\.active is true/);
 assert.match(migration, /cp\.source_verified_at is not null/);
 assert.match(gameCheckout, /\.select\('id,total_amount'\)/);
-assert.match(gameCheckout, /amount: activeOrderTotal/);
+// Proof amount must be the server-derived order total: the game checkout
+// passes it as orderTotal and the shared helper writes it as the amount.
+assert.match(gameCheckout, /orderTotal: activeOrderTotal/);
+assert.match(proofSubmit, /amount: args\.orderTotal/);
 assert.doesNotMatch(gameCheckout, /amount:\s*0/);
+assert.doesNotMatch(proofSubmit, /amount:\s*0/);
 
 assert.match(proofMigration, /new\.status is distinct from 'pending'/);
 assert.match(proofMigration, /new\.amount is distinct from v_order_total/);

@@ -4,7 +4,7 @@ const config=JSON.parse(await readFile('../../../vercel.json','utf8'));
 const vite=await readFile('../vite.config.ts','utf8');
 assert.equal(config.framework,'vite');
 assert.equal(config.installCommand,'pnpm install --frozen-lockfile');
-assert.equal(config.buildCommand,'pnpm run build');
+assert.equal(config.buildCommand,'pnpm run typecheck && pnpm --filter @workspace/amir-shop run build');
 assert.equal(config.outputDirectory,'artifacts/amir-shop/dist/public');
 assert.ok(config.rewrites.some(rule=>rule.source==='/(.*)'&&rule.destination==='/index.html'),'SPA deep-link fallback required');
 assert.ok(vite.includes('const port = rawPort ? Number(rawPort) : undefined;'),'Vite must allow static-host builds without PORT');

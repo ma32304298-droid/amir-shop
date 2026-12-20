@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'wouter';
 import {
   BadgePercent, Crown, Gamepad2, Globe2, Headphones, Home, LayoutDashboard,
-  Menu, PackageSearch, Search, ShieldCheck, ShoppingCart, Smartphone, UserRound, X, Zap,
+  Library, Menu, PackageSearch, Search, ShieldCheck, ShoppingCart, Smartphone, UserRound, Wallet, X, Zap,
 } from 'lucide-react';
 import { NotificationsCenter } from '@/components/notifications-center';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -22,10 +22,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const isRTL = language === 'ar';
 
   const t = language === 'en'
-    ? { home: 'Home', games: 'Games', apps: 'Apps & subscriptions', offers: 'Offers', track: 'Track order', support: 'Support', account: 'My account', login: 'Sign in', cart: 'Cart', orders: 'My orders', admin: 'Administration', search: 'Search for a game, subscription, or service…', searchButton: 'Search', allCategories: 'All categories', secure: 'Secure payment via Bankily, Masrivi & Sedad', local: 'Mauritania · Prices in MRU', autoSoon: 'Instant auto top-up — coming soon', rights: 'All rights reserved', tagline: 'Game top-ups & digital subscriptions' }
+    ? { home: 'Home', games: 'Games', apps: 'Apps & subscriptions', offers: 'Offers', track: 'Track order', support: 'Support', account: 'My account', login: 'Sign in', cart: 'Cart', orders: 'My orders', wallet: 'My wallet', library: 'Digital library', admin: 'Administration', search: 'Search for a game, subscription, or service…', searchButton: 'Search', allCategories: 'All categories', secure: 'Secure payment via Bankily, Masrivi & Sedad', local: 'Mauritania · Prices in MRU', autoSoon: 'Instant auto top-up — coming soon', rights: 'All rights reserved', tagline: 'Game top-ups & digital subscriptions' }
     : language === 'fr'
-      ? { home: 'Accueil', games: 'Jeux', apps: 'Apps & abonnements', offers: 'Offres', track: 'Suivi', support: 'Assistance', account: 'Mon compte', login: 'Se connecter', cart: 'Panier', orders: 'Mes commandes', admin: 'Administration', search: 'Rechercher un jeu, un abonnement…', searchButton: 'Rechercher', allCategories: 'Catégories', secure: 'Paiement sécurisé via Bankily, Masrivi & Sedad', local: 'Mauritanie · Prix en MRU', autoSoon: 'Recharge automatique — bientôt', rights: 'Tous droits réservés', tagline: 'Recharges de jeux & abonnements numériques' }
-      : { home: 'الرئيسية', games: 'الألعاب', apps: 'التطبيقات والاشتراكات', offers: 'العروض', track: 'تتبع الطلب', support: 'الدعم', account: 'حسابي', login: 'تسجيل الدخول', cart: 'السلة', orders: 'طلباتي', admin: 'الإدارة', search: 'ابحث عن لعبة، اشتراك، أو خدمة…', searchButton: 'بحث', allCategories: 'كل الفئات', secure: 'دفع آمن عبر بنكيلي ومصرفي والسداد', local: 'موريتانيا · الأسعار بالأوقية MRU', autoSoon: 'الشحن الآلي الفوري — ستتوفر قريباً', rights: 'جميع الحقوق محفوظة', tagline: 'شحن ألعاب • اشتراكات رقمية' };
+      ? { home: 'Accueil', games: 'Jeux', apps: 'Apps & abonnements', offers: 'Offres', track: 'Suivi', support: 'Assistance', account: 'Mon compte', login: 'Se connecter', cart: 'Panier', orders: 'Mes commandes', wallet: 'Mon portefeuille', library: 'Bibliothèque numérique', admin: 'Administration', search: 'Rechercher un jeu, un abonnement…', searchButton: 'Rechercher', allCategories: 'Catégories', secure: 'Paiement sécurisé via Bankily, Masrivi & Sedad', local: 'Mauritanie · Prix en MRU', autoSoon: 'Recharge automatique — bientôt', rights: 'Tous droits réservés', tagline: 'Recharges de jeux & abonnements numériques' }
+      : { home: 'الرئيسية', games: 'الألعاب', apps: 'التطبيقات والاشتراكات', offers: 'العروض', track: 'تتبع الطلب', support: 'الدعم', account: 'حسابي', login: 'تسجيل الدخول', cart: 'السلة', orders: 'طلباتي', wallet: 'محفظتي', library: 'مكتبتي الرقمية', admin: 'الإدارة', search: 'ابحث عن لعبة، اشتراك، أو خدمة…', searchButton: 'بحث', allCategories: 'كل الفئات', secure: 'دفع آمن عبر بنكيلي ومصرفي والسداد', local: 'موريتانيا · الأسعار بالأوقية MRU', autoSoon: 'الشحن الآلي الفوري — ستتوفر قريباً', rights: 'جميع الحقوق محفوظة', tagline: 'شحن ألعاب • اشتراكات رقمية' };
 
   const navItems = [
     { href: '/', label: t.home, icon: Home },
@@ -150,6 +150,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </nav>
             <div className="grid content-start gap-2.5 text-xs font-semibold text-[#b7aa8e]">
               <Link href="/orders" className="hover:text-[#e5c477]">{t.orders}</Link>
+              <Link href="/wallet" className="hover:text-[#e5c477]">{t.wallet}</Link>
+              <Link href="/library" className="hover:text-[#e5c477]">{t.library}</Link>
               <Link href="/account" className="hover:text-[#e5c477]">{t.account}</Link>
               <Link href="/support" className="hover:text-[#e5c477]">{t.support}</Link>
             </div>
@@ -178,6 +180,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   </Link>
                 ))}
                 <Link href="/orders" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><ShoppingCart className="h-4 w-4 text-[#d7b86f]" />{t.orders}</Link>
+                <Link href="/wallet" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Wallet className="h-4 w-4 text-[#d7b86f]" />{t.wallet}</Link>
+                <Link href="/library" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Library className="h-4 w-4 text-[#d7b86f]" />{t.library}</Link>
                 <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><UserRound className="h-4 w-4 text-[#d7b86f]" />{t.account}</Link>
                 <button onClick={cycleLanguage} className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-start text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Globe2 className="h-4 w-4 text-[#d7b86f]" />{languageLabels[language]}</button>
               </nav>

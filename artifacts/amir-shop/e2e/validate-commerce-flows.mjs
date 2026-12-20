@@ -11,7 +11,7 @@ assert.match(sql, /Approved-game scope guard allowed an unapproved active game/)
 assert.match(sql, /Approved-game scope guard allowed an unapproved game product/);
 assert.match(sql, /request\.jwt\.claim\.sub/);
 assert.match(sql, /total_amount <> 100/);
-assert.match(sql, /status <> 'paid'/);
+assert.match(sql, /status = 'paid'/);
 assert.match(sql, /admin_fulfill_digital_code_order/);
 assert.match(sql, /CI-TEST-ONLY-KEY-123/);
 assert.match(sql, /already_delivered/);

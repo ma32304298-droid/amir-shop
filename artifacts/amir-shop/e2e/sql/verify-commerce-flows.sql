@@ -56,7 +56,7 @@ begin
     end if;
   end;
 end;
-$;
+$$;
 
 do $$
 begin
