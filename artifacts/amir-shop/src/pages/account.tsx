@@ -3,6 +3,15 @@ import { Link, useLocation } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import { Loader2, UserRound, LogIn, UserPlus, Mail, LockKeyhole, LogOut, ShoppingBag, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
+import { storeConfig } from '@/lib/store-config';
+
+type SocialProvider = 'google' | 'apple' | 'facebook';
+
+const SOCIAL_PROVIDERS: { key: SocialProvider; label: string; mark: string; className: string }[] = [
+  { key: 'google', label: 'المتابعة عبر Google', mark: 'G', className: 'border-white/15 bg-white text-[#1f1f1f] hover:bg-white/90' },
+  { key: 'apple', label: 'المتابعة عبر Apple', mark: '', className: 'border-white/15 bg-black text-white hover:bg-white/10' },
+  { key: 'facebook', label: 'المتابعة عبر Facebook', mark: 'f', className: 'border-[#1877f2]/40 bg-[#1877f2] text-white hover:bg-[#1877f2]/90' },
+];
 
 type Mode = 'login' | 'signup' | 'reset';
 
@@ -29,8 +38,27 @@ export default function AccountPage() {
 
   useEffect(() => {
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (alive) setSignedInEmail(data.session?.user.email || null);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') || params.get('error_description')) {
+      toast.error('تعذر تسجيل الدخول الاجتماعي. حاول مرة أخرى أو استخدم البريد وكلمة المرور.');
+      window.history.replaceState({}, document.title, '/account');
+    }
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!alive) return;
+      setSignedInEmail(data.session?.user.email || null);
+      // OAuth return: ensure a profile row exists, then go to orders.
+      if (params.get('oauth') === '1' && data.session?.user) {
+        const user = data.session.user;
+        const displayName = (user.user_metadata?.full_name || user.user_metadata?.name || '') as string;
+        await supabase.from('profiles').upsert(
+          { user_id: user.id, ...(displayName ? { display_name: displayName } : {}) },
+          { onConflict: 'user_id', ignoreDuplicates: true },
+        );
+        if (!alive) return;
+        window.history.replaceState({}, document.title, '/account');
+        toast.success('تم تسجيل الدخول بنجاح. مرحبًا بك في أمير شوب.');
+        setLocation('/orders');
+      }
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSignedInEmail(session?.user.email || null);
@@ -119,6 +147,24 @@ export default function AccountPage() {
     }
   };
 
+  const socialSignIn = async (provider: SocialProvider) => {
+    if (!storeConfig.features.socialAuth.enabled) {
+      toast.info('تسجيل الدخول الاجتماعي ستتوفر قريبًا. استخدم البريد وكلمة المرور الآن.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${window.location.origin}/account?oauth=1` },
+      });
+      if (error) throw error;
+    } catch {
+      toast.error('تعذر بدء تسجيل الدخول الاجتماعي. حاول مرة أخرى.');
+      setBusy(false);
+    }
+  };
+
   const signOut = async () => {
     setBusy(true);
     try {
@@ -199,6 +245,24 @@ export default function AccountPage() {
             {busy ? 'يرجى الانتظار...' : recoveryMode ? 'حفظ كلمة المرور الجديدة' : mode === 'reset' ? 'إرسال رابط الاستعادة' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حسابي الجديد'}
           </button>
         </form>
+
+        {!recoveryMode && mode !== 'reset' && (
+          <div className="mt-6">
+            <div className="mb-4 flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-white/10" /> أو تابع عبر <span className="h-px flex-1 bg-white/10" />
+            </div>
+            <div className="grid gap-2.5">
+              {SOCIAL_PROVIDERS.map(p => (
+                <button key={p.key} type="button" disabled={busy} onClick={() => socialSignIn(p.key)}
+                  className={`flex w-full items-center justify-center gap-2.5 rounded-xl border py-3 text-sm font-bold shadow-lg transition disabled:opacity-60 ${p.className} ${storeConfig.features.socialAuth.enabled ? '' : 'opacity-70 saturate-50'}`}>
+                  <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-sm font-black">{p.mark}</span>
+                  {p.label}
+                  {!storeConfig.features.socialAuth.enabled && <span className="rounded-full border border-[#c6a15b]/40 bg-[#c6a15b]/10 px-2 py-0.5 text-[10px] font-black text-[#d7b86f]">ستتوفر قريبًا</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {!recoveryMode && mode === 'login' && <button type="button" onClick={() => setMode('reset')} className="mt-4 w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">نسيت كلمة المرور؟</button>}
         {!recoveryMode && mode === 'reset' && <button type="button" onClick={() => setMode('login')} className="mt-4 w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">العودة لتسجيل الدخول</button>}

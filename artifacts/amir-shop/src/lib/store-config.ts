@@ -29,6 +29,10 @@ export const storeConfig = {
     /** Wallet, coupons, loyalty etc. exist in the app; keep visible. */
     wallet: { enabled: true },
     coupons: { enabled: clean(env.VITE_FEATURE_COUPONS) === 'true' },
+    /** Social login (Google/Apple/Facebook via Supabase Auth OAuth).
+     *  Enable ONLY after the provider is configured in Supabase Auth;
+     *  until then buttons show "coming soon" honestly. */
+    socialAuth: { enabled: clean(env.VITE_FEATURE_SOCIAL_AUTH) === 'true' },
     /** Admin operations center: KPIs, reminders, search, exports, event log, ops tasks. */
     opsCenter: { enabled: clean(env.VITE_FEATURE_OPS_CENTER) !== 'false' },
     /** Owner notification on new order (server-side Telegram). */
