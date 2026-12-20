@@ -194,3 +194,47 @@
   border-radius: 999px;
   background: rgba(198,161,91,.25);
 }
+
+/* ===== Motion layer: Transitions.dev-style micro-transitions (t-*) =====
+   Free commercial use in product per Transitions.dev license; reduced-motion guarded. */
+:root {
+  --t-fast: 140ms;
+  --t-med: 240ms;
+  --t-slow: 380ms;
+  --t-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --t-ease-in: cubic-bezier(.55, 0, .55, .2);
+}
+/* Button press: dip + spring back; fast hover in, slower out */
+.t-btn { transition: transform var(--t-med) var(--t-ease-out), filter var(--t-med) ease, border-color var(--t-med) ease; will-change: transform; }
+.t-btn:hover { transition-duration: var(--t-fast); }
+.t-btn:active { transform: translateY(1px) scale(.985); transition-duration: 70ms; }
+/* Card glare: cursor-tracked spotlight (React Bits style), vars set by GSAP quickTo */
+.t-card { position: relative; --glare-x: 50; --glare-y: 50; }
+.t-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at calc(var(--glare-x) * 1%) calc(var(--glare-y) * 1%),
+    rgba(230, 202, 131, .16), rgba(124, 92, 255, .07) 42%, transparent 68%);
+  opacity: 0; transition: opacity var(--t-med) ease;
+}
+.t-card:hover::after { opacity: 1; }
+/* Shimmer for loading skeletons */
+.t-shimmer { position: relative; overflow: hidden; }
+.t-shimmer::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(230,202,131,.09) 50%, transparent 70%);
+  animation: t-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes t-shimmer { from { transform: translateX(100%);} to { transform: translateX(-100%);} }
+/* Page enter: soft cross-blur rise on route content */
+.t-page-enter { animation: t-page-enter var(--t-slow) var(--t-ease-out) both; }
+@keyframes t-page-enter { from { opacity: 0; transform: translateY(10px); filter: blur(4px);} to { opacity: 1; transform: none; filter: none;} }
+/* Menu/popover origin-aware grow (Radix surfaces) */
+[data-radix-popper-content-wrapper] > * { animation: t-pop var(--t-med) var(--t-ease-out) both; transform-origin: var(--radix-popper-transform-origin, center); }
+@keyframes t-pop { from { opacity: 0; transform: scale(.96) translateY(4px);} to { opacity: 1; transform: none;} }
+/* Keyboard-only focus ring, instant in/out */
+:focus-visible { outline: 2px solid rgba(215,184,111,.85); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .t-btn, .t-card::after { transition: none; }
+  .t-shimmer::after, .t-page-enter, [data-radix-popper-content-wrapper] > * { animation: none; }
+  .t-btn:active { transform: none; }
+}

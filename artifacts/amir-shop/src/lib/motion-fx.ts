@@ -1,0 +1,83 @@
+
+/**
+ * Luxury motion layer (GSAP official skills principles):
+ * transform/opacity only, stagger timelines, quickTo for pointer glare,
+ * gsap.matchMedia for reduced-motion. Returns a cleanup function.
+ */
+export function initHomeMotion(root: HTMLElement): () => void {
+  let cleanup: (() => void) | undefined;
+  let cancelled = false;
+  // Lazy-load GSAP after first paint so it never delays content or taps.
+  import('gsap').then(({ default: gsap }) => {
+    if (cancelled) return;
+    cleanup = run(gsap, root);
+  }).catch(() => { /* motion is progressive enhancement only */ });
+  return () => { cancelled = true; cleanup?.(); };
+}
+
+function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void {
+  const mm = gsap.matchMedia();
+  const ctx = gsap.context(() => {
+    mm.add(
+      {
+        reduce: '(prefers-reduced-motion: reduce)',
+        ok: '(prefers-reduced-motion: no-preference)',
+      },
+      (context) => {
+        if (context.conditions?.reduce) return; // final state immediately
+
+        // Hero artwork: slow cinematic settle (scale only, compositor-friendly)
+        gsap.fromTo(
+          '[data-gsap="hero-art"]',
+          { scale: 1.08 },
+          { scale: 1, duration: 2.4, ease: 'power2.out' },
+        );
+        // Floating auto-topup badge: gentle yoyo float
+        gsap.to('[data-gsap="hero-badge"]', {
+          y: -8, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1,
+        });
+        // Feature strip: staggered rise when scrolled into view
+        const features = gsap.utils.toArray<HTMLElement>('[data-gsap="feature"]');
+        if (features.length && 'IntersectionObserver' in window) {
+          gsap.set(features, { opacity: 0, y: 18 });
+          const io = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                gsap.to(features, {
+                  opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08,
+                });
+                io.disconnect();
+              }
+            },
+            { threshold: 0.2 },
+          );
+          io.observe(features[0]);
+        }
+      },
+      root,
+    );
+
+    // Card glare (React Bits spotlight style): pointer-tracked CSS vars via quickTo
+    const cards = gsap.utils.toArray<HTMLElement>('.t-card', root);
+    const cleanups: Array<() => void> = [];
+    if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      cards.forEach((card) => {
+        const xTo = gsap.quickTo(card, '--glare-x', { duration: 0.35, ease: 'power3' });
+        const yTo = gsap.quickTo(card, '--glare-y', { duration: 0.35, ease: 'power3' });
+        const onMove = (e: PointerEvent) => {
+          const r = card.getBoundingClientRect();
+          xTo(((e.clientX - r.left) / r.width) * 100);
+          yTo(((e.clientY - r.top) / r.height) * 100);
+        };
+        card.addEventListener('pointermove', onMove);
+        cleanups.push(() => card.removeEventListener('pointermove', onMove));
+      });
+    }
+    return () => cleanups.forEach((fn) => fn());
+  }, root);
+
+  return () => {
+    mm.revert();
+    ctx.revert();
+  };
+}

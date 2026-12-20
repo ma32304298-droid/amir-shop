@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'wouter';
 import { supabase } from '@/lib/supabase';
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { AutoTopupBanner } from '@/pages/storefront-extra';
 import { storeConfig } from '@/lib/store-config';
+import { initHomeMotion } from '@/lib/motion-fx';
 
 type Game = Database['public']['Tables']['games']['Row'];
 
@@ -48,6 +49,12 @@ export default function Home() {
   const [loadError, setLoadError] = useState('');
   const [availableGameIds, setAvailableGameIds] = useState<Set<number>>(new Set());
   const [search, setSearch] = useState('');
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!rootRef.current) return;
+    return initHomeMotion(rootRef.current);
+  }, [loading]);
 
   useEffect(() => {
     let alive = true;
@@ -90,11 +97,11 @@ export default function Home() {
   ];
 
   return (
-    <div className="marketplace-gold min-w-0 flex-1 overflow-hidden">
+    <div ref={rootRef} className="marketplace-gold t-page-enter min-w-0 flex-1 overflow-hidden">
       {/* ===== Hero — cinematic artwork matching the approved image ===== */}
       <section className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6">
         <div className="relative isolate overflow-hidden rounded-[1.6rem] border border-[#c6a15b]/30 shadow-[0_30px_90px_rgba(0,0,0,.6),0_0_60px_rgba(124,92,255,.12)]">
-          <img src={asset('art/hero.svg')} alt="" aria-hidden="true" fetchPriority="high"
+          <img data-gsap="hero-art" src={asset('art/hero.svg')} alt="" aria-hidden="true" fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] sm:object-center" />
           <div className="absolute inset-0 bg-gradient-to-l from-[#07050f]/92 via-[#0a0618]/55 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#07050f]/85 via-transparent to-[#07050f]/25" />
@@ -113,10 +120,10 @@ export default function Home() {
                 اشحن حسابك واشترك في منصاتك المفضلة، وادفع بسهولة بالمحفظة المحلية — بأسعار بالأوقية وتتبع واضح لطلبك.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="#games" className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#f0d48c] to-[#b78b43] px-9 py-4 text-sm font-black text-[#17130b] shadow-[0_14px_44px_rgba(198,161,91,.45)] transition hover:-translate-y-0.5 hover:brightness-110">
+                <a href="#games" className="inline-flex items-center justify-center gap-2 t-btn rounded-xl bg-gradient-to-r from-[#f0d48c] to-[#b78b43] px-9 py-4 text-sm font-black text-[#17130b] shadow-[0_14px_44px_rgba(198,161,91,.45)] transition hover:-translate-y-0.5 hover:brightness-110">
                   تسوّق الآن<ArrowLeft className="h-4 w-4" />
                 </a>
-                <Link href="/offers" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-black/45 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:border-[#d9b96e]/70">
+                <Link href="/offers" className="inline-flex items-center justify-center gap-2 t-btn rounded-xl border border-white/25 bg-black/45 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:border-[#d9b96e]/70">
                   <PlayCircle className="h-4 w-4 text-[#e6ca83]" />استكشف العروض
                 </Link>
               </div>
@@ -126,7 +133,7 @@ export default function Home() {
                 <span className="inline-flex items-center gap-2"><BadgePercent className="h-4 w-4 text-[#e6ca83]" />أسعار بالأوقية MRU</span>
               </div>
             </motion.div>
-            <div className="pointer-events-none absolute bottom-6 end-6 hidden items-center gap-2 rounded-2xl border border-violet-300/30 bg-[#120a2a]/80 px-4 py-3 shadow-[0_0_34px_rgba(124,92,255,.4)] backdrop-blur lg:flex" aria-hidden="true">
+            <div data-gsap="hero-badge" className="pointer-events-none absolute bottom-6 end-6 hidden items-center gap-2 rounded-2xl border border-violet-300/30 bg-[#120a2a]/80 px-4 py-3 shadow-[0_0_34px_rgba(124,92,255,.4)] backdrop-blur lg:flex" aria-hidden="true">
               <Zap className="h-5 w-5 text-[#e9cd85]" />
               <span className="text-[11px] font-black leading-5 text-white">{storeConfig.features.autoTopup.enabled ? 'شحن آلي فوري' : 'الشحن الآلي'}<span className="block text-[10px] font-semibold text-violet-200/80">{storeConfig.features.autoTopup.enabled ? 'متاح الآن' : 'ستتوفر قريباً'}</span></span>
             </div>
@@ -137,7 +144,7 @@ export default function Home() {
       {/* ===== Feature strip ===== */}
       <section className="mx-auto grid max-w-[1400px] grid-cols-1 gap-3 px-4 py-6 sm:grid-cols-2 sm:px-6 xl:grid-cols-4" aria-label="مزايا المتجر">
         {features.map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="flex items-center gap-4 rounded-2xl border border-[#c6a15b]/18 bg-gradient-to-br from-[#14101f] to-[#0d0c10] px-5 py-4 shadow-[0_12px_34px_rgba(0,0,0,.3)]">
+          <div key={title} data-gsap="feature" className="t-card flex items-center gap-4 rounded-2xl border border-[#c6a15b]/18 bg-gradient-to-br from-[#14101f] to-[#0d0c10] px-5 py-4 shadow-[0_12px_34px_rgba(0,0,0,.3)]">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#c6a15b]/30 bg-[#c6a15b]/[.09] text-[#e6ca83] shadow-[0_0_30px_rgba(198,161,91,.35)]"><Icon className="h-6 w-6" /></span>
             <span className="min-w-0">
               <span className="block text-sm font-black text-[#f3e9d7]">{title}</span>
@@ -169,7 +176,7 @@ export default function Home() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 xl:grid-cols-4">{[1, 2, 3, 4].map(n => <div key={n} className="aspect-[4/5] animate-pulse rounded-3xl border border-[#c6a15b]/10 bg-[#11100c]" />)}</div>
+          <div className="grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 xl:grid-cols-4">{[1, 2, 3, 4].map(n => <div key={n} className="t-shimmer aspect-[4/5] animate-pulse rounded-3xl border border-[#c6a15b]/10 bg-[#11100c]" />)}</div>
         ) : loadError ? (
           <div role="alert" className="rounded-3xl border border-amber-500/20 bg-amber-500/[.07] py-12 text-center text-sm text-amber-200">{loadError}</div>
         ) : filteredGames.length === 0 && games.length > 0 ? (
@@ -182,7 +189,7 @@ export default function Home() {
               const available = availableGameIds.has(game.id);
               return (
                 <motion.article key={game.id} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * .04 }}
-                  className="group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)]">
+                  className="t-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)]">
                   <div className="relative aspect-[4/3.6] overflow-hidden sm:aspect-[4/3.2]">
                     <img src={imageSrc} alt={game.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                       onError={event => { event.currentTarget.src = asset('catalog/game-memberships.svg'); }} />
@@ -203,7 +210,7 @@ export default function Home() {
               .filter(game => game.name.toLowerCase().includes(search.trim().toLowerCase()) || game.ar.includes(search.trim()))
               .map((game, index) => (
                 <motion.article key={game.name} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * .04 }}
-                  className="group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)]">
+                  className="t-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)]">
                   <div className="relative aspect-[4/3.6] overflow-hidden sm:aspect-[4/3.2]">
                     <img src={asset(game.image)} alt={game.name} loading="lazy" decoding="async" className={`h-full w-full object-cover ${game.pos} transition duration-700 group-hover:scale-105`} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-transparent" />
@@ -232,7 +239,7 @@ export default function Home() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {subscriptions.map(({ name, ar, desc, mark, markClass, accent, ring, btn }, index) => (
             <motion.article key={name} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * .04 }}
-              className={`group relative overflow-hidden rounded-3xl border ${ring} bg-gradient-to-br ${accent} p-6 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1`}>
+              className={`t-card group relative overflow-hidden rounded-3xl border ${ring} bg-gradient-to-br ${accent} p-6 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1`}>
               <div className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full bg-white/[.07] blur-2xl" aria-hidden="true" />
               <p className={`text-2xl font-black tracking-wide ${markClass}`} dir="ltr">{mark}</p>
               <h3 className="mt-4 text-lg font-black text-white">{ar}</h3>
