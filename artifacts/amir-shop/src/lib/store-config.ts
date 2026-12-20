@@ -29,6 +29,8 @@ export const storeConfig = {
     /** Wallet, coupons, loyalty etc. exist in the app; keep visible. */
     wallet: { enabled: true },
     coupons: { enabled: clean(env.VITE_FEATURE_COUPONS) === 'true' },
+    /** Admin operations center: KPIs, reminders, search, exports, event log, ops tasks. */
+    opsCenter: { enabled: clean(env.VITE_FEATURE_OPS_CENTER) !== 'false' },
     /** Owner notification on new order (server-side Telegram). */
     ownerOrderNotification: {
       enabled: clean(env.VITE_FEATURE_OWNER_TELEGRAM_NOTIFY) === 'true',

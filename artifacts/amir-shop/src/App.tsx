@@ -21,6 +21,7 @@ import NotFound from '@/pages/not-found';
 import AccountPage from '@/pages/account';
 import AdminPayments from '@/pages/admin/payments';
 import AdminPaymentAudit from '@/pages/admin/payment-audit';
+import AdminOps from '@/pages/admin/ops';
 import AdminCustomers from '@/pages/admin/customers';
 import AdminInventory from '@/pages/admin/inventory';
 import DigitalLibrary from '@/pages/digital-library';
@@ -64,6 +65,7 @@ function MainRouter() {
         <Route path="/admin/orders" component={AdminOrders} />
         <Route path="/admin/payments" component={AdminPayments} />
         <Route path="/admin/payment-audit" component={AdminPaymentAudit} />
+        <Route path="/admin/ops" component={AdminOps} />
         <Route path="/admin/customers" component={AdminCustomers} />
         
         <Route component={NotFound} />
