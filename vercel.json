@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm run build",
+  "buildCommand": "pnpm run typecheck && pnpm --filter @workspace/amir-shop run build",
   "outputDirectory": "artifacts/amir-shop/dist/public",
   "rewrites": [
     {
