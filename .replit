@@ -22,5 +22,5 @@ timeoutMs = 20000
 [userenv]
 
 [userenv.shared]
-VITE_SUPABASE_ANON_KEY = "sb_publishable_m35KwqTrriFzvvYY1cur6Q__nWBwuFv"
-VITE_SUPABASE_URL = "https://tzgahaybykspmmieaxpa.supabase.co"
+VITE_SUPABASE_ANON_KEY = "" # set in Vercel/Replit secrets, never commit values
+VITE_SUPABASE_URL = "" # set in Vercel/Replit secrets, never commit values

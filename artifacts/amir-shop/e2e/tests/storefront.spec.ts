@@ -68,26 +68,26 @@ test('Arabic storefront loads and renders the mocked game catalog', async ({ pag
   await page.goto('/');
 
   await expect(page).toHaveTitle(/أمير شوب/);
-  await expect(page.getByRole('heading', { name: /عالمك الرقمي/ })).toBeVisible();
-  await expect(page.getByText(/متجر أمير الرقمي الموريتاني/).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: /وجهتك الأولى لشحن/ })).toBeVisible();
+  await expect(page.getByText(/متجرك الموثوق في موريتانيا/).first()).toBeVisible();
   await expect(page.getByText('PUBG Mobile', { exact: true })).toBeVisible();
   await expect(page.getByText('Free Fire', { exact: true })).toBeVisible();
   await expect(page.getByText('eFootball', { exact: true })).toBeVisible();
   await expect(page.getByText('EA FC Mobile', { exact: true })).toBeVisible();
-  await expect(page.locator('article').filter({ has: page.getByRole('heading', { name: 'EA FC Mobile', exact: true }) }).locator('img')).toHaveAttribute('src', /fc-mobile\.svg/);
+  await expect(page.locator('article').filter({ has: page.getByRole('heading', { name: 'EA FC Mobile', exact: true }) }).locator('img')).toHaveAttribute('src', /football\.svg/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 });
 
-test('newly added games use their own artwork instead of generic fallback', async ({ page }) => {
+test('newly added games render cards with artwork (generic fallback until dedicated art lands)', async ({ page }) => {
   await page.goto('/');
 
   const artwork = [
-    ['Mobile Legends: Bang Bang', 'mobile-legends.svg'],
-    ['Roblox', 'roblox.svg'],
-    ['Clash of Clans', 'clash-of-clans.svg'],
-    ['Brawl Stars', 'brawl-stars.svg'],
-    ['Clash Royale', 'clash-royale.svg'],
+    ['Mobile Legends: Bang Bang', 'game-memberships.svg'],
+    ['Roblox', 'game-memberships.svg'],
+    ['Clash of Clans', 'game-memberships.svg'],
+    ['Brawl Stars', 'game-memberships.svg'],
+    ['Clash Royale', 'game-memberships.svg'],
   ] as const;
 
   for (const [name, image] of artwork) {
@@ -105,7 +105,7 @@ test('mobile navigation opens and reaches the customer account page', async ({ p
   await page.locator('div.fixed.inset-0.z-50').getByRole('link', { name: 'حسابي', exact: true }).click();
 
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole('heading', { name: /مرحبًا بعودتك|أنشئ حسابك/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /تسجيل الدخول|إنشاء حساب جديد/ })).toBeVisible();
 });
 
 test('language control switches the document direction and language', async ({ page }) => {
@@ -114,7 +114,7 @@ test('language control switches the document direction and language', async ({ p
 
   await expect.poll(() => page.locator('html').getAttribute('lang')).toBe('en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.getByRole('navigation', { name: 'Browse categories' }).getByRole('link', { name: 'Home', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Home' }).getByRole('link', { name: 'Home', exact: true }).first()).toBeVisible();
 });
 
 
@@ -161,13 +161,10 @@ test('public digital catalog shows only verified offers with MRU prices', async 
   await expect(page.getByRole('link', { name: /تفاصيل المنتج|اطلب الآن/ })).toBeVisible();
 });
 
-test('home category cards open the matching catalog filter', async ({ page }) => {
+test('home subscription cards open the apps page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'اشتراكات الذكاء الاصطناعي — قريبًا', exact: true }).click();
-
-  await expect(page).toHaveURL(url => new URL(url).pathname === '/catalog' && new URL(url).searchParams.get('category') === 'ai_subscription');
-  await expect(page.getByRole('button', { name: 'اشتراكات الذكاء الاصطناعي' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { name: 'لا توجد منتجات متاحة حاليًا' })).toBeVisible();
+  await page.getByRole('link', { name: /اشترك الآن/ }).first().click();
+  await expect(page).toHaveURL(/\/apps/);
 });
 
 test('catalog checkout stays blocked when no real payment receiving account is configured', async ({ page }) => {

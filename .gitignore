@@ -51,3 +51,7 @@ Thumbs.db
 # Playwright artifacts
 artifacts/amir-shop/e2e/test-results/
 artifacts/amir-shop/e2e/playwright-report/
+
+# Lighthouse CI output
+.lighthouseci/
+artifacts/amir-shop/.lighthouseci/

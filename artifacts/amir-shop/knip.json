@@ -1,0 +1,58 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
+  "ignore": [
+    "e2e/**",
+    "supabase/**",
+    "src/components/ui/**",
+    "src/hooks/use-mobile.tsx",
+    "src/hooks/use-toast.ts",
+    "src/lib/database.types.ts"
+  ],
+  "ignoreBinaries": [
+    "tsc"
+  ],
+  "ignoreDependencies": [
+    "@hookform/resolvers",
+    "@radix-ui/*",
+    "@replit/*",
+    "@tailwindcss/*",
+    "@tanstack/react-query",
+    "@types/*",
+    "@vitejs/plugin-react",
+    "@workspace/api-client-react",
+    "class-variance-authority",
+    "clsx",
+    "cmdk",
+    "embla-carousel-react",
+    "framer-motion",
+    "input-otp",
+    "lucide-react",
+    "next-themes",
+    "react",
+    "react-day-picker",
+    "react-dom",
+    "react-hook-form",
+    "react-icons",
+    "react-resizable-panels",
+    "tailwind-merge",
+    "tailwindcss",
+    "vaul",
+    "vite",
+    "zod",
+    "tw-animate-css"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "*.config.ts"
+  ],
+  "ignoreIssues": {
+    "src/lib/i18n.ts": [
+      "exports"
+    ]
+  }
+}

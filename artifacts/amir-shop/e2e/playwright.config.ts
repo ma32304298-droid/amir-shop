@@ -11,6 +11,11 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
+    // Local machines with a system Chrome can skip the browser download:
+    // PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chrome
+    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ['--no-sandbox'] }
+      : undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
