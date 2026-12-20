@@ -175,8 +175,9 @@
 /* Premium digital marketplace: antique gold on warm charcoal */
 .marketplace-gold {
   background:
-    radial-gradient(ellipse at 50% -18%, rgba(198,161,91,.055), transparent 48%),
-    #080807;
+    radial-gradient(ellipse at 85% -10%, rgba(124,92,255,.10), transparent 45%),
+    radial-gradient(ellipse at 10% 0%, rgba(198,161,91,.07), transparent 42%),
+    #07060a;
 }
 .marketplace-hero-glow {
   background:

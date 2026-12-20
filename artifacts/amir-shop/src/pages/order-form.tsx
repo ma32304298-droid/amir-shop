@@ -6,6 +6,8 @@ import { Database } from '@/lib/database.types';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, Upload, ImageIcon, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { PaymentProofFields, type ProofAuditFieldsValue } from '@/components/payment-proof-fields';
+import { submitPaymentProof } from '@/lib/submit-payment-proof';
 
 type Game = Database['public']['Tables']['games']['Row'];
 type Package = Database['public']['Tables']['packages']['Row'];
@@ -34,6 +36,7 @@ export default function OrderForm() {
   const [proofUploaded, setProofUploaded] = useState(false);
   const [paymentMethods, setPaymentMethods] = useState<Array<{id:number; name:string; code:string}>>([]);
   const [paymentMethodId, setPaymentMethodId] = useState('');
+  const [proofFields, setProofFields] = useState<ProofAuditFieldsValue>({ reference: '', declaredAmount: '', transferDate: '' });
   const [accounts, setAccounts] = useState<Array<{payment_method_id:number|null; account_name:string; account_number:string|null; qr_image:string|null}>>([]);
   const [currentUser, setCurrentUser] = useState<{id:string}|null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -141,14 +144,15 @@ export default function OrderForm() {
         .from('payment_proofs').select('id').eq('order_id', activeOrderId).eq('proof_url', filePath).maybeSingle();
       if (existingProofError) throw existingProofError;
       if (!existingProof) {
-        const { error: proofError } = await supabase.from('payment_proofs').insert({
-          order_id: activeOrderId,
-          payment_method_id: Number(paymentMethodId),
-          amount: activeOrderTotal,
-          proof_url: filePath,
-          status: 'pending',
+        await submitPaymentProof({
+          orderId: activeOrderId,
+          paymentMethodId: Number(paymentMethodId),
+          methodName: paymentMethods.find(m => m.id === Number(paymentMethodId))?.name ?? null,
+          orderTotal: activeOrderTotal,
+          proofPath: filePath,
+          proofFile,
+          fields: proofFields,
         });
-        if (proofError) throw proofError;
       }
       setProofUploaded(true);
       toast.success(t('order.success'));
@@ -282,6 +286,7 @@ export default function OrderForm() {
                   </select>
                   {accounts.filter(a=>a.payment_method_id===Number(paymentMethodId)).map((a,i)=><div key={i} className="p-3 rounded-xl bg-secondary/10 border border-secondary/20 text-sm text-secondary"><p className="font-semibold">{a.account_name}</p>{a.account_number && <p className="font-mono mt-1">{a.account_number}</p>}{a.qr_image && <img src={a.qr_image} alt="QR الدفع" loading="lazy" className="mt-2 max-h-36 object-contain"/>}</div>)}
                 </div>
+                <PaymentProofFields value={proofFields} onChange={setProofFields} methodName={paymentMethods.find(m => m.id === Number(paymentMethodId))?.name ?? null} expectedAmount={typeof pkg.price === 'number' ? pkg.price : null} />
                 {/* ── Payment proof upload ── */}
                 <div className="flex flex-col gap-2 mt-2">
                   <label className="text-sm font-medium text-white/80">

@@ -1,0 +1,66 @@
+/**
+ * Amir Shop feature flags & support configuration.
+ *
+ * Everything here is configuration, not hard-coded business data:
+ * - Support links come from VITE_* env vars (set in Vercel / admin settings).
+ *   Empty value = channel hidden or shown as "coming soon". Never invent
+ *   phone numbers, emails, or usernames here.
+ * - Automatic top-up is fully wired behind `autoTopup.enabled`; it stays
+ *   "coming soon" until a provider is connected server-side.
+ * - New-order Telegram notification to the owner is a server-side job
+ *   (Supabase Edge Function / webhook). The bot token must NEVER ship in
+ *   the browser bundle; only the public on/off flag lives here.
+ */
+
+const env = import.meta.env as Record<string, string | undefined>;
+
+function clean(value: string | undefined): string {
+  return (value ?? '').trim();
+}
+
+export const storeConfig = {
+  features: {
+    /** Automatic (instant) top-up via a provider. System ready, provider pending. */
+    autoTopup: { enabled: clean(env.VITE_FEATURE_AUTO_TOPUP) === 'true' },
+    /** Apps & subscriptions section (Netflix, Shahid, AI, ...). */
+    appSubscriptions: { enabled: true },
+    /** Offers / deals section. */
+    offers: { enabled: true },
+    /** Wallet, coupons, loyalty etc. exist in the app; keep visible. */
+    wallet: { enabled: true },
+    coupons: { enabled: clean(env.VITE_FEATURE_COUPONS) === 'true' },
+    /** Owner notification on new order (server-side Telegram). */
+    ownerOrderNotification: {
+      enabled: clean(env.VITE_FEATURE_OWNER_TELEGRAM_NOTIFY) === 'true',
+      channel: 'telegram' as const,
+    },
+  },
+  support: {
+    /** e.g. https://wa.me/222XXXXXXXX — set via env, never hard-code. */
+    whatsappUrl: clean(env.VITE_SUPPORT_WHATSAPP_URL),
+    /** e.g. https://t.me/username */
+    telegramUrl: clean(env.VITE_SUPPORT_TELEGRAM_URL),
+    /** e.g. support@example.com */
+    email: clean(env.VITE_SUPPORT_EMAIL),
+    /** Free-text support hours shown only when configured. */
+    hours: clean(env.VITE_SUPPORT_HOURS),
+  },
+  /** Delivery/support promises are settings, not fixed claims. */
+  promises: {
+    deliveryNote: clean(env.VITE_DELIVERY_NOTE),
+  },
+} as const;
+
+export type SupportChannel = {
+  key: 'whatsapp' | 'telegram' | 'email';
+  href: string | null;
+};
+
+export function supportChannels(): SupportChannel[] {
+  const { whatsappUrl, telegramUrl, email } = storeConfig.support;
+  return [
+    { key: 'whatsapp', href: whatsappUrl || null },
+    { key: 'telegram', href: telegramUrl || null },
+    { key: 'email', href: email ? `mailto:${email}` : null },
+  ];
+}

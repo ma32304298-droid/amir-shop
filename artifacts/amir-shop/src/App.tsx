@@ -20,10 +20,12 @@ import AdminOrders from '@/pages/admin/orders';
 import NotFound from '@/pages/not-found';
 import AccountPage from '@/pages/account';
 import AdminPayments from '@/pages/admin/payments';
+import AdminPaymentAudit from '@/pages/admin/payment-audit';
 import AdminCustomers from '@/pages/admin/customers';
 import AdminInventory from '@/pages/admin/inventory';
 import DigitalLibrary from '@/pages/digital-library';
 import WalletPage from '@/pages/wallet';
+import { AppsPage, OffersPage, SupportPage, TrackPage } from '@/pages/storefront-extra';
 import AdminWallet from '@/pages/admin/wallet';
 import AdminBootstrap from '@/pages/admin/bootstrap';
 import '@/lib/i18n';
@@ -36,6 +38,10 @@ function MainRouter() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/catalog" component={CatalogPage} />
+        <Route path="/apps" component={AppsPage} />
+        <Route path="/offers" component={OffersPage} />
+        <Route path="/track" component={TrackPage} />
+        <Route path="/support" component={SupportPage} />
         <Route path="/catalog/:id/order" component={CatalogOrderForm} />
         <Route path="/orders/:id" component={OrderDetails} />
         <Route path="/orders" component={MyOrders} />
@@ -57,6 +63,7 @@ function MainRouter() {
         <Route path="/admin/price-drafts" component={AdminPriceDraftReview} />
         <Route path="/admin/orders" component={AdminOrders} />
         <Route path="/admin/payments" component={AdminPayments} />
+        <Route path="/admin/payment-audit" component={AdminPaymentAudit} />
         <Route path="/admin/customers" component={AdminCustomers} />
         
         <Route component={NotFound} />

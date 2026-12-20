@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase';
 import type { Database } from '@/lib/database.types';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { PaymentProofFields, type ProofAuditFieldsValue } from '@/components/payment-proof-fields';
+import { submitPaymentProof } from '@/lib/submit-payment-proof';
 
 type Product = Database['public']['Tables']['catalog_products']['Row'];
 type PaymentMethod = Pick<Database['public']['Tables']['payment_methods']['Row'], 'id' | 'name' | 'code'>;
@@ -53,6 +55,7 @@ export default function CatalogOrderForm() {
   const [orderTotal, setOrderTotal] = useState<number | null>(null);
   const [pendingProofPath, setPendingProofPath] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [proofFields, setProofFields] = useState<ProofAuditFieldsValue>({ reference: '', declaredAmount: '', transferDate: '' });
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -147,14 +150,15 @@ export default function CatalogOrderForm() {
         .from('payment_proofs').select('id').eq('order_id', activeOrderId).eq('proof_url', proofPath).maybeSingle();
       if (existingError) throw existingError;
       if (!existingProof) {
-        const { error } = await supabase.from('payment_proofs').insert({
-          order_id: activeOrderId,
-          payment_method_id: Number(paymentMethodId),
-          amount,
-          proof_url: proofPath,
-          status: 'pending',
+        await submitPaymentProof({
+          orderId: activeOrderId,
+          paymentMethodId: Number(paymentMethodId),
+          methodName: paymentMethods.find(method => method.id === Number(paymentMethodId))?.name ?? null,
+          orderTotal: amount,
+          proofPath,
+          proofFile,
+          fields: proofFields,
         });
-        if (error) throw error;
       }
       setProofUploaded(true);
       toast.success('تم استلام الطلب وإثبات الدفع للمراجعة');
@@ -201,6 +205,7 @@ export default function CatalogOrderForm() {
                 <label className="flex flex-col gap-2 text-sm font-semibold text-[#d4c6a9]">ملاحظات (اختياري)<textarea rows={3} value={notes} onChange={event => setNotes(event.target.value)} className="rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none focus:border-violet-400" /></label>
                 <label className="flex flex-col gap-2 text-sm font-semibold text-[#d4c6a9]">طريقة الدفع *<select required value={paymentMethodId} onChange={event => setPaymentMethodId(event.target.value)} className="rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white">{paymentMethods.map(method => <option key={method.id} value={method.id}>{method.name}</option>)}</select></label>
                 {selectedAccount && <div className="rounded-xl border border-[#c6a15b]/20 bg-[#c6a15b]/[.05] p-4 text-sm text-[#f0d99c]"><p className="font-bold">{selectedAccount.account_name}</p>{selectedAccount.account_number && <p className="mt-1 font-mono">{selectedAccount.account_number}</p>}{selectedAccount.qr_image && <img src={selectedAccount.qr_image} alt="QR الدفع" className="mt-3 max-h-36 object-contain" />}</div>}
+                <PaymentProofFields value={proofFields} onChange={setProofFields} methodName={paymentMethods.find(method => method.id === Number(paymentMethodId))?.name ?? null} expectedAmount={Number(product.price_mru) || null} />
                 <div className="flex flex-col gap-2"><span className="text-sm font-semibold text-[#d4c6a9]">إثبات التحويل *</span><input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={event => selectProof(event.target.files?.[0])} className="block w-full text-sm text-[#c7baa0] file:ml-3 file:rounded-lg file:border-0 file:bg-[#c6a15b] file:px-4 file:py-2 file:font-bold file:text-white" />{proofPreview && <div className="relative w-fit"><img src={proofPreview} alt="معاينة إثبات التحويل" className="max-h-48 rounded-xl border border-white/10" /><button type="button" aria-label="إزالة الصورة" onClick={() => { setProofFile(null); setProofPreview(null); if (fileInput.current) fileInput.current.value = ''; }} className="absolute -left-2 -top-2 rounded-full bg-red-600 p-1 text-white"><X className="h-4 w-4" /></button></div>}<p className="text-xs text-[#8f836c]">JPG أو PNG أو WebP، بحد أقصى 5 ميغابايت.</p></div>
                 <button type="submit" disabled={submitting || !currentUser || !selectedAccount || !proofFile} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#c6a15b] px-5 py-3.5 font-black text-[#17130b] transition hover:bg-[#b78b43] disabled:cursor-not-allowed disabled:opacity-40">{submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}تأكيد الطلب وإرسال الإثبات</button>
               </form>

@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { LayoutDashboard, Gamepad2, PackageSearch, ShoppingCart, ClipboardCheck, LogOut, CreditCard, Users, Layers3, KeyRound, Wallet } from 'lucide-react';
+import { LayoutDashboard, Gamepad2, PackageSearch, ShoppingCart, ClipboardCheck, LogOut, CreditCard, Users, Layers3, KeyRound, Wallet, ShieldCheck } from 'lucide-react';
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
@@ -17,6 +17,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { href: '/admin/wallet', label: i18n.language.startsWith('en') ? 'Wallet' : i18n.language.startsWith('fr') ? 'Portefeuille' : 'المحفظة', icon: Wallet },
     { href: '/admin/price-drafts', label: 'مراجعة أسعار الباقات', icon: ClipboardCheck },
     { href: '/admin/orders', label: t('admin.nav.orders'), icon: ShoppingCart },
+    { href: '/admin/payment-audit', label: 'تدقيق المدفوعات', icon: ShieldCheck },
     { href: '/admin/payments', label: 'الدفع', icon: CreditCard },
     { href: '/admin/customers', label: 'العملاء', icon: Users },
   ];
