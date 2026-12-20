@@ -3,7 +3,7 @@ on:
   pull_request:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, build/full-store-v1]
 permissions:
   contents: read
 concurrency:
