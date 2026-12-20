@@ -17,6 +17,7 @@ export default function GameDetail() {
   const [game, setGame] = useState<Game | null>(null);
   const [packages, setPackages] = useState<Package[]>([]);
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -30,7 +31,8 @@ export default function GameDetail() {
         .single();
         
       if (!gameData) {
-        setLocation('/');
+        setNotFound(true);
+        setLoading(false);
         return;
       }
       
@@ -52,7 +54,9 @@ export default function GameDetail() {
       setLoading(false);
     }
     
-    loadData();
+    const timer = setTimeout(() => { setLoading(prev => { if (prev) setNotFound(true); return false; }); }, 8000);
+    loadData().finally(() => clearTimeout(timer));
+    return () => clearTimeout(timer);
   }, [id, setLocation]);
 
   if (loading) {
@@ -63,7 +67,13 @@ export default function GameDetail() {
     );
   }
 
-  if (!game) return null;
+  if (notFound || !game) return (
+    <div dir="rtl" className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-16 text-center">
+      <h1 className="text-2xl font-black text-white">هذه اللعبة غير متاحة حاليًا</h1>
+      <p className="mt-3 text-sm leading-7 text-muted-foreground">قد تكون الباقات قيد الإعداد أو تم إيقافها مؤقتًا. تصفح الألعاب المتاحة أو تواصل مع الدعم.</p>
+      <div className="mt-6 flex gap-3"><Link href="/catalog" className="rounded-xl bg-primary px-5 py-3 font-bold text-white">تصفح الكتالوج</Link><Link href="/support" className="rounded-xl border border-white/15 px-5 py-3 font-bold text-white">الدعم</Link></div>
+    </div>
+  );
 
   return (
     <div className="flex-1 w-full flex flex-col max-w-6xl mx-auto px-4 py-8">

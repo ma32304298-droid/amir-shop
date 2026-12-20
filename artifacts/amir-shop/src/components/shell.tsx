@@ -98,7 +98,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </button>
             <Link href="/account" className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-4 py-2.5 text-xs font-black text-[#17130b] transition hover:brightness-110 sm:inline-flex">{t.login}</Link>
             <Link href="/account" aria-label={t.account} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><UserRound className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.account}</span></Link>
-            <Link href="/orders" aria-label={t.cart} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><ShoppingCart className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.cart}</span></Link>
+            <Link href="/orders" aria-label={t.orders} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><ShoppingCart className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.orders}</span></Link>
           </div>
         </div>
 
@@ -152,7 +152,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <Link href="/orders" className="hover:text-[#e5c477]">{t.orders}</Link>
               <Link href="/account" className="hover:text-[#e5c477]">{t.account}</Link>
               <Link href="/support" className="hover:text-[#e5c477]">{t.support}</Link>
-              <Link href="/admin" className="inline-flex items-center gap-1.5 hover:text-[#e5c477]"><LayoutDashboard className="h-3.5 w-3.5" />{t.admin}</Link>
             </div>
           </div>
           <div className="mx-auto mt-8 flex max-w-[1400px] flex-wrap items-center justify-between gap-3 border-t border-white/[.05] px-5 pt-5 text-[10px] text-[#8f836c] sm:px-6">
