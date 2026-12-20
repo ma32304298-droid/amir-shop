@@ -38,12 +38,17 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 
 const queryClient = new QueryClient();
 
+function SentryTestError(): never {
+  throw new Error(`Sentry test error ${Math.floor(Date.now() / 1000)}`);
+}
+
 function MainRouter() {
   return (
     <Shell>
       <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">جارٍ التحميل…</div>}>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/sentry-test-error" component={SentryTestError} />
         <Route path="/catalog" component={CatalogPage} />
         <Route path="/apps" component={AppsPage} />
         <Route path="/offers" component={OffersPage} />

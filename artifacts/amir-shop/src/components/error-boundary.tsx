@@ -1,5 +1,7 @@
 import { Component, type ReactNode } from 'react';
 
+import { captureError } from '../lib/sentry';
+
 type Props = { children: ReactNode };
 type State = { hasError: boolean };
 
@@ -13,6 +15,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error) {
     console.error('Amir Shop startup/render error:', error);
+    captureError(error);
   }
 
   render() {
