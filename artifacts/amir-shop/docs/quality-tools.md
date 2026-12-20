@@ -16,7 +16,7 @@
 | Semgrep | v1 action | `.github/workflows/security.yml` | قواعد p/react + p/typescript + p/secrets |
 | OSV-Scanner | v2.3.5 action | `.github/workflows/security.yml` | ثغرات معروفة في pnpm-lock.yaml |
 
-CI: وحدات Vitest وبوابة Knip في وظيفة البناء، وPlaywright مثبّت من devDependencies بدل تثبيت ad-hoc.
+CI: وحدات Vitest وبوابة Knip في وظيفة البناء، وPlaywright مثبّت من devDependencies بدل تثبيت ad-hoc. ملحوظة 2026-12-20: دفع ملفي `.github/workflows/ci.yml` و`security.yml` رفضه GitHub بـ403 (صلاحية workflows غير ممنوحة لتطبيق Muse على المستودع)؛ الملفان جاهزان محلياً في الفرع ويُدفعان فور منح الصلاحية أو بدفع مباشر من المالك، وباقي المنظومة مدفوعة وتعمل محلياً.
 
 ## نتائج أول تشغيل (2026-12-20)
 
