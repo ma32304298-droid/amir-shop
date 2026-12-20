@@ -25,6 +25,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Unit tests (Vitest + Testing Library)
+        run: pnpm --filter @workspace/amir-shop run test:unit
+      - name: Dead-code audit (Knip)
+        run: pnpm --filter @workspace/amir-shop run audit:knip
       - run: pnpm run build
       - name: Verify Vercel static-host build without PORT or BASE_PATH
         run: pnpm --filter @workspace/amir-shop run build
@@ -45,9 +49,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Install isolated Playwright test runner
-        working-directory: artifacts/amir-shop/e2e
-        run: npm install --no-save --package-lock=false @playwright/test@1.56.1 @axe-core/playwright@4.14.1
       - name: Validate inactive n8n workflow template
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:workflow
@@ -106,11 +107,9 @@ jobs:
         working-directory: artifacts/amir-shop/e2e
         run: npm run validate:payment-method-public-columns
       - name: Install Chromium
-        working-directory: artifacts/amir-shop/e2e
-        run: npx playwright install --with-deps chromium
-      - name: Run storefront browser tests
-        working-directory: artifacts/amir-shop/e2e
-        run: npm test
+        run: pnpm --filter @workspace/amir-shop exec playwright install --with-deps chromium
+      - name: Run storefront browser tests (Playwright + axe-core)
+        run: pnpm --filter @workspace/amir-shop run test:e2e
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
