@@ -34,6 +34,7 @@ const TrackPage = lazy(() => import('@/pages/storefront-extra').then(m => ({ def
 const AdminWallet = lazy(() => import('@/pages/admin/wallet'));
 const AdminBootstrap = lazy(() => import('@/pages/admin/bootstrap'));
 import '@/lib/i18n';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 const queryClient = new QueryClient();
 
@@ -83,6 +84,22 @@ function MainRouter() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      {!isSupabaseConfigured && (
+        <div
+          dir="rtl"
+          role="alert"
+          style={{
+            background: '#7c2d12',
+            color: '#fff7ed',
+            textAlign: 'center',
+            padding: '0.6rem 1rem',
+            fontSize: '0.9rem',
+          }}
+        >
+          إعدادات قاعدة البيانات غير مكتملة في هذه النسخة، قد لا تظهر المنتجات
+          والطلبات. تواصل مع الدعم إن استمرت الرسالة.
+        </div>
+      )}
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
         <MainRouter />
       </WouterRouter>
