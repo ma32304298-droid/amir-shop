@@ -74,7 +74,7 @@ export default function AdminDashboard() {
           .order('created_at', { ascending: false })
           .range(0, 999),
         supabase.from('packages').select('*', { count: 'exact', head: true }).eq('active', true),
-        supabase.from('payment_methods').select('*', { count: 'exact', head: true }).eq('active', true),
+        supabase.from('payment_methods').select('id', { count: 'exact', head: true }).eq('active', true),
         supabase.from('payment_accounts').select('*', { count: 'exact', head: true }).eq('is_active', true),
       ]);
       const firstError = totalError || pendingError || completedError || gamesError || packagesError || ordersError || activePackagesError || activePaymentMethodsError || activePaymentAccountsError;

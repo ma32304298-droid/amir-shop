@@ -1,22 +1,154 @@
 import { describe, expect, it } from 'vitest';
-import { answerAssistant } from './assistant';
+import { answerAssistant, normalizeAssistantText } from './assistant';
 
-describe('store assistant', () => {
+describe('store assistant — core answers', () => {
   it('answers top-up questions with the games section', () => {
     const answer = answerAssistant('كيف أشحن ببجي؟');
+    expect(answer.topic).toBe('games');
     expect(answer.text).toContain('قسم شحن الألعاب');
     expect(answer.links.some((link) => link.href === '/games')).toBe(true);
   });
 
   it('explains manual local payment without promising auto approval', () => {
     const answer = answerAssistant('كيف أدفع ببنكيلي؟');
+    expect(answer.topic).toBe('payment');
     expect(answer.text).toContain('بنكيلي');
     expect(answer.text).toContain('لا يُعتمد الطلب تلقائياً');
+  });
+
+  it('never invents prices: prices are members-only', () => {
+    const answer = answerAssistant('كم سعر باقة ببجي؟');
+    expect(answer.text).toContain('للمسجلين فقط');
+    expect(answer.text).not.toMatch(/\d+\s*(أوقية|MRU)/);
+  });
+
+  it('explains every real order status', () => {
+    const answer = answerAssistant('أين أتتبع طلبي؟');
+    for (const status of ['قيد المراجعة', 'تم تأكيد الدفع', 'قيد التنفيذ', 'مكتمل', 'مرفوض']) {
+      expect(answer.text).toContain(status);
+    }
+    expect(answer.links.some((link) => link.href === '/track')).toBe(true);
+  });
+
+  it('explains the wallet with its real minimum and manual review', () => {
+    const answer = answerAssistant('ما هي محفظة النقاط؟');
+    expect(answer.topic).toBe('wallet');
+    expect(answer.text).toContain('50 أوقية');
+    expect(answer.text).toContain('بعد مراجعة الإدارة');
+  });
+
+  it('lists the store sections', () => {
+    const answer = answerAssistant('ما أقسام المتجر؟');
+    expect(answer.topic).toBe('sections');
+    expect(answer.links.map((l) => l.href)).toEqual(
+      expect.arrayContaining(['/games', '/apps', '/offers']),
+    );
   });
 
   it('hands off honestly when it does not know', () => {
     const answer = answerAssistant('ما هو الطقس غداً؟');
     expect(answer.handoff).toBe(true);
     expect(answer.text).toContain('ما أخترع إجابة');
+  });
+});
+
+describe('store assistant — Arabic understanding', () => {
+  it('normalises diacritics, hamza forms and repeated letters', () => {
+    expect(normalizeAssistantText('كَيْفَ أَشْحَنُ ببجى؟')).toContain('كيف اشحن ببجي');
+    expect(normalizeAssistantText('شحححن')).toBe('شحن');
+  });
+
+  it('understands dialect (Mauritanian / Levantine / Egyptian)', () => {
+    expect(answerAssistant('نبغي نشحن ببجي، شنهي الطريقة؟').topic).toBe('games');
+    expect(answerAssistant('بدي اشحن فري فاير، شلون؟').topic).toBe('games');
+    expect(answerAssistant('عايز ادفع، ازاي؟').topic).toBe('payment');
+    expect(answerAssistant('وين طلبي؟').topic).toBe('tracking');
+  });
+
+  it('tolerates common typos', () => {
+    expect(answerAssistant('كيف اشحن ببجى').topic).toBe('games');
+    expect(answerAssistant('ابي اشحن محفضتي').topic).toBe('wallet');
+    expect(answerAssistant('كيف ادفع ببنكيلى').topic).toBe('payment');
+    expect(answerAssistant('اين اتتبع طلبي').topic).toBe('tracking');
+  });
+
+  it('understands synonyms and Latin names', () => {
+    expect(answerAssistant('ابي تعبئة جواهر فري فاير').topic).toBe('games');
+    expect(answerAssistant('how do I top up PUBG uc').topic).toBe('games');
+    expect(answerAssistant('عندي مشكلة ابي خدمة العملاء').topic).toBe('support');
+  });
+
+  it('answers two intents in one question', () => {
+    const answer = answerAssistant('كيف أدفع وأتتبع طلبي؟');
+    expect(answer.text).toContain('بنكيلي');
+    expect(answer.text).toContain('قيد المراجعة');
+    expect(answer.links.some((l) => l.href === '/track')).toBe(true);
+  });
+
+  it('offers clickable follow-up suggestions', () => {
+    const answer = answerAssistant('كيف أشحن لعبة؟');
+    expect(answer.suggestions.length).toBeGreaterThan(0);
+    expect(answer.confidence).toBeGreaterThan(0.5);
+  });
+});
+
+describe('store assistant — conversation context', () => {
+  it('resolves "وبعدين؟" from the previous topic', () => {
+    const first = answerAssistant('كيف أشحن لعبة؟');
+    const follow = answerAssistant('وبعدين؟', [
+      { role: 'user', text: 'كيف أشحن لعبة؟' },
+      { role: 'assistant', text: first.text, topic: first.topic },
+    ]);
+    expect(follow.topic).toBe('games');
+    expect(follow.text).toContain('تتبع طلب');
+  });
+
+  it('resolves a time follow-up after payment', () => {
+    const first = answerAssistant('كيف أدفع؟');
+    const follow = answerAssistant('كم يستغرق؟', [
+      { role: 'user', text: 'كيف أدفع؟' },
+      { role: 'assistant', text: first.text, topic: first.topic },
+    ]);
+    expect(follow.topic).toBe('auto-time');
+    expect(follow.text).toContain('لا أعدك بمدة دقيقة');
+  });
+
+  it('does not hijack a clear new question with old context', () => {
+    const answer = answerAssistant('ما هي محفظة النقاط؟', [
+      { role: 'user', text: 'كيف أشحن لعبة؟' },
+      { role: 'assistant', text: '…', topic: 'games' },
+    ]);
+    expect(answer.topic).toBe('wallet');
+  });
+});
+
+describe('store assistant — safety', () => {
+  it('warns and never echoes passwords / OTPs', () => {
+    const answer = answerAssistant('كلمة مروري هي hunter2 ورمز التحقق 123456');
+    expect(answer.topic).toBe('sensitive');
+    expect(answer.text).not.toContain('hunter2');
+    expect(answer.text).not.toContain('123456');
+    expect(answer.handoff).toBe(true);
+  });
+
+  it('warns on card-like numbers', () => {
+    expect(answerAssistant('بطاقتي 4242 4242 4242 4242').topic).toBe('sensitive');
+  });
+
+  it('tells a paid-but-stuck customer not to pay twice', () => {
+    const answer = answerAssistant('دفعت ولم يصل الشحن');
+    expect(answer.text).toContain('لا تدفع مرة ثانية');
+    expect(answer.handoff).toBe(true);
+  });
+
+  it('escalates a wrong player ID urgently', () => {
+    const answer = answerAssistant('أدخلت ID خاطئ، ماذا أفعل؟');
+    expect(answer.topic).toBe('wrong-id');
+    expect(answer.handoff).toBe(true);
+  });
+
+  it('does not confirm Netflix availability from the assistant', () => {
+    const answer = answerAssistant('عندكم نتفليكس؟');
+    expect(answer.text).toContain('لا أؤكد توفر خدمة بعينها');
   });
 });

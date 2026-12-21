@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Track order">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101827"/><stop offset=".55" stop-color="#0b0f1c"/><stop offset="1" stop-color="#090807"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e2a8"/><stop offset=".55" stop-color="#d9b96e"/><stop offset="1" stop-color="#a87c33"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".7" cy=".32" r=".55">
+      <stop offset="0" stop-color="#5eead4" stop-opacity=".22"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <!-- delivery route -->
+  <path d="M760 780 C 900 560, 820 470, 1010 400 S 1300 300, 1330 190" fill="none" stroke="#d9b96e" stroke-width="6" stroke-dasharray="2 26" stroke-linecap="round"/>
+  <circle cx="760" cy="780" r="20" fill="url(#gold)"/>
+  <circle cx="1010" cy="400" r="14" fill="#5eead4"/>
+  <!-- location pin -->
+  <g>
+    <path d="M1330 90c-95 0-165 68-165 155 0 115 165 255 165 255s165-140 165-255c0-87-70-155-165-155z" fill="url(#gold)"/>
+    <circle cx="1330" cy="245" r="62" fill="#101827"/>
+    <path d="M1296 246l26 26 48-54" fill="none" stroke="#e6ca83" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- package -->
+  <g>
+    <path d="M560 640l150-70 150 70v170l-150 70-150-70z" fill="#171126" stroke="#c6a15b" stroke-opacity=".7" stroke-width="3"/>
+    <path d="M560 640l150 70 150-70M710 710v170" fill="none" stroke="#c6a15b" stroke-opacity=".7" stroke-width="3"/>
+    <path d="M635 605l150 70" stroke="#7c5cff" stroke-opacity=".8" stroke-width="10"/>
+  </g>
+  <g fill="#e6ca83">
+    <circle cx="240" cy="200" r="5"/><circle cx="460" cy="140" r="4"/><circle cx="620" cy="260" r="5"/>
+    <circle cx="300" cy="400" r="4"/><circle cx="1450" cy="700" r="5"/>
+  </g>
+  <text x="180" y="700" font-family="Arial,sans-serif" font-size="92" font-weight="900" letter-spacing="6" fill="#f6efdf">TRACK</text>
+  <path d="M180 740h400" stroke="#c6a15b" stroke-opacity=".5" stroke-width="2"/>
+  <text x="184" y="808" font-family="Arial,sans-serif" font-size="34" letter-spacing="10" fill="#d9b96e">AMIR SHOP</text>
+</svg>

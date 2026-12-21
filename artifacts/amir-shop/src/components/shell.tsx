@@ -9,6 +9,7 @@ import { NotificationsCenter } from '@/components/notifications-center';
 import { StoreAssistant } from '@/components/store-assistant';
 import { motion, AnimatePresence } from 'framer-motion';
 import { storeConfig } from '@/lib/store-config';
+import { useSession } from '@/hooks/use-session';
 
 const languages = ['ar', 'en', 'fr'] as const;
 const languageLabels: Record<string, string> = { ar: 'العربية', en: 'English', fr: 'Français' };
@@ -17,16 +18,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation();
   const [location, navigate] = useLocation();
   const isAdmin = location.startsWith('/admin');
+  // Admin-panel link is shown only to a signed-in admin (profile
+  // is_admin check in useSession); guests and customers never see it.
+  const { isAdmin: isAdminUser } = useSession();
+  const pathname = location.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  const isNavActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState('');
   const language = (i18n.resolvedLanguage || i18n.language || 'ar').split('-')[0];
   const isRTL = language === 'ar';
 
   const t = language === 'en'
-    ? { home: 'Home', games: 'Games', apps: 'Apps & subscriptions', offers: 'Offers', track: 'Track order', support: 'Support', account: 'My account', login: 'Sign in', cart: 'Cart', orders: 'My orders', wallet: 'My wallet', library: 'Digital library', admin: 'Administration', search: 'Search for a game, subscription, or service…', searchButton: 'Search', allCategories: 'All categories', secure: 'Secure payment via Bankily, Masrivi & Sedad', local: 'Mauritania · Prices in MRU', autoSoon: 'Instant auto top-up — coming soon', rights: 'All rights reserved', tagline: 'Game top-ups & digital subscriptions' }
+    ? { home: 'Home', games: 'Games', apps: 'Apps & subscriptions', offers: 'Offers', track: 'Track order', support: 'Support', account: 'My account', login: 'Sign in', cart: 'Cart', orders: 'My orders', wallet: 'My wallet', library: 'Digital library', admin: 'Admin panel', search: 'Search for a game, subscription, or service…', searchButton: 'Search', allCategories: 'All categories', secure: 'Secure payment via Bankily, Masrivi & Sedad', local: 'Mauritania · Prices in MRU', autoSoon: 'Instant auto top-up — coming soon', rights: 'All rights reserved', tagline: 'Game top-ups & digital subscriptions' }
     : language === 'fr'
-      ? { home: 'Accueil', games: 'Jeux', apps: 'Apps & abonnements', offers: 'Offres', track: 'Suivi', support: 'Assistance', account: 'Mon compte', login: 'Se connecter', cart: 'Panier', orders: 'Mes commandes', wallet: 'Mon portefeuille', library: 'Bibliothèque numérique', admin: 'Administration', search: 'Rechercher un jeu, un abonnement…', searchButton: 'Rechercher', allCategories: 'Catégories', secure: 'Paiement sécurisé via Bankily, Masrivi & Sedad', local: 'Mauritanie · Prix en MRU', autoSoon: 'Recharge automatique — bientôt', rights: 'Tous droits réservés', tagline: 'Recharges de jeux & abonnements numériques' }
-      : { home: 'الرئيسية', games: 'الألعاب', apps: 'التطبيقات والاشتراكات', offers: 'العروض', track: 'تتبع الطلب', support: 'الدعم', account: 'حسابي', login: 'تسجيل الدخول', cart: 'السلة', orders: 'طلباتي', wallet: 'محفظتي', library: 'مكتبتي الرقمية', admin: 'الإدارة', search: 'ابحث عن لعبة، اشتراك، أو خدمة…', searchButton: 'بحث', allCategories: 'كل الفئات', secure: 'دفع آمن عبر بنكيلي ومصرفي والسداد', local: 'موريتانيا · الأسعار بالأوقية MRU', autoSoon: 'الشحن الآلي الفوري — ستتوفر قريباً', rights: 'جميع الحقوق محفوظة', tagline: 'شحن ألعاب • اشتراكات رقمية' };
+      ? { home: 'Accueil', games: 'Jeux', apps: 'Apps & abonnements', offers: 'Offres', track: 'Suivi', support: 'Assistance', account: 'Mon compte', login: 'Se connecter', cart: 'Panier', orders: 'Mes commandes', wallet: 'Mon portefeuille', library: 'Bibliothèque numérique', admin: "Panneau d'administration", search: 'Rechercher un jeu, un abonnement…', searchButton: 'Rechercher', allCategories: 'Catégories', secure: 'Paiement sécurisé via Bankily, Masrivi & Sedad', local: 'Mauritanie · Prix en MRU', autoSoon: 'Recharge automatique — bientôt', rights: 'Tous droits réservés', tagline: 'Recharges de jeux & abonnements numériques' }
+      : { home: 'الرئيسية', games: 'الألعاب', apps: 'التطبيقات والاشتراكات', offers: 'العروض', track: 'تتبع الطلب', support: 'الدعم', account: 'حسابي', login: 'تسجيل الدخول', cart: 'السلة', orders: 'طلباتي', wallet: 'محفظتي', library: 'مكتبتي الرقمية', admin: 'لوحة الإدارة', search: 'ابحث عن لعبة، اشتراك، أو خدمة…', searchButton: 'بحث', allCategories: 'كل الفئات', secure: 'دفع آمن عبر بنكيلي ومصرفي والسداد', local: 'موريتانيا · الأسعار بالأوقية MRU', autoSoon: 'الشحن الآلي الفوري — ستتوفر قريباً', rights: 'جميع الحقوق محفوظة', tagline: 'شحن ألعاب • اشتراكات رقمية' };
 
   const navItems = [
     { href: '/', label: t.home, icon: Home },
@@ -100,6 +107,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/account" className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-4 py-2.5 text-xs font-black text-[#17130b] transition hover:brightness-110 sm:inline-flex">{t.login}</Link>
             <Link href="/account" aria-label={t.account} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><UserRound className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.account}</span></Link>
             <Link href="/orders" aria-label={t.orders} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><ShoppingCart className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.orders}</span></Link>
+            {isAdminUser && !isAdmin && (
+              <Link href="/admin/dashboard" className="hidden items-center gap-1.5 rounded-xl border border-[#c6a15b]/40 bg-[#c6a15b]/10 px-3 py-2.5 text-[11px] font-black text-[#f1d28c] transition hover:border-[#c6a15b]/70 lg:inline-flex"><LayoutDashboard className="h-4 w-4" />{t.admin}</Link>
+            )}
           </div>
         </div>
 
@@ -114,9 +124,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <nav aria-label={t.home} className="hidden border-t border-white/[.04] lg:block">
               <div className="mx-auto flex max-w-[1400px] items-center gap-1 px-6">
                 {navItems.map(({ href, label, icon: Icon }) => {
-                  const active = href === '/' ? location === '/' : location === href;
+                  const active = isNavActive(href);
                   return (
-                    <Link key={href} href={href} className={`relative inline-flex items-center gap-2 px-4 py-3 text-[13px] font-bold transition ${active ? 'text-[#f1d28c]' : 'text-[#cfc4ac] hover:text-[#f4e9d1]'}`}>
+                    <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`relative inline-flex items-center gap-2 px-4 py-3 text-[13px] font-bold transition ${active ? 'text-[#f1d28c]' : 'text-[#cfc4ac] hover:text-[#f4e9d1]'}`}>
                       <Icon className="h-4 w-4" />{label}
                       {href === '/offers' && <span className="rounded-full bg-[#b78b43] px-1.5 py-0.5 text-[8px] font-black text-[#17130b]">{isRTL ? 'جديد' : 'NEW'}</span>}
                       {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-gradient-to-l from-[#e4c77f] to-[#7c5cff]" />}
@@ -177,7 +187,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </div>
               <nav className="flex-1 space-y-1.5 overflow-y-auto px-4 py-5">
                 {navItems.map(({ href, label, icon: Icon }) => (
-                  <Link key={href} href={href} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] transition hover:bg-white/[.04]">
+                  <Link key={href} href={href} onClick={() => setIsMobileMenuOpen(false)} aria-current={isNavActive(href) ? 'page' : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold transition hover:bg-white/[.04] ${isNavActive(href) ? 'bg-[#c6a15b]/10 text-[#f1d28c]' : 'text-[#e8dcc0]'}`}>
                     <Icon className="h-4 w-4 text-[#d7b86f]" />{label}
                   </Link>
                 ))}
@@ -185,6 +195,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Link href="/wallet" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Wallet className="h-4 w-4 text-[#d7b86f]" />{t.wallet}</Link>
                 <Link href="/library" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Library className="h-4 w-4 text-[#d7b86f]" />{t.library}</Link>
                 <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><UserRound className="h-4 w-4 text-[#d7b86f]" />{t.account}</Link>
+                {isAdminUser && (
+                  <Link href="/admin/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl border border-[#c6a15b]/30 bg-[#c6a15b]/10 px-3 py-3.5 text-sm font-black text-[#f1d28c] hover:bg-[#c6a15b]/15"><LayoutDashboard className="h-4 w-4" />{t.admin}</Link>
+                )}
                 <button onClick={cycleLanguage} className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-start text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Globe2 className="h-4 w-4 text-[#d7b86f]" />{languageLabels[language]}</button>
               </nav>
               <p className="border-t border-white/[.06] px-5 py-4 text-[10px] text-[#8f836c]">{t.local}</p>

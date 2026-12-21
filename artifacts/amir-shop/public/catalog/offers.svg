@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Offers">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171126"/><stop offset=".55" stop-color="#0d0a18"/><stop offset="1" stop-color="#090807"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e2a8"/><stop offset=".55" stop-color="#d9b96e"/><stop offset="1" stop-color="#a87c33"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".72" cy=".3" r=".55">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity=".35"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <circle cx="1150" cy="330" r="270" fill="none" stroke="#c6a15b" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="1150" cy="330" r="205" fill="none" stroke="#7c5cff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 14"/>
+  <!-- price tag -->
+  <g transform="rotate(-14 1150 340)">
+    <path d="M940 210h300l170 170-320 320-320-320z" fill="url(#gold)" opacity=".95"/>
+    <path d="M940 210h300l170 170-320 320-320-320z" fill="none" stroke="#f6e2a8" stroke-opacity=".6" stroke-width="3"/>
+    <circle cx="1010" cy="290" r="34" fill="#171126"/>
+    <circle cx="1010" cy="290" r="34" fill="none" stroke="#f6e2a8" stroke-width="5"/>
+    <text x="1150" y="540" text-anchor="middle" font-family="Arial,sans-serif" font-size="190" font-weight="900" fill="#241a08">%</text>
+  </g>
+  <g fill="#e6ca83">
+    <circle cx="260" cy="220" r="5"/><circle cx="420" cy="150" r="4"/><circle cx="620" cy="260" r="5"/>
+    <circle cx="340" cy="420" r="4"/><circle cx="1400" cy="760" r="5"/><circle cx="1280" cy="860" r="4"/>
+  </g>
+  <path d="M180 780h520" stroke="#c6a15b" stroke-opacity=".5" stroke-width="2"/>
+  <text x="180" y="700" font-family="Arial,sans-serif" font-size="92" font-weight="900" letter-spacing="6" fill="#f6efdf">OFFERS</text>
+  <text x="184" y="848" font-family="Arial,sans-serif" font-size="34" letter-spacing="10" fill="#d9b96e">AMIR SHOP</text>
+</svg>

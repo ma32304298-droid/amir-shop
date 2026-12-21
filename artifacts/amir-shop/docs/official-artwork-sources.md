@@ -23,7 +23,34 @@ screenshot on the listing; icon = official Google Play app icon.
 | Spotify: Music and Podcasts | Spotify AB | `com.spotify.music` | `public/official/spotify.webp`, `public/official/spotify-icon.webp` | https://play.google.com/store/apps/details?id=com.spotify.music&hl=en&gl=MR | https://play-lh.googleusercontent.com/pcsb/AEecphaG_hASwROQamE7HVGdV3koGB3Fj9uu0RoCh--yL--PuNmQLmrsWEuyoUJ8WQcGURjn1aocol2xx0xOmRwf0T0tpERKxHw=w900 | https://play-lh.googleusercontent.com/IzQgYCcnCFCD08GR-3bdtcT8xzOvrNkC84avGT5CwTX2VIqmTmKKJcP_Cd4JoBOdmCMlTndlOzV6hrthg2fOWA=w256 |
 | ChatGPT | OpenAI | `com.openai.chatgpt` | `public/official/chatgpt.webp`, `public/official/chatgpt-icon.webp` | https://play.google.com/store/apps/details?id=com.openai.chatgpt&hl=en&gl=MR | https://play-lh.googleusercontent.com/29Ke3337zH310guLREGkQUo9x1h4pr3c8sZqRqqW8xmPlHI_TQK9EJWB_zzIICFk8LAMME6ewkPqtunHKTd9IQ=w900 | https://play-lh.googleusercontent.com/T9J8e9oxxPd600j_KPM4KK2GHfNpUpGBdTy8lHPXBXpOUfGusRuZXj0UMgFNrP8we6LVt9V-AibEgcLootE6VK4=w256 |
 
+| Claude by Anthropic | Anthropic PBC | `com.anthropic.claude` | `public/official/claude.webp`, `public/official/claude-icon.webp` | https://play.google.com/store/apps/details?id=com.anthropic.claude&hl=en&gl=MR | https://play-lh.googleusercontent.com/byqUyhqKBbyxIOn2pdTV48WLQ06wtd1hwZAR-I4UQWHdYrzBizm9zOqKPd3v4hKCVD8fc4084BPvOR5CGsZsDw=w900 | https://play-lh.googleusercontent.com/YeFCFSW5LkBVdsEAL_fjzxDxTbhKz31j1uZUfDbSaCeM0t4Bi3SqyHTWzWsUsZnbwjofXhYajitG_gr2_B2xil8=w256 |
+| Google Gemini (Google AI plans) | Google LLC | `com.google.android.apps.bard` | `public/official/google-gemini.webp`, `public/official/google-gemini-icon.webp` | https://play.google.com/store/apps/details?id=com.google.android.apps.bard&hl=en&gl=MR | https://play-lh.googleusercontent.com/pcsb/AEecphZaak63DU7b6y5bbYZVP4UIuGHAkTYpWslNqBItVa2VQmiSqejAs6S6MVKJS3gc6YUDIzG3SeYWATKeRnSX5Blq4r_scg=w900 | https://play-lh.googleusercontent.com/C64IqPWyFoCZzXVxXVl0Y6mliiNlG_sZJsqul-SBvk9ZL0wJHlU0Eho2wvsBHhho0FT5XQtH55RVGerIwXF_MA=w256 |
+
 Notes:
 - All 13 products were available on Google Play; none fell back to App Store artwork.
 - Mobile Legends (com.mobile.legends, MOONTON) is not listed in the US region; fetched with gl=MR like the rest.
 - Hero/background art and generic category artwork remain generated in-house; no official key art was taken for those.
+- Claude and Google Gemini rows added 2026-12-21 (same method: first official screenshot = card,
+  official icon = icon, gl=MR). They cover the catalog's Claude Pro and Google AI Plus/Pro/Ultra
+  products, which previously fell back to generic category art. Google AI plans are sold through
+  the Gemini app, so its official listing artwork identifies them.
+- In-house category illustrations (no third-party art): `public/catalog/offers.svg`,
+  `public/catalog/track-order.svg`, `public/catalog/support.svg` (added 2026-12-21, replacing
+  unrelated game screenshots on the home Offers/Track/Support section cards), plus the existing
+  `public/catalog/*.svg` category set.
+
+## Motion / hologram effect sources (licenses checked 2026-12-21)
+
+All effects in `src/index.css` / `src/lib/motion-fx.ts` are original CSS/GSAP written for this
+store; nothing was copied from the projects below. They were researched as technique references:
+
+- Magic UI (magicuidesign/magicui) — MIT. "Aurora text" / "shine border" ideas re-implemented
+  as `.lux-gold-text` and the existing conic rim light.
+- simeydotme/pokemon-cards-css — GPL-3.0, so **not** copied; only the general technique
+  (pointer-tracked glare + iridescent sheen + 3D tilt) was studied and written from scratch
+  as `.holo-card` / `.holo-sheen` / `.holo-card::after`.
+- MIT alternatives reviewed but not vendored (bundle weight on phones): jonnyhoff/holographic-cards-css,
+  fito-cheol/Card-Animation-React, kongyo2/cards-css.
+- No video background is used: a looping video would cost megabytes on mobile data; the hero
+  uses CSS aurora + sparkles + hologram ring instead, paused off-screen and under
+  `prefers-reduced-motion`.

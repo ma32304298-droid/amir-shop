@@ -23,19 +23,22 @@ function PageShell({ eyebrow, title, subtitle, children }: {
 }
 
 const subscriptionCards = [
-  { name: 'Netflix', image: officialAppIcons.netflix, ar: 'نتفليكس', desc: 'اشتراكات مشاهدة بجودة عالية', category: 'app_subscription', accent: 'from-[#3a0d12] to-[#160608]', ring: 'border-red-500/25' },
-  { name: 'Shahid VIP', image: officialAppIcons.shahid, ar: 'شاهد VIP', desc: 'أفلام ومسلسلات عربية وعالمية', category: 'app_subscription', accent: 'from-[#241243] to-[#0d0722]', ring: 'border-violet-500/30' },
-  { name: 'AI Subscriptions', image: officialAppIcons.chatgpt, ar: 'اشتراكات الذكاء الاصطناعي', desc: 'أدوات إنتاجية واشتراكات معتمدة', category: 'ai_subscription', accent: 'from-[#0d2b33] to-[#061418]', ring: 'border-cyan-500/25' },
-  { name: 'Spotify', image: officialAppIcons.spotify, ar: 'سبوتيفاي', desc: 'موسيقى وبودكاست بلا إعلانات', category: 'app_subscription', accent: 'from-[#0c2b18] to-[#05140b]', ring: 'border-emerald-500/25' },
+  { name: 'Netflix', image: officialAppIcons.netflix, ar: 'نتفليكس', desc: 'اشتراكات مشاهدة بجودة عالية', category: 'streaming_subscription', accent: 'from-[#3a0d12] to-[#160608]', ring: 'border-red-500/25' },
+  { name: 'Shahid VIP', image: officialAppIcons.shahid, ar: 'شاهد VIP', desc: 'أفلام ومسلسلات عربية وعالمية', category: 'streaming_subscription', accent: 'from-[#241243] to-[#0d0722]', ring: 'border-violet-500/30' },
+  { name: 'Spotify', image: officialAppIcons.spotify, ar: 'سبوتيفاي', desc: 'موسيقى وبودكاست بلا إعلانات', category: 'streaming_subscription', accent: 'from-[#0c2b18] to-[#05140b]', ring: 'border-emerald-500/25' },
+  { name: 'ChatGPT', image: officialAppIcons.chatgpt, ar: 'شات جي بي تي', desc: 'اشتراك ChatGPT Plus الرسمي', category: 'ai_subscription', accent: 'from-[#0d2b33] to-[#061418]', ring: 'border-cyan-500/25' },
+  { name: 'Claude', image: officialAppIcons.claude, ar: 'كلود', desc: 'اشتراك Claude Pro الرسمي من Anthropic', category: 'ai_subscription', accent: 'from-[#331a0d] to-[#180c06]', ring: 'border-orange-400/25' },
+  { name: 'Google AI', image: officialAppIcons['google ai'], ar: 'جوجل AI', desc: 'خطط Google AI Plus وPro وUltra عبر Gemini', category: 'ai_subscription', accent: 'from-[#12233d] to-[#070f1e]', ring: 'border-sky-400/25' },
 ];
 
 export function AppsPage() {
   return (
     <PageShell eyebrow="APPS & SUBSCRIPTIONS" title="التطبيقات والاشتراكات"
       subtitle="اشتراكات التطبيقات والخدمات الرقمية. اختر تطبيقك، وتظهر باقاته وأسعاره بالأوقية بعد تسجيل الدخول.">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {subscriptionCards.map(({ name, ar, desc, image, category, accent, ring }) => (
-          <article key={name} className={`group overflow-hidden rounded-3xl border ${ring} bg-gradient-to-br ${accent} p-6 shadow-[0_18px_45px_rgba(0,0,0,.35)] transition hover:-translate-y-1`}>
+          <article key={name} className={`holo-card group relative overflow-hidden rounded-3xl border ${ring} bg-gradient-to-br ${accent} p-6 shadow-[0_18px_45px_rgba(0,0,0,.35)] transition hover:-translate-y-1`}>
+            <div className="holo-sheen" aria-hidden="true" />
             <img src={`${import.meta.env.BASE_URL}${image}`} alt={name} loading="lazy" decoding="async" className="h-14 w-14 rounded-2xl border border-white/15 object-cover shadow-lg" />
             <h2 className="mt-5 text-lg font-black text-white">{ar}</h2>
             <p className="mt-1 text-xs font-semibold tracking-wide text-white/50" dir="ltr">{name}</p>

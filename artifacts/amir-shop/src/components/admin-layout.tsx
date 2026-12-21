@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
@@ -7,6 +8,11 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
   const { logout } = useAdminAuth();
   const [location] = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+  // Match the indicator to the current path only: ignore any query/hash
+  // and trailing slash, and let sub-paths light up their own section
+  // (e.g. /admin/orders/… → الطلبات) instead of the dashboard.
+  const pathname = location.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 
   const links = [
     { href: '/admin/dashboard', label: t('admin.nav.dashboard'), icon: LayoutDashboard },
@@ -24,6 +30,17 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { href: '/admin/coupons', label: 'الكوبونات', icon: TicketPercent },
   ];
 
+  const activeHref = links
+    .filter((link) => pathname === link.href || pathname.startsWith(`${link.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+
+  // Keep the active section visible in the (mobile) scrolling nav.
+  useEffect(() => {
+    navRef.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeHref]);
+
   return (
     <div className="flex-1 flex flex-col md:flex-row w-full bg-background min-h-screen">
       {/* Sidebar */}
@@ -32,19 +49,20 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           <h2 className="font-black text-xl text-white tracking-widest text-glow uppercase">Admin Panel</h2>
         </div>
         
-        <nav className="flex-1 p-4 flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto">
+        <nav ref={navRef} className="flex-1 p-4 flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-y-auto">
           {links.map((link) => {
             const Icon = link.icon;
-            const isActive = location === link.href;
-            
+            const isActive = link.href === activeHref;
+
             return (
-              <Link 
-                key={link.href} 
+              <Link
+                key={link.href}
                 href={link.href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all whitespace-nowrap ${
-                  isActive 
-                    ? 'bg-primary/20 text-primary border border-primary/30 glow-primary' 
-                    : 'text-sidebar-foreground/70 hover:bg-white/5 hover:text-white'
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl border transition-all whitespace-nowrap ${
+                  isActive
+                    ? 'bg-primary/20 text-primary border-primary/30 glow-primary'
+                    : 'border-transparent text-sidebar-foreground/70 hover:bg-white/5 hover:text-white'
                 }`}
               >
                 <Icon className="w-5 h-5 shrink-0" />

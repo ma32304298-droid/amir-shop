@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { Route, Switch, Router as WouterRouter } from 'wouter';
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 
@@ -41,6 +41,14 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 const queryClient = new QueryClient();
 
 function MainRouter() {
+  const [location] = useLocation();
+
+  // Every route change starts at the top of the new page instead of
+  // keeping the previous page's scroll position.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location]);
+
   return (
     <Shell>
       <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">جارٍ التحميل…</div>}>

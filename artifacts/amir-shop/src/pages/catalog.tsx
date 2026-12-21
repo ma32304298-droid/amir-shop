@@ -35,14 +35,16 @@ const categoryArtwork: Record<string, string> = {
   game_topup: 'catalog/game-memberships.svg',
   game_subscription: 'catalog/game-memberships.svg',
   app_subscription: 'catalog/app-subscriptions.svg',
-  ai_subscription: 'catalog/app-subscriptions.svg',
+  ai_subscription: 'catalog/creative-tools.svg',
   social_topup: 'catalog/app-subscriptions.svg',
+  streaming_subscription: 'catalog/streaming.svg',
+  design_subscription: 'catalog/creative-tools.svg',
   gift_card: 'catalog/gift-cards.svg',
   digital_code: 'catalog/gift-cards.svg',
   vpn_security: 'catalog/app-subscriptions.svg',
   smm_panel: 'catalog/app-subscriptions.svg',
   sms_otp: 'catalog/app-subscriptions.svg',
-  creative_suite: 'catalog/app-subscriptions.svg',
+  creative_suite: 'catalog/creative-tools.svg',
   software_tools: 'catalog/app-subscriptions.svg',
   courses_learning: 'catalog/app-subscriptions.svg',
   events: 'catalog/app-subscriptions.svg',
@@ -58,6 +60,8 @@ const guestBrands = [
   { name: 'Shahid VIP', ar: 'شاهد VIP', image: 'official/shahid.webp' },
   { name: 'Spotify', ar: 'سبوتيفاي', image: 'official/spotify.webp' },
   { name: 'ChatGPT', ar: 'شات جي بي تي', image: 'official/chatgpt.webp' },
+  { name: 'Claude', ar: 'كلود', image: 'official/claude.webp' },
+  { name: 'Google AI', ar: 'جوجل AI', image: 'official/google-gemini.webp' },
 ];
 
 function asset(path: string) {
@@ -159,7 +163,7 @@ export default function CatalogPage() {
         <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-[#d7b86f]" /></div>
       ) : !isMember ? (
         <>
-          <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="أقسام ومنتجات المتجر">
+          <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5" aria-label="أقسام ومنتجات المتجر">
             {guestBrands.map(brand => (
               <article key={brand.name} className="overflow-hidden rounded-2xl border border-white/10 bg-[#11111b] shadow-xl">
                 <div className="relative aspect-[16/10] overflow-hidden bg-black/20">

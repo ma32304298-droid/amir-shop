@@ -28,15 +28,15 @@ const sections = [
   },
   {
     href: '/offers', title: 'العروض', desc: 'عروض وخصومات المتجر المعتمدة فور إطلاقها',
-    image: 'official/free-fire.webp', icon: BadgePercent, cta: 'فتح قسم العروض',
+    image: 'catalog/offers.svg', icon: BadgePercent, cta: 'فتح قسم العروض',
   },
   {
     href: '/track', title: 'تتبع طلب', desc: 'تابع حالة طلبك برقمه أو من صفحة طلباتي',
-    image: 'official/roblox.webp', icon: PackageSearch, cta: 'تتبع طلبك',
+    image: 'catalog/track-order.svg', icon: PackageSearch, cta: 'تتبع طلبك',
   },
   {
     href: '/support', title: 'الدعم', desc: 'واتساب وتيليجرام وبريد — اختر قناتك وتواصل معنا',
-    image: 'official/chatgpt.webp', icon: Headphones, cta: 'فتح قسم الدعم',
+    image: 'catalog/support.svg', icon: Headphones, cta: 'فتح قسم الدعم',
   },
 ];
 
@@ -63,6 +63,7 @@ export default function Home() {
           <img data-gsap="hero-art" src={asset('art/hero.svg')} alt="" aria-hidden="true" fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] sm:object-center" />
           <div className="hero-aurora" aria-hidden="true" />
+          <div className="hero-sparkles" aria-hidden="true" />
           <div className="hero-holo-ring" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-l from-[#07050f]/92 via-[#0a0618]/55 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#07050f]/85 via-transparent to-[#07050f]/25" />
@@ -73,9 +74,9 @@ export default function Home() {
               </span>
               <h1 className="mt-5 text-[2.35rem] font-black leading-[1.25] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,.8)] sm:text-5xl lg:text-[3.6rem]">
                 وجهتك الأولى لشحن{' '}
-                <span className="bg-gradient-to-l from-[#f6e2a8] via-[#e3c176] to-[#b78b43] bg-clip-text text-transparent">الألعاب</span>
+                <span className="lux-gold-text">الألعاب</span>
                 <br />والخدمات{' '}
-                <span className="bg-gradient-to-l from-[#f6e2a8] via-[#e3c176] to-[#b78b43] bg-clip-text text-transparent">الرقمية</span>
+                <span className="lux-gold-text">الرقمية</span>
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-8 text-white/80 sm:text-base">
                 اختر قسمك من الأسفل، وسجّل دخولك لعرض الباقات والأسعار بالأوقية والطلب بدفع محلي سهل.

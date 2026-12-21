@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Support">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1f22"/><stop offset=".55" stop-color="#0a1418"/><stop offset="1" stop-color="#090807"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e2a8"/><stop offset=".55" stop-color="#d9b96e"/><stop offset="1" stop-color="#a87c33"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".72" cy=".3" r=".55">
+      <stop offset="0" stop-color="#c6a15b" stop-opacity=".3"/><stop offset="1" stop-color="#c6a15b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+  <circle cx="1150" cy="420" r="290" fill="none" stroke="#c6a15b" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="1150" cy="420" r="225" fill="none" stroke="#5eead4" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 14"/>
+  <!-- headset -->
+  <g fill="none" stroke="url(#gold)" stroke-width="34" stroke-linecap="round">
+    <path d="M930 520v-90c0-140 100-235 220-235s220 95 220 235v90"/>
+  </g>
+  <rect x="885" y="480" width="95" height="190" rx="42" fill="url(#gold)"/>
+  <rect x="1320" y="480" width="95" height="190" rx="42" fill="url(#gold)"/>
+  <path d="M1367 670c0 80-70 125-165 125" fill="none" stroke="url(#gold)" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="1170" cy="795" r="34" fill="url(#gold)"/>
+  <!-- chat dots -->
+  <g fill="#f6efdf">
+    <circle cx="1060" cy="430" r="22"/><circle cx="1150" cy="430" r="22"/><circle cx="1240" cy="430" r="22"/>
+  </g>
+  <g fill="#e6ca83">
+    <circle cx="260" cy="220" r="5"/><circle cx="440" cy="150" r="4"/><circle cx="620" cy="270" r="5"/>
+    <circle cx="340" cy="430" r="4"/><circle cx="1450" cy="830" r="5"/>
+  </g>
+  <text x="180" y="700" font-family="Arial,sans-serif" font-size="92" font-weight="900" letter-spacing="6" fill="#f6efdf">SUPPORT</text>
+  <path d="M180 740h520" stroke="#c6a15b" stroke-opacity=".5" stroke-width="2"/>
+  <text x="184" y="808" font-family="Arial,sans-serif" font-size="34" letter-spacing="10" fill="#d9b96e">AMIR SHOP</text>
+</svg>

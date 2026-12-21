@@ -1,113 +1,502 @@
 /**
- * Amir Shop on-site assistant knowledge base.
+ * Amir Shop on-site assistant — research note (2026-12-21, re-checked)
+ * --------------------------------------------------------------------
+ * Free GitHub website-chatbot projects reviewed:
+ *  - ViraBuilds/website-chatbot-widget (MIT): local FAQ keyword matching,
+ *    no key — i.e. the same approach as this file, in a script tag.
+ *    Optional AI mode needs a Cloudflare Worker + Workers AI free quota
+ *    (10,000 Neurons/day) or a bring-your-own key, and sends the FAQ +
+ *    question to that provider. https://github.com/ViraBuilds/website-chatbot-widget
+ *  - Maxkrvo/Chattr, AniketWathore/bolnee-chat, IjdmLoverI/rag-support-chatbot
+ *    (all MIT): real RAG, but need a self-hosted server plus an LLM
+ *    provider key (OpenAI/Anthropic/OpenRouter/Groq…) or a local Ollama
+ *    host running 24/7. Neither is "free with no key" on Vercel static
+ *    hosting, and customer questions would leave the visitor's browser.
+ * In-browser LLMs reviewed:
+ *  - WebLLM (@mlc-ai/web-llm, Apache-2.0) and Transformers.js
+ *    (Apache-2.0) run truly locally with no key and no data leaving the
+ *    device; small Apache-2.0 models exist (SmolLM2-360M, Qwen3-0.6B).
+ *    But even the smallest useful build downloads ~376–580 MB, needs
+ *    WebGPU / several GB of memory, is slow or unavailable on many
+ *    phones, and a sub-1B model answers Arabic store questions worse —
+ *    and can invent prices/policies — than this grounded matcher.
+ *  - Chrome's built-in Prompt API (Gemini Nano) needs a recent Chrome,
+ *    ≥22 GB free disk and >4 GB GPU memory; not available to most
+ *    visitors, and its model has no open-weight licence.
+ * Instinct: no documented public developer API / embed for third-party
+ * websites was found (instinct.com publishes no developer docs; the
+ * similarly-named instinctai.org API is a different, credit/key-based
+ * media-generation service). So there is no official safe way to wire
+ * Instinct into the storefront today, and no unofficial relay is used.
  *
- * Built in-house after reviewing free GitHub chatbot widgets (2026-12-21):
- * the suitable MIT options either needed a separate server/model key or
- * duplicated this FAQ matching in a script tag. This matcher runs entirely
- * in the visitor's browser: no API key, no account, no customer data sent
- * anywhere. It only answers from the store facts below and hands off to a
- * human when it does not know.
+ * Decision: keep the assistant 100% in-browser — no API key, no account,
+ * no customer data sent anywhere — and make the matcher itself far
+ * smarter: Arabic normalisation, dialect synonyms, typo tolerance,
+ * multi-intent answers, conversation context for follow-ups, ambiguity
+ * clarification, and a sensitive-data guard. It only answers from the
+ * verified store facts below and hands off to a human when unsure.
  */
+
+export type AssistantLink = { href: string; label: string };
+
 export type AssistantAnswer = {
   text: string;
-  links: Array<{ href: string; label: string }>;
+  links: AssistantLink[];
   handoff: boolean;
+  /** Intent id that produced the answer (e.g. "payment", "tracking"). */
+  topic: string;
+  /** 0..1 — how strongly the question matched the chosen intent. */
+  confidence: number;
+  /** Clickable follow-up questions for the UI. */
+  suggestions: string[];
+};
+
+export type AssistantTurn = {
+  role: 'assistant' | 'user';
+  text: string;
+  topic?: string;
 };
 
 type Entry = {
+  id: string;
+  /** Multi-word phrases — strongest signal. */
+  phrases?: string[];
   keywords: string[];
   text: string;
-  links: Array<{ href: string; label: string }>;
+  links: AssistantLink[];
+  suggestions: string[];
+  handoff?: boolean;
+  /** Answer when the visitor follows up with "وبعدين؟ / ثم ماذا؟". */
+  next?: string;
 };
+
+const L = {
+  games: { href: '/games', label: 'قسم شحن الألعاب' },
+  apps: { href: '/apps', label: 'قسم التطبيقات والاشتراكات' },
+  offers: { href: '/offers', label: 'قسم العروض' },
+  catalog: { href: '/catalog', label: 'تصفح المتجر كاملاً' },
+  account: { href: '/account', label: 'تسجيل الدخول / إنشاء حساب' },
+  track: { href: '/track', label: 'تتبع طلب' },
+  orders: { href: '/orders', label: 'طلباتي' },
+  wallet: { href: '/wallet', label: 'محفظتي' },
+  library: { href: '/library', label: 'مكتبتي الرقمية' },
+  support: { href: '/support', label: 'الدعم البشري' },
+} satisfies Record<string, AssistantLink>;
 
 const ENTRIES: Entry[] = [
   {
-    keywords: ['شحن', 'اشحن', 'ببجي', 'فري فاير', 'لعبة', 'العاب', 'ألعاب', 'uc', 'جواهر', 'كوينز'],
-    text: 'لشحن لعبة: افتح قسم شحن الألعاب، اختر لعبتك، وسجّل دخولك لعرض الباقات والأسعار بالأوقية. بعدها اختر الباقة وأدخل معرّف اللاعب (ID) بدقة، وادفع بإحدى وسائل الدفع المحلية وارفع إثبات التحويل. يُنفَّذ الطلب بعد التحقق من الدفع.',
-    links: [{ href: '/games', label: 'فتح قسم الألعاب' }, { href: '/account', label: 'تسجيل الدخول' }],
+    id: 'greeting',
+    phrases: ['السلام عليكم', 'صباح الخير', 'مساء الخير'],
+    keywords: ['سلام', 'مرحبا', 'اهلا', 'هلا', 'hello', 'hi', 'bonjour'],
+    text: 'أهلاً وسهلاً بك في Amir Shop 👋 أنا مساعد المتجر، أجاوبك فوراً من معلومات المتجر عن الشحن والدفع والتتبع والمحفظة. جرّب تسألني مثلاً: «كيف أشحن ببجي؟» أو «كيف أدفع ببنكيلي؟»',
+    links: [L.games, L.apps, L.support],
+    suggestions: ['كيف أشحن لعبة؟', 'كيف أدفع؟', 'ما أقسام المتجر؟'],
   },
   {
-    keywords: ['سعر', 'اسعار', 'أسعار', 'باقة', 'باقات', 'كم', 'ثمن'],
-    text: 'الباقات والأسعار بالأوقية MRU تظهر للمسجلين فقط. سجّل دخولك أو أنشئ حساباً، ثم افتح قسم الألعاب أو التطبيقات واختر ما تريد لعرض باقاته وأسعاره.',
-    links: [{ href: '/account', label: 'تسجيل الدخول / إنشاء حساب' }, { href: '/games', label: 'قسم الألعاب' }, { href: '/apps', label: 'قسم التطبيقات' }],
+    id: 'sections',
+    phrases: ['اقسام المتجر', 'شنهي الاقسام', 'ماذا تبيعون', 'شنو عندكم', 'ايش عندكم', 'وش عندكم'],
+    keywords: ['اقسام', 'قسم', 'تبيعون', 'منتجات', 'خدمات', 'متجر'],
+    text: 'أقسام Amir Shop: 🎮 شحن الألعاب (ببجي، فري فاير، إي فوتبول وغيرها)، 📱 التطبيقات والاشتراكات (بث، موسيقى، ذكاء اصطناعي)، 🏷️ العروض المعتمدة، 👛 محفظة رقمية بالأوقية، 📚 مكتبة رقمية لمنتجاتك، وصفحة تتبع للطلبات. الباقات والأسعار تظهر للمسجلين فقط.',
+    links: [L.games, L.apps, L.offers, L.catalog],
+    suggestions: ['كيف أشحن لعبة؟', 'ما هي محفظة النقاط؟', 'كيف أدفع؟'],
+    next: 'اختر القسم الذي يناسبك من الروابط، وسجّل دخولك لعرض الباقات والأسعار بالأوقية ثم أكمل الطلب.',
   },
   {
-    keywords: ['دفع', 'ادفع', 'بنكيلي', 'مصرفي', 'سداد', 'بينانس', 'binance', 'bankily', 'تحويل', 'اثبات', 'إثبات'],
-    text: 'الدفع يدوي بوسائل محلية: بنكيلي، مصرفي، السداد، أو Binance. عند إتمام الطلب تظهر لك وسيلة الدفع وحساب الاستقبال النشط، حوّل المبلغ ثم ارفع صورة إثبات التحويل. لا يُعتمد الطلب تلقائياً بمجرد رفع الإثبات؛ تتحقق الإدارة من وصول الدفع أولاً ثم تنفّذ الشحن.',
-    links: [{ href: '/games', label: 'بدء طلب شحن' }, { href: '/support', label: 'الدعم' }],
+    id: 'games',
+    phrases: ['شحن لعبه', 'اشحن لعبه', 'شحن العاب', 'نبغي نشحن', 'بدي اشحن', 'عايز اشحن', 'ابغى اشحن'],
+    keywords: ['شحن', 'اشحن', 'نشحن', 'ببجي', 'pubg', 'فري', 'freefire', 'ايفوتبول', 'efootball', 'فيفا', 'fifa', 'روبلوكس', 'roblox', 'كلاش', 'clash', 'براول', 'brawl', 'موبايل ليجندز', 'لعبه', 'العاب', 'uc', 'جواهر', 'دايموند', 'كوينز', 'عملات', 'تعبئه'],
+    text: 'لشحن لعبة: ١) افتح قسم شحن الألعاب واختر لعبتك، ٢) سجّل دخولك لعرض الباقات والأسعار بالأوقية MRU، ٣) اختر الباقة وأدخل معرّف اللاعب (ID) بدقة كما يظهر داخل اللعبة، ٤) ادفع بإحدى وسائل الدفع المحلية وارفع إثبات التحويل. يُنفَّذ الشحن يدوياً بعد التحقق من وصول الدفع واعتماده.',
+    links: [L.games, L.account],
+    suggestions: ['كيف أدفع؟', 'كم يستغرق التنفيذ؟', 'أدخلت ID خاطئ، ماذا أفعل؟'],
+    next: 'بعد رفع إثبات الدفع تابع حالة طلبك من صفحة «تتبع طلب» أو «طلباتي»: قيد المراجعة، ثم تم تأكيد الدفع، ثم قيد التنفيذ، ثم مكتمل.',
   },
   {
-    keywords: ['تتبع', 'طلب', 'طلبي', 'حالة', 'وصل', 'تأخر', 'تاخر', 'لم يصل'],
-    text: 'لتتبع طلبك افتح صفحة تتبع طلب وأدخل رقمه، أو راجع صفحة طلباتي بعد تسجيل الدخول لعرض كل طلباتك وحالتها. إن تأخر التنفيذ بعد اعتماد الدفع تواصل مع الدعم برقم الطلب.',
-    links: [{ href: '/track', label: 'تتبع طلب' }, { href: '/orders', label: 'طلباتي' }],
+    id: 'apps',
+    phrases: ['اشتراكات التطبيقات', 'قسم التطبيقات'],
+    keywords: ['شاهد', 'سبوتيفاي', 'spotify', 'اشتراك', 'اشتراكات', 'تطبيق', 'تطبيقات', 'chatgpt', 'شات', 'ذكاء', 'بث', 'موسيقى', 'نتفليكس', 'netflix'],
+    text: 'اشتراكات التطبيقات والبث والموسيقى والذكاء الاصطناعي موجودة في قسم التطبيقات والاشتراكات. سجّل دخولك لعرض الباقات المتاحة فعلياً وأسعارها بالأوقية — لا أؤكد توفر خدمة بعينها من هنا، فالمتاح المعتمد هو ما يظهر داخل القسم بعد الدخول — ثم اطلب بنفس خطوات الدفع المحلي ورفع الإثبات.',
+    links: [L.apps, L.account],
+    suggestions: ['كيف أدفع؟', 'أين أتتبع طلبي؟', 'ما أقسام المتجر؟'],
+    next: 'بعد إتمام طلب الاشتراك واعتماد الدفع، تابع حالته من «طلباتي»، وستجد منتجاتك الرقمية في مكتبتك.',
   },
   {
-    keywords: ['تسجيل', 'حساب', 'دخول', 'انشاء', 'إنشاء', 'كلمة المرور', 'نسيت'],
-    text: 'من صفحة الحساب تقدر تسجّل دخولك أو تنشئ حساباً جديداً بالاسم والبريد وكلمة المرور. التسجيل لازم لعرض الباقات والأسعار وإتمام الطلب وتتبعه.',
-    links: [{ href: '/account', label: 'صفحة الحساب' }],
+    id: 'price',
+    phrases: ['كم سعر', 'كم ثمن', 'كم تكلف', 'اسعار الباقات'],
+    keywords: ['سعر', 'اسعار', 'باقه', 'باقات', 'كم', 'ثمن', 'تكلفه', 'اوقيه', 'mru', 'رخيص', 'غالي'],
+    text: 'الباقات والأسعار بالأوقية الجديدة MRU تظهر للمسجلين فقط، ولا أخترع لك سعراً من عندي. سجّل دخولك أو أنشئ حساباً مجاناً، ثم افتح قسم الألعاب أو التطبيقات واختر المنتج لعرض باقاته المعتمدة وأسعارها الحالية.',
+    links: [L.account, L.games, L.apps],
+    suggestions: ['كيف أنشئ حساباً؟', 'هل توجد عروض وخصومات؟', 'كيف أدفع؟'],
   },
   {
-    keywords: ['محفظة', 'نقاط', 'رصيد'],
-    text: 'محفظة النقاط جاهزة في النظام وستتوفر قريباً مع الشحن الآلي: ستشحن نقاطاً في محفظتك وتدفع بها شحن الألعاب. حتى تفعيلها، الدفع الحالي بوسائل الدفع المحلية عند كل طلب. رصيد محفظتك الحالية وسجل حركاتها في صفحة محفظتي بعد تسجيل الدخول.',
-    links: [{ href: '/wallet', label: 'محفظتي' }],
+    id: 'payment',
+    phrases: ['كيف ادفع', 'وسائل الدفع', 'طرق الدفع', 'حساب الاستقبال', 'ادفع ببنكيلي', 'الدفع ببنكيلي'],
+    keywords: ['دفع', 'ادفع', 'بنكيلي', 'bankily', 'مصرفي', 'masrivi', 'سداد', 'sedad', 'بينانس', 'binance', 'تحويل', 'حواله', 'فلوس', 'كاش', 'تسديد'],
+    text: 'الدفع يدوي بوسائل محلية: بنكيلي، مصرفي، السداد، أو Binance. عند إتمام الطلب تظهر لك وسيلة الدفع وحساب الاستقبال النشط والمبلغ بالأوقية؛ حوّل المبلغ كاملاً ثم ارفع صورة إثبات التحويل في نفس الطلب. لا يُعتمد الطلب تلقائياً بمجرد رفع الإثبات؛ تتحقق الإدارة من وصول الدفع أولاً ثم تنفّذ الشحن. لا تحوّل لأي رقم يصلك خارج صفحة الطلب.',
+    links: [L.games, L.support],
+    suggestions: ['ماذا أكتب في إثبات التحويل؟', 'كم يستغرق التنفيذ؟', 'أين أتتبع طلبي؟'],
+    next: 'بعد رفع الإثبات انتظر اعتماد الدفع، وتابع الحالة من «تتبع طلب» برقم طلبك أو من «طلباتي» بعد الدخول.',
   },
   {
-    keywords: ['نتفليكس', 'شاهد', 'سبوتيفاي', 'اشتراك', 'تطبيق', 'تطبيقات', 'chatgpt', 'ذكاء'],
-    text: 'اشتراكات التطبيقات والبث والذكاء الاصطناعي في قسم التطبيقات والاشتراكات. سجّل دخولك لعرض الباقات والأسعار بالأوقية واطلب بنفس خطوات الدفع المحلي ورفع الإثبات.',
-    links: [{ href: '/apps', label: 'قسم التطبيقات والاشتراكات' }],
+    id: 'proof',
+    phrases: ['اثبات التحويل', 'رفع الاثبات', 'صوره الاثبات', 'ايصال الدفع'],
+    keywords: ['اثبات', 'ايصال', 'وصل', 'لقطه', 'سكرين'],
+    text: 'إثبات التحويل هو صورة/لقطة شاشة واضحة لعملية التحويل تُظهر المبلغ وحساب الاستقبال ورقم العملية إن وُجد. ارفعه داخل صفحة طلبك بعد التحويل مباشرة. إن رُفض الإثبات أو كان غير واضح، ستتغير حالة الطلب ويمكنك التواصل مع الدعم برقم الطلب لإعادة الإرسال — ولا تدفع مرة ثانية قبل تأكيد الدعم.',
+    links: [L.orders, L.support],
+    suggestions: ['أين أتتبع طلبي؟', 'دفعت ولم يتغير وضع طلبي'],
   },
   {
-    keywords: ['عرض', 'عروض', 'خصم', 'تخفيض'],
-    text: 'عروض المتجر المعتمدة تظهر في قسم العروض فور إطلاقها. إن لم تجد عرضاً نشطاً الآن فلا يوجد خصم معلن حالياً.',
-    links: [{ href: '/offers', label: 'قسم العروض' }],
+    id: 'tracking',
+    phrases: ['تتبع طلب', 'حاله الطلب', 'رقم الطلب', 'اين طلبي', 'وين طلبي', 'فين طلبي'],
+    keywords: ['تتبع', 'متابعه', 'طلبي', 'طلباتي', 'حاله', 'وصل', 'تاخر', 'تأخر', 'بطيء'],
+    text: 'لتتبع طلبك: افتح صفحة «تتبع طلب» وأدخل رقم الطلب، أو سجّل دخولك وافتح «طلباتي» لعرض كل طلباتك وحالتها. الحالات تعني: «قيد المراجعة» = بانتظار التحقق من الدفع، «تم تأكيد الدفع» = وصل الدفع، «قيد التنفيذ» = جارٍ الشحن، «مكتمل» = تم، «مرفوض/ملغي» = لم يُنفَّذ وتحتاج الدعم لمعرفة السبب.',
+    links: [L.track, L.orders],
+    suggestions: ['دفعت ولم يتغير وضع طلبي', 'كم يستغرق التنفيذ؟', 'عندي مشكلة في طلب'],
+    next: 'إن بقي الطلب «قيد المراجعة» طويلاً بعد رفع إثبات واضح، تواصل مع الدعم واذكر رقم الطلب فقط — دون كلمة مرور أو رمز تحقق.',
   },
   {
-    keywords: ['دعم', 'مساعدة', 'مشكلة', 'خطأ', 'استرداد', 'استرجاع', 'انسان', 'إنسان', 'موظف', 'واتساب', 'تيليجرام'],
-    text: 'أحوّلك للدعم البشري: افتح قسم الدعم واختر قناة التواصل المتاحة، واذكر رقم طلبك إن كانت المشكلة عن طلب. لا ترسل كلمة مرورك أو أي رمز تحقق لأي أحد.',
-    links: [{ href: '/support', label: 'فتح قسم الدعم' }],
+    id: 'paid-stuck',
+    phrases: ['دفعت ولم', 'دفعت وما وصل', 'حولت ولم', 'لم يصل الشحن', 'ما وصل الشحن', 'دفعت من زمان'],
+    keywords: ['دفعت', 'حولت'],
+    text: 'لا تدفع مرة ثانية. تأكد أولاً أنك رفعت إثبات التحويل داخل الطلب نفسه وأن الحالة ليست «مرفوض»، ثم انتظر مراجعة الإدارة لوصول الدفع. إن تأخر الاعتماد عن المعتاد أو رُفض الطلب رغم الدفع، تواصل مع الدعم البشري برقم الطلب وصورة الإثبات، وسيتحققون من التحويل يدوياً.',
+    links: [L.track, L.support],
+    suggestions: ['أين أتتبع طلبي؟', 'عندي مشكلة في طلب'],
+    handoff: true,
   },
   {
-    keywords: ['آلي', 'الي', 'فوري', 'تلقائي', 'سرعة', 'متى'],
-    text: 'الشحن الآلي الفوري ستتوفر قريباً. حالياً يُنفَّذ الطلب يدوياً بعد التحقق من وصول الدفع واعتماد إثبات التحويل، وتقدر تتابع حالته من صفحة تتبع طلب.',
-    links: [{ href: '/track', label: 'تتبع طلب' }],
+    id: 'account',
+    phrases: ['انشاء حساب', 'فتح حساب', 'كيف اسجل', 'تسجيل الدخول'],
+    keywords: ['تسجيل', 'حساب', 'دخول', 'انشاء', 'اسجل', 'اكاونت', 'login', 'جوجل', 'google'],
+    text: 'من صفحة الحساب تقدر تنشئ حساباً جديداً بالاسم والبريد وكلمة المرور، أو تسجّل دخولك إن كان عندك حساب. التسجيل مجاني ولازم لعرض الباقات والأسعار وإتمام الطلب وتتبعه ومحفظتك. لا تشارك كلمة مرورك مع أي أحد، ولا حتى مع الدعم.',
+    links: [L.account],
+    suggestions: ['نسيت كلمة المرور', 'كيف أشحن لعبة؟', 'ما هي محفظة النقاط؟'],
+    next: 'بعد إنشاء الحساب افتح قسم الألعاب أو التطبيقات، وستظهر لك الباقات والأسعار بالأوقية.',
+  },
+  {
+    id: 'password',
+    phrases: ['نسيت كلمه المرور', 'استعاده كلمه المرور', 'تغيير كلمه المرور'],
+    keywords: ['نسيت', 'استعاده'],
+    text: 'لاستعادة كلمة المرور افتح صفحة الحساب واستخدم خيار الاستعادة بالبريد المسجل، واتبع الرابط الذي يصلك. إن لم يصلك البريد أو تغيّر بريدك، تواصل مع الدعم — لكن لا ترسل كلمة مرورك الحالية أو أي رمز تحقق لأي شخص أبداً.',
+    links: [L.account, L.support],
+    suggestions: ['كيف أنشئ حساباً؟', 'عندي مشكلة في طلب'],
+  },
+  {
+    id: 'wallet',
+    phrases: ['محفظه النقاط', 'شحن المحفظه', 'اشحن محفظه', 'اشحن محفظتي', 'رصيد المحفظه', 'محفظتي الرقميه'],
+    keywords: ['محفظه', 'نقاط', 'رصيد', 'wallet', 'بوينتس'],
+    text: 'محفظتك الرقمية في صفحة «محفظتي» بعد تسجيل الدخول: تعرض رصيدك المتاح بالأوقية وسجل الحركات وطلبات الشحن. لشحنها اختر المبلغ (الحد الأدنى 50 أوقية جديدة) ووسيلة دفع محلية نشطة، حوّل وارفع إثبات التحويل؛ لا يُضاف الرصيد إلا بعد مراجعة الإدارة واعتماد الإثبات، وستظهر حالة الطلب: بانتظار المراجعة، تم الاعتماد، أو مرفوض.',
+    links: [L.wallet, L.account],
+    suggestions: ['كيف أدفع؟', 'أين أتتبع طلبي؟'],
+    next: 'بعد اعتماد شحن المحفظة سيظهر الرصيد في صفحتها، ويمكنك متابعة كل حركة من سجل المحفظة.',
+  },
+  {
+    id: 'offers',
+    phrases: ['عروض وخصومات', 'هل توجد عروض'],
+    keywords: ['عرض', 'عروض', 'خصم', 'خصومات', 'تخفيض', 'كوبون', 'كود'],
+    text: 'العروض المعتمدة تظهر في قسم العروض فور إطلاقها وبأسعار واضحة بالأوقية؛ إن لم تجد عرضاً نشطاً الآن فلا يوجد خصم معلن حالياً، ولا أخترع أكواد خصم. تابع قسم العروض، وأي كوبون رسمي سيُعلن هناك أو من إدارة المتجر فقط.',
+    links: [L.offers],
+    suggestions: ['ما أقسام المتجر؟', 'كيف أشحن لعبة؟'],
+  },
+  {
+    id: 'auto-time',
+    phrases: ['كم يستغرق', 'متى يوصل', 'متى يصل', 'شحن فوري', 'شحن الي', 'شحن تلقائي'],
+    keywords: ['الي', 'فوري', 'تلقائي', 'سرعه', 'متى', 'يستغرق', 'مده'],
+    text: 'الشحن الآلي الفوري قادم قريباً. حالياً يُنفَّذ الطلب يدوياً بعد التحقق من وصول الدفع واعتماد إثبات التحويل، لذلك لا أعدك بمدة دقيقة؛ أسرع طريق هو تحويل المبلغ كاملاً ورفع إثبات واضح مباشرة، ثم متابعة الحالة من «تتبع طلب». إن تأخر طلبك بعد تأكيد الدفع تواصل مع الدعم برقم الطلب.',
+    links: [L.track, L.support],
+    suggestions: ['أين أتتبع طلبي؟', 'كيف أدفع؟'],
+  },
+  {
+    id: 'wrong-id',
+    phrases: ['id خاطئ', 'معرف خاطئ', 'غلط في الايدي', 'ادخلت id', 'رقم لاعب غلط'],
+    keywords: ['خاطئ', 'غلط'],
+    text: 'إن أدخلت معرّف لاعب (ID) خاطئاً، تواصل مع الدعم فوراً برقم الطلب والمعرّف الصحيح قبل تنفيذ الشحن؛ كلما أسرعت زادت فرصة التصحيح. إن نُفِّذ الشحن فعلاً إلى معرّف آخر فقد لا يمكن استرجاعه، لذلك راجع الـID حرفاً حرفاً قبل تأكيد أي طلب قادم.',
+    links: [L.support, L.orders],
+    suggestions: ['عندي مشكلة في طلب', 'أين أتتبع طلبي؟'],
+    handoff: true,
+  },
+  {
+    id: 'library',
+    phrases: ['مكتبتي الرقميه', 'منتجاتي الرقميه'],
+    keywords: ['مكتبتي', 'مكتبه'],
+    text: 'مكتبتك الرقمية تجمع منتجاتك واشتراكاتك الرقمية بعد تسجيل الدخول. إن اشتريت منتجاً رقمياً واكتمل طلبك ولم يظهر فيها، راجع حالة الطلب في «طلباتي» ثم تواصل مع الدعم برقم الطلب.',
+    links: [L.library, L.orders],
+    suggestions: ['أين أتتبع طلبي؟', 'ما أقسام المتجر؟'],
+  },
+  {
+    id: 'support',
+    phrases: ['خدمه العملاء', 'اريد انسان', 'كلم انسان', 'تواصل مع الدعم'],
+    keywords: ['دعم', 'مساعده', 'مشكله', 'عطل', 'استرداد', 'استرجاع', 'انسان', 'موظف', 'واتساب', 'تيليجرام', 'telegram', 'whatsapp', 'شكوى'],
+    text: 'أحوّلك للدعم البشري: افتح قسم الدعم واختر قناة التواصل المتاحة هناك، واذكر رقم طلبك إن كانت المشكلة عن طلب حتى يساعدوك أسرع. تذكير أمان: لا ترسل كلمة مرورك أو أي رمز تحقق لأي أحد، فالدعم الحقيقي لا يطلبها أبداً.',
+    links: [L.support, L.track],
+    suggestions: ['أين أتتبع طلبي؟', 'دفعت ولم يتغير وضع طلبي'],
+    handoff: true,
+  },
+  {
+    id: 'thanks',
+    phrases: ['بارك الله فيك', 'يعطيك العافيه'],
+    keywords: ['شكرا', 'مشكور', 'تمام', 'ممتاز', 'رائع'],
+    text: 'العفو، سعيد بمساعدتك 🌟 إن احتجت أي شيء عن الشحن أو الدفع أو طلبك أنا هنا، وللمشاكل الخاصة برقم طلب معين الدعم البشري أسرع.',
+    links: [L.games, L.support],
+    suggestions: ['كيف أشحن لعبة؟', 'ما أقسام المتجر؟'],
   },
 ];
 
 const FALLBACK: AssistantAnswer = {
-  text: 'ما عندي جواب مؤكد عن هذا من معلومات المتجر، وما أخترع إجابة. جرّب تسأل عن الشحن أو الدفع أو تتبع طلب، أو تواصل مع الدعم البشري وسيساعدك.',
-  links: [{ href: '/support', label: 'الدعم البشري' }, { href: '/games', label: 'قسم الألعاب' }],
+  text: 'ما عندي جواب مؤكد عن هذا من معلومات المتجر، وما أخترع إجابة. جرّب تسألني عن الشحن أو الدفع أو تتبع طلب أو المحفظة، أو تواصل مع الدعم البشري وسيساعدك.',
+  links: [L.support, L.games],
   handoff: true,
+  topic: 'unknown',
+  confidence: 0,
+  suggestions: ['كيف أشحن لعبة؟', 'كيف أدفع؟', 'أين أتتبع طلبي؟'],
 };
 
-function normalize(value: string): string {
+const SENSITIVE: AssistantAnswer = {
+  text: '⚠️ توقف: لا تشارك كلمة مرورك أو رمز التحقق أو بيانات بطاقتك هنا أو مع أي أحد — الدعم الحقيقي لا يطلبها أبداً. لم أرسل ما كتبته لأي جهة؛ هذا المساعد يعمل داخل متصفحك فقط. إن وصلك طلب كهذا باسم المتجر فتجاهله وتواصل مع الدعم من صفحة الدعم الرسمية.',
+  links: [L.support],
+  handoff: true,
+  topic: 'sensitive',
+  confidence: 1,
+  suggestions: ['عندي مشكلة في طلب', 'نسيت كلمة المرور'],
+};
+
+/** Dialect / synonym canonicalisation, applied token by token. */
+const SYNONYMS: Record<string, string> = {
+  محفضه: 'محفظه', محفضتي: 'محفظه', محفظتي: 'محفظه', والت: 'محفظه',
+  بانكيلي: 'بنكيلي', بنكيلى: 'بنكيلي', مصرفى: 'مصرفي', السداد: 'سداد',
+  تعبيه: 'شحن', تعبئه: 'شحن', اشحان: 'شحن',
+  سوم: 'سعر', اسعارها: 'اسعار', اثمان: 'اسعار',
+  اوردر: 'طلب', order: 'طلب', طلبيه: 'طلب',
+  ايدي: 'id', الايدي: 'id', معرف: 'id', المعرف: 'id',
+  الماس: 'جواهر', دايمند: 'جواهر',
+  اكاونت: 'حساب', لوجين: 'دخول', ساين: 'دخول',
+  مصاري: 'فلوس', قروش: 'فلوس', مال: 'فلوس',
+  خلاص: 'دفع', تسديد: 'دفع', ادفعها: 'ادفع',
+  ايصال: 'اثبات', ريسيت: 'اثبات', وصل: 'اثبات',
+  تعقب: 'تتبع', متابعه: 'تتبع', اتتبع: 'تتبع',
+  ريفند: 'استرداد', ارجاع: 'استرجاع',
+  ببجى: 'ببجي', بابجي: 'ببجي', ببج: 'ببجي',
+  نتفلكس: 'نتفليكس', نيتفليكس: 'نتفليكس',
+  سبوتيفي: 'سبوتيفاي', شاهدنت: 'شاهد',
+  شنو: 'ما', شنهي: 'ما', ايش: 'ما', وش: 'ما', شو: 'ما',
+  وين: 'اين', فين: 'اين', كيفاش: 'كيف', شلون: 'كيف', ازاي: 'كيف',
+  نبغي: 'ابغى', بدي: 'ابغى', عايز: 'ابغى', اريد: 'ابغى', بغيت: 'ابغى',
+  مساعده: 'مساعده', هلب: 'مساعده',
+};
+
+export function normalizeAssistantText(value: string): string {
   return value
     .toLowerCase()
-    .replace(/[ً-ٰٟ]/g, '')
-    .replace(/[إأآ]/g, 'ا')
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[ً-ٰٟـ]/g, '')
+    .replace(/[إأآٱ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/ض/g, 'ض')
+    .replace(/([^\s])\1{2,}/g, '$1') // شحححن -> شحن
+    .replace(/[؟?!.,،؛:()[\]{}"'«»/\\|_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
-export function answerAssistant(question: string): AssistantAnswer {
-  const q = normalize(question);
-  if (!q) return FALLBACK;
-  let best: Entry | null = null;
-  let bestScore = 0;
-  for (const entry of ENTRIES) {
-    let score = 0;
-    for (const keyword of entry.keywords) {
-      if (q.includes(normalize(keyword))) score += keyword.length;
+function canonicalTokens(value: string): string[] {
+  const normalized = normalizeAssistantText(value)
+    .replace(/فري فاير/g, 'freefire')
+    .replace(/اي فوتبول|ايفوتبول/g, 'efootball')
+    .replace(/موبايل ليجندز/g, 'موبايل ليجندز')
+    .replace(/خدمه العملاء/g, 'دعم')
+    .replace(/كلمه المرور/g, 'كلمه مرور');
+  return normalized
+    .split(' ')
+    .filter(Boolean)
+    .map((token) => SYNONYMS[token] ?? token.replace(/^(ال|و|ب|ل|ف)(?=[\u0600-\u06FF]{3,})/, (m, p1: string) =>
+      // Strip a leading conjunction/preposition only when the rest is a
+      // known keyword-ish stem; handled conservatively below.
+      p1 === 'ال' ? '' : m,
+    ));
+}
+
+/** Bounded Levenshtein with transposition (Damerau) for typo tolerance. */
+function editDistance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        v = Math.min(v, prev2[j - 2] + 1);
+      }
+      cur[j] = v;
+      rowMin = Math.min(rowMin, v);
     }
-    if (score > bestScore) {
-      bestScore = score;
-      best = entry;
+    if (rowMin > max) return max + 1;
+    prev2 = prev;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function tokenScore(token: string, keyword: string): number {
+  if (token === keyword) return 3;
+  // Arabic clitics: ببنكيلي / وأتتبع / بالمحفظة / لطلبي
+  for (const prefix of ['بال', 'لل', 'ب', 'ل', 'و', 'ف']) {
+    const stripped = token.startsWith(prefix) ? token.slice(prefix.length) : '';
+    if (stripped && (SYNONYMS[stripped] ?? stripped) === keyword) return 2.8;
+  }
+  if (keyword.length >= 3 && token.startsWith(keyword)) return 2;
+  if (token.length >= 3 && keyword.startsWith(token)) return 1.5;
+  const max = keyword.length >= 7 ? 2 : keyword.length >= 4 ? 1 : 0;
+  if (max > 0 && editDistance(token, keyword, max) <= max) return 1.6;
+  return 0;
+}
+
+type Scored = { entry: Entry; score: number };
+
+function scoreEntries(question: string): Scored[] {
+  const tokens = canonicalTokens(question);
+  const joined = ` ${tokens.join(' ')} `;
+  return ENTRIES.map((entry) => {
+    let score = 0;
+    for (const phrase of entry.phrases ?? []) {
+      const p = canonicalTokens(phrase).join(' ');
+      if (p && joined.includes(` ${p} `)) score += 6 + p.length / 4;
+    }
+    for (const keyword of entry.keywords) {
+      const kwTokens = canonicalTokens(keyword);
+      if (kwTokens.length > 1) {
+        if (joined.includes(` ${kwTokens.join(' ')} `)) score += 5;
+        continue;
+      }
+      const kw = kwTokens[0];
+      let best = 0;
+      for (const token of tokens) best = Math.max(best, tokenScore(token, kw));
+      score += best;
+    }
+    return { entry, score };
+  })
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+function toAnswer(scored: Scored, extra?: Partial<AssistantAnswer>): AssistantAnswer {
+  const { entry, score } = scored;
+  return {
+    text: entry.text,
+    links: entry.links,
+    handoff: entry.handoff ?? false,
+    topic: entry.id,
+    confidence: Math.min(1, score / 9),
+    suggestions: entry.suggestions,
+    ...extra,
+  };
+}
+
+const FOLLOW_UP = /^(وبعدين|وبعدها|ثم|طيب|اوكي|تمام وبعدين|وبعد ذلك|بعدها|ثم ماذا|وماذا بعد)/;
+const TIME_FOLLOW_UP = /(كم ياخذ|كم يأخذ|كم يستغرق|متى|كم المده|كم مده)/;
+const WHERE_FOLLOW_UP = /^(وين|فين|اين|من وين|من اين)/;
+
+function lastTopic(history: AssistantTurn[]): string | undefined {
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (history[i].topic && history[i].topic !== 'unknown') return history[i].topic;
+    if (history[i].role === 'user') {
+      const scored = scoreEntries(history[i].text);
+      if (scored[0] && scored[0].score >= 3) return scored[0].entry.id;
     }
   }
-  if (!best || bestScore === 0) return FALLBACK;
-  const handoff = best.links.some((link) => link.href === '/support')
-    && /مشكلة|خطأ|استرداد|انسان|إنسان|موظف/.test(question);
-  return { text: best.text, links: best.links, handoff };
+  return undefined;
+}
+
+function looksSensitive(question: string): boolean {
+  const q = normalizeAssistantText(question);
+  const digits = question.replace(/\D/g, '');
+  if (/(كلمه مرور|كلمة المرور|password|رمز تحقق|رمز التحقق|otp|كود التحقق)/.test(q) && /\d{3,}/.test(question)) return true;
+  if (/\b(?:\d[ -]?){13,19}\b/.test(question) && digits.length >= 13) return true; // card-like
+  if (/(كلمه مروري هي|باسوردي|رمزي هو)/.test(q)) return true;
+  return false;
+}
+
+export function answerAssistant(question: string, history: AssistantTurn[] = []): AssistantAnswer {
+  const trimmed = question.trim();
+  if (!trimmed) return FALLBACK;
+  if (looksSensitive(trimmed)) return SENSITIVE;
+
+  const scored = scoreEntries(trimmed);
+  const top = scored[0];
+  const normalized = normalizeAssistantText(trimmed);
+  const wordCount = normalized.split(' ').filter(Boolean).length;
+
+  // Conversation context: short follow-ups inherit the previous topic.
+  const isFollowUp =
+    FOLLOW_UP.test(normalized) ||
+    (wordCount <= 4 && (TIME_FOLLOW_UP.test(normalized) || WHERE_FOLLOW_UP.test(normalized))) ||
+    (wordCount <= 3 && (!top || top.score < 3));
+  if (isFollowUp && history.length > 0) {
+    const topicId = lastTopic(history);
+    const entry = ENTRIES.find((e) => e.id === topicId);
+    if (entry && (!top || top.score < 6 || FOLLOW_UP.test(normalized))) {
+      if (TIME_FOLLOW_UP.test(normalized) && topicId !== 'auto-time') {
+        const time = ENTRIES.find((e) => e.id === 'auto-time');
+        if (time) return toAnswer({ entry: time, score: 7 });
+      }
+      if (entry.next) {
+        return {
+          text: entry.next,
+          links: entry.links,
+          handoff: entry.handoff ?? false,
+          topic: entry.id,
+          confidence: 0.75,
+          suggestions: entry.suggestions,
+        };
+      }
+      return toAnswer({ entry, score: 6 });
+    }
+  }
+
+  if (!top || top.score < 1.6) return FALLBACK;
+
+  // Multi-intent: two strong, distinct topics joined in one question
+  // (e.g. "كيف أدفع وأتتبع طلبي؟") get both answers, deduplicated links.
+  const second = scored[1];
+  if (
+    second &&
+    second.score >= 4 &&
+    second.score >= top.score * 0.55 &&
+    top.entry.id !== 'greeting' &&
+    second.entry.id !== 'greeting'
+  ) {
+    const links = [...top.entry.links];
+    for (const link of second.entry.links) {
+      if (!links.some((l) => l.href === link.href)) links.push(link);
+    }
+    return {
+      text: `${top.entry.text}\n\n${second.entry.text}`,
+      links: links.slice(0, 4),
+      handoff: Boolean(top.entry.handoff || second.entry.handoff),
+      topic: top.entry.id,
+      confidence: Math.min(1, top.score / 9),
+      suggestions: top.entry.suggestions,
+    };
+  }
+
+  // Ambiguity: two near-equal weak matches → ask, don't guess.
+  if (second && top.score < 5 && second.score >= top.score - 0.5 && wordCount <= 3) {
+    return {
+      text: 'حتى أجاوبك بدقة: هل تقصد أحد هذين؟ اختر الأقرب لسؤالك، أو اكتب سؤالك بتفصيل أكثر.',
+      links: [...top.entry.links, ...second.entry.links].filter(
+        (l, i, arr) => arr.findIndex((x) => x.href === l.href) === i,
+      ).slice(0, 3),
+      handoff: false,
+      topic: 'clarify',
+      confidence: 0.4,
+      suggestions: [top.entry.suggestions[0], second.entry.suggestions[0]].filter(Boolean),
+    };
+  }
+
+  return toAnswer(top);
 }
 
 export const ASSISTANT_QUICK_QUESTIONS = [
@@ -115,5 +504,9 @@ export const ASSISTANT_QUICK_QUESTIONS = [
   'كيف أدفع؟',
   'أين أتتبع طلبي؟',
   'ما هي محفظة النقاط؟',
+  'ما أقسام المتجر؟',
   'عندي مشكلة في طلب',
 ] as const;
+
+export const ASSISTANT_GREETING =
+  'أهلاً بك في Amir Shop 🌟 اسألني عن الشحن، الدفع، الباقات، المحفظة، أو تتبع طلبك — أجاوبك فوراً من معلومات المتجر، وإن احتجت إنساناً أحوّلك للدعم. كلامك يبقى في متصفحك ولا يُرسل لأي جهة.';

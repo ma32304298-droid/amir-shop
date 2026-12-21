@@ -74,9 +74,20 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
       root,
     );
 
-    // Card glare (React Bits spotlight style): pointer-tracked CSS vars via quickTo
-    const cards = gsap.utils.toArray<HTMLElement>('.t-card', root);
     const cleanups: Array<() => void> = [];
+    // Pause hero CSS layers while the hero is off-screen (phone battery/GPU).
+    const heroArt = root.querySelector<HTMLElement>('[data-gsap="hero-art"]');
+    const heroBox = heroArt?.parentElement;
+    if (heroBox && 'IntersectionObserver' in window) {
+      const heroIo = new IntersectionObserver(
+        ([entry]) => heroBox.classList.toggle('fx-paused', !entry.isIntersecting),
+        { threshold: 0.02 },
+      );
+      heroIo.observe(heroBox);
+      cleanups.push(() => { heroIo.disconnect(); heroBox.classList.remove('fx-paused'); });
+    }
+    // Card glare (React Bits spotlight style): pointer-tracked CSS vars via quickTo
+    const cards = gsap.utils.toArray<HTMLElement>('.t-card, .holo-card', root);
     if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
       cards.forEach((card) => {
         const xTo = gsap.quickTo(card, '--glare-x', { duration: 0.35, ease: 'power3' });
