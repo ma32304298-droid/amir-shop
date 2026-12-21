@@ -38,6 +38,7 @@ export function StoreAssistant() {
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const [listening, setListening] = useState(false);
+  const [micError, setMicError] = useState('');
   const [voiceOut, setVoiceOut] = useState(false);
   const [copied, setCopied] = useState<number | 'summary' | null>(null);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
@@ -69,29 +70,66 @@ export function StoreAssistant() {
   };
 
   const toggleListening = () => {
+    setMicError('');
+    if (listening) { recognitionRef.current?.stop(); setListening(false); return; }
     const Recognition = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition
       ?? (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
-    if (!Recognition) return;
-    if (listening) { recognitionRef.current?.stop(); setListening(false); return; }
+    // Diagnosis (2026-12-21): on many Android in-app browsers/WebViews
+    // SpeechRecognition is missing, or exists but fails with
+    // service-not-allowed/network because recognition is a cloud service
+    // of the browser vendor. Never fail silently: explain in Arabic and
+    // point to typing / quick actions instead.
+    if (!Recognition) {
+      setMicError('متصفحك الحالي لا يدعم الإملاء الصوتي. جرّب فتح الموقع في Chrome، أو اكتب سؤالك هنا وسأجاوبك فوراً.');
+      inputRef.current?.focus();
+      return;
+    }
+    if (!window.isSecureContext) {
+      setMicError('الإملاء الصوتي يحتاج اتصالاً آمناً HTTPS. اكتب سؤالك هنا وسأجاوبك فوراً.');
+      return;
+    }
     const recognition = new (Recognition as new () => {
-      lang: string; interimResults: boolean;
-      onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-      onend: (() => void) | null; onerror: (() => void) | null;
+      lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number;
+      onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
+      onend: (() => void) | null; onerror: ((event: { error?: string }) => void) | null;
       start: () => void; stop: () => void;
     })();
     recognition.lang = 'ar-SA';
-    recognition.interimResults = false;
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.maxAlternatives = 1;
     recognition.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript ?? '';
-      if (transcript) setInput(transcript);
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i]?.[0]?.transcript ?? '';
+      }
+      if (transcript.trim()) setInput(transcript.trim());
     };
     recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
+    recognition.onerror = (event) => {
+      setListening(false);
+      const code = event?.error ?? '';
+      const messages: Record<string, string> = {
+        'not-allowed': 'المايك محظور: اسمح للموقع باستخدام المايك من إعدادات المتصفح، أو اكتب سؤالك هنا.',
+        'service-not-allowed': 'خدمة الإملاء غير متاحة في هذا المتصفح. افتح الموقع في Chrome أو اكتب سؤالك هنا.',
+        network: 'الإملاء الصوتي يحتاج إنترنت ويعالجه متصفحك؛ تحقق من اتصالك أو اكتب سؤالك هنا.',
+        'no-speech': 'ما سمعت صوتاً. قرّب الهاتف وتكلم بوضوح، أو اكتب سؤالك هنا.',
+        'audio-capture': 'تعذر الوصول للمايك على جهازك. اكتب سؤالك هنا وسأجاوبك فوراً.',
+        'language-not-supported': 'العربية غير مدعومة صوتياً في متصفحك. اكتب سؤالك بالعربية هنا.',
+        aborted: '',
+      };
+      const message = messages[code] ?? 'تعذر تشغيل المايك في متصفحك. اكتب سؤالك هنا وسأجاوبك فوراً.';
+      if (message) setMicError(message);
+    };
     recognitionRef.current = recognition;
-    setListening(true);
-    recognition.start();
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+      setMicError('تعذر تشغيل المايك الآن. اكتب سؤالك هنا وسأجاوبك فوراً.');
+    }
   };
-  const speechSupported = typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
   const copyText = async (text: string, marker: number | 'summary') => {
     try { await navigator.clipboard.writeText(text); setCopied(marker); setTimeout(() => setCopied(null), 1600); } catch { /* ignore */ }
@@ -315,7 +353,7 @@ export function StoreAssistant() {
                 maxLength={500}
                 className="min-w-0 flex-1 rounded-xl border border-[#c6a15b]/25 bg-black/50 px-3.5 py-2.5 text-xs text-[#f6efdf] outline-none transition placeholder:text-[#94876e] focus:border-[#e6cb87]/70 focus:shadow-[0_0_0_3px_rgba(198,161,91,.18)]"
               />
-              {speechSupported && (
+              {(
                 <button type="button" onClick={toggleListening} aria-label={listening ? 'إيقاف الإملاء الصوتي' : 'اسأل بصوتك'} title="اسأل بصوتك (يعالجه متصفحك)" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${listening ? 'border-red-400/60 bg-red-500/20 text-red-200 animate-pulse' : 'border-[#c6a15b]/30 text-[#f0d48c] hover:bg-[#c6a15b]/10'}`}>
                   {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                 </button>
@@ -329,6 +367,8 @@ export function StoreAssistant() {
                 <Send className="h-4 w-4 -scale-x-100" />
               </button>
             </div>
+            {micError && <p role="alert" className="mt-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[10px] font-bold leading-5 text-amber-200">{micError}</p>}
+            {listening && <p className="mt-2 text-[10px] font-bold text-red-200">🎙️ أسمعك الآن… تكلم بالعربية</p>}
             <button type="button" onClick={() => copyText(handoffSummary(), 'summary')} className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-[9px] font-bold text-[#d8ccb0] transition hover:border-[#c6a15b]/50 hover:text-[#f6e3ae]">
               {copied === 'summary' ? <Check className="h-3 w-3 text-emerald-300" /> : <Copy className="h-3 w-3" />}
               {copied === 'summary' ? 'نُسخ الملخص — الصقه عند الدعم' : 'انسخ ملخص المحادثة للدعم البشري'}

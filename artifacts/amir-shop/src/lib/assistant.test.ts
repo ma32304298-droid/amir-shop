@@ -46,7 +46,7 @@ describe('store assistant — core answers', () => {
   });
 
   it('hands off honestly when it does not know', () => {
-    const answer = answerAssistant('ما هو الطقس غداً؟');
+    const answer = answerAssistant('ما هي عاصمة اليابان؟');
     expect(answer.handoff).toBe(true);
     expect(answer.text).toContain('ما أخترع إجابة');
   });
@@ -176,5 +176,34 @@ describe('store assistant — GitHub-pattern features', () => {
     const refund = answerAssistant('أريد استرداد المبلغ');
     expect(refund.handoff).toBe(true);
     expect(refund.text).toContain('لا أعدك');
+  });
+});
+
+describe('store assistant — natural Arabic small talk', () => {
+  it('greets and asks back naturally', () => {
+    const a = answerAssistant('السلام عليكم كيفك؟');
+    expect(a.text).toContain('وعليكم السلام');
+    expect(a.text).toMatch(/كيفك|الحمد لله|أهلاً/);
+  });
+  it('answers how-are-you in dialects', () => {
+    for (const q of ['كيفك؟', 'اشحالك ياك لباس؟', 'أخبارك إيه؟', 'شلونك؟']) {
+      expect(answerAssistant(q).topic, q).toBe('how-are-you');
+    }
+  });
+  it('answers what did you do today and weather honestly', () => {
+    expect(answerAssistant('شو سويت اليوم؟').topic).toBe('your-day');
+    const w = answerAssistant('كيف الطقس اليوم؟');
+    expect(w.topic).toBe('weather');
+    expect(w.text).toContain('ما عندي بيانات طقس مباشرة');
+    expect(w.handoff).toBe(false);
+  });
+  it('jokes, introduces itself, says goodbye', () => {
+    expect(answerAssistant('احكي لي نكتة').topic).toBe('joke');
+    expect(answerAssistant('من أنت؟').topic).toBe('who-are-you');
+    expect(answerAssistant('مع السلامة').topic).toBe('bye');
+    expect(answerAssistant('شو تقدر تسوي؟').topic).toBe('capabilities');
+  });
+  it('still refuses invented prices inside chat', () => {
+    expect(answerAssistant('كيفك؟ كم سعر ببجي؟').text).toContain('للمسجلين فقط');
   });
 });

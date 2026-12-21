@@ -68,6 +68,8 @@ type Entry = {
   handoff?: boolean;
   /** Answer when the visitor follows up with "وبعدين؟ / ثم ماذا؟". */
   next?: string;
+  /** Rotating natural replies (small talk) picked by conversation length. */
+  replies?: string[];
 };
 
 const L = {
@@ -248,6 +250,133 @@ const ENTRIES: Entry[] = [
     suggestions: ['عندي مشكلة في طلب', 'أين أتتبع طلبي؟'],
     handoff: true,
   },
+
+  // ===== Natural Arabic small talk (original catalogue, 2026-12-21) =====
+  // Patterns inspired by Arabic AIML/ChatterBot corpora research; every
+  // reply below is original text, no corpus copied. Store facts stay
+  // grounded; weather/time are honest (no live data invented).
+  {
+    id: 'how-are-you',
+    phrases: ['كيف حالك', 'كيفك', 'شلونك', 'اخبارك', 'عامل ايه', 'اشحالك', 'ياك لباس', 'لاباس عليك', 'كيف الحال', 'شخبارك', 'ازيك', 'كيف صحتك'],
+    keywords: ['كيفك', 'اخبارك', 'اشحالك', 'شلونك'],
+    text: 'الحمد لله، تمام ومبسوط إني معك في Amir Shop 🌟 انت كيفك؟ ياك لباس؟ قول لي لو أقدر أساعدك بشحن أو اشتراك أو طلب.',
+    replies: [
+      'الحمد لله، تمام ومبسوط إني معك في Amir Shop 🌟 انت كيفك؟ ياك لباس؟',
+      'بخير والحمد لله، جاهز أخدمك. انت أخبارك؟ إن شاء الله زين.',
+      'تمام التمام 😊 يومي يصير أحلى لما أساعد زبون. كيف حالك انت؟',
+    ],
+    links: [L.games, L.apps],
+    suggestions: ['كيف أشحن لعبة؟', 'شو سويت اليوم؟', 'ما أقسام المتجر؟'],
+  },
+  {
+    id: 'your-day',
+    phrases: ['شو سويت اليوم', 'ماذا فعلت اليوم', 'شسويت اليوم', 'عملت ايه النهارده', 'شنهي اخبارك اليوم'],
+    keywords: ['سويت'],
+    text: 'يومي كله هنا في المتجر: أجاوب الزبائن عن الشحن والدفع والتتبع، وأرتب لهم أقسامهم 😄 وانت شو سويت اليوم؟ لو ناوي تشحن لعبة أو تجدد اشتراك أقدر أدلك على القسم الصحيح.',
+    links: [L.games, L.apps],
+    suggestions: ['كيفك؟', 'كيف أشحن لعبة؟', 'احكي لي نكتة'],
+  },
+  {
+    id: 'weather',
+    phrases: ['كيف الطقس', 'الطقس اليوم', 'الجو اليوم', 'كيف الجو', 'حاله الطقس'],
+    keywords: ['طقس', 'الجو', 'مطر', 'حراره'],
+    text: 'بصراحة ما عندي بيانات طقس مباشرة هنا، وما أخترع لك درجة حرارة 🌤️ شوف تطبيق الطقس بهاتفك لأدق معلومة عن مدينتك. أما طقس المتجر فدائماً ذهبي: أقسام مفتوحة ومساعد جاهز 😄',
+    links: [L.games, L.offers],
+    suggestions: ['كيفك؟', 'ما أقسام المتجر؟', 'هل توجد عروض وخصومات؟'],
+  },
+  {
+    id: 'joke',
+    phrases: ['احكي نكته', 'قول نكته', 'ضحكني', 'نبغي نضحك'],
+    keywords: ['نكته', 'ضحكني', 'مزح', 'مزاح'],
+    text: 'طيب اسمع هاي 😄 ليش اللاعب ما يخاف من الظلام؟ لأنه دائماً عنده «شدات» تنوّر طريقه! ولو بدك ضحكة ثانية قول «نكته ثانيه»، أو خلينا نشحن لك لعبتك.',
+    replies: [
+      'طيب اسمع هاي 😄 ليش اللاعب ما يخاف من الظلام؟ لأنه دائماً عنده «شدات» تنوّر طريقه!',
+      'مرة واحد سأل محفظته: ليش انت فاضية؟ قالت له: اسأل صاحبك اللي يشحن كل يوم 😄 محفظة نقاطنا قادمة قريباً على فكرة.',
+      'ليش كرة القدم تحب إي فوتبول؟ لأنها تلعب بدون ما تتعب ولا تنكسر 😄',
+    ],
+    links: [L.games],
+    suggestions: ['نكته ثانيه', 'كيف أشحن لعبة؟', 'كيفك؟'],
+  },
+  {
+    id: 'who-are-you',
+    phrases: ['من انت', 'مين انت', 'انت مين', 'شنهي انت', 'ما اسمك', 'شو اسمك', 'اسمك ايه'],
+    keywords: ['اسمك'],
+    text: 'أنا مساعد Amir Shop الرقمي 🤖 أعيش داخل موقع المتجر، أتكلم عربي ولهجات، وأجاوبك من معلومات المتجر عن الشحن والاشتراكات والدفع والتتبع والمحفظة. لست إنساناً، وإن احتجت إنساناً أحوّلك للدعم فوراً.',
+    links: [L.support, L.games],
+    suggestions: ['شو تقدر تسوي؟', 'كيف أشحن لعبة؟', 'أريد إنساناً'],
+  },
+  {
+    id: 'capabilities',
+    phrases: ['شو تقدر تسوي', 'ماذا تستطيع', 'شنهي تقدر', 'تقدر تساعدني بايه', 'ما هي قدراتك'],
+    keywords: ['قدراتك', 'تستطيع'],
+    text: 'أقدر: أدلّك على قسم لعبتك أو اشتراكك، أشرح الدفع ببنكيلي ومصرفي والسداد وBinance، أوضح حالات الطلب وتتبعه، أشرح المحفظة والكوبونات والعروض، وأتكلم معك عربي طبيعي باللهجة. ما أقدر أخترع سعراً أو أنفذ طلباً بنفسي؛ الأسعار للمسجلين والتنفيذ عند إدارة المتجر.',
+    links: [L.games, L.apps, L.track],
+    suggestions: ['كيف أشحن لعبة؟', 'كيف أدفع؟', 'احكي لي نكتة'],
+  },
+  {
+    id: 'bye',
+    phrases: ['مع السلامه', 'الى اللقاء', 'اشوفك بعدين', 'باي باي', 'تصبح على خير', 'ليله سعيده'],
+    keywords: ['وداعا', 'سلامه'],
+    text: 'مع السلامة، نورت Amir Shop 🌟 ارجع أي وقت، أنا هنا. وإن عندك طلب تابع حالته من صفحة التتبع.',
+    links: [L.track, L.games],
+    suggestions: ['كيف أشحن لعبة؟', 'أين أتتبع طلبي؟'],
+  },
+  {
+    id: 'mood-sad',
+    phrases: ['انا زعلان', 'انا حزين', 'تعبان اليوم', 'مالي خلق', 'انا مكتئب'],
+    keywords: ['زعلان', 'حزين', 'تعبان', 'مكتئب'],
+    text: 'سلامتك، إن شاء الله يتحسن يومك 🌿 خذ نفساً وارتاح شوي. لو أقدر أخفف عنك بترتيب شحن أو اشتراك بدون تعقيد أنا جاهز، ولو المشكلة من طلب عندنا قول لي وأحوّلك للدعم.',
+    links: [L.support, L.games],
+    suggestions: ['احكي لي نكتة', 'عندي مشكلة في طلب', 'كيفك؟'],
+  },
+  {
+    id: 'mood-happy',
+    phrases: ['انا مبسوط', 'انا سعيد', 'فرحان اليوم', 'يومي حلو'],
+    keywords: ['مبسوط', 'سعيد', 'فرحان'],
+    text: 'يدوم عليك الفرح 🌟 يوم حلو يستاهل جولة حلوة: شوف العروض أو اشحن لعبتك المفضلة وكمّل البهجة.',
+    links: [L.offers, L.games],
+    suggestions: ['هل توجد عروض وخصومات؟', 'كيف أشحن لعبة؟'],
+  },
+  {
+    id: 'bored',
+    phrases: ['انا ملان', 'اشعر بالملل', 'زهقان', 'طفشان'],
+    keywords: ['ملان', 'زهقان', 'طفشان', 'ملل'],
+    text: 'الملل علاجه جولة سريعة 🎮 تصفح قسم الألعاب أو العروض، أو اسألني نكتة. ولو عندك لعبة تحبها قول اسمها وأدلك على قسمها.',
+    links: [L.games, L.offers],
+    suggestions: ['احكي لي نكتة', 'كيف أشحن ببجي؟', 'ما أقسام المتجر؟'],
+  },
+  {
+    id: 'compliment',
+    phrases: ['انت رائع', 'انت ذكي', 'احبك', 'انت الافضل', 'شغلك حلو'],
+    keywords: ['احبك'],
+    text: 'تسلم، كلامك يفرحني 🌟 أنا مجرد مساعد رقمي، بس أبذل جهدي أكون عند حسن ظنك. قول لي كيف أخدمك اليوم؟',
+    links: [L.games, L.apps],
+    suggestions: ['كيف أشحن لعبة؟', 'ما أقسام المتجر؟'],
+  },
+  {
+    id: 'sorry',
+    phrases: ['انا اسف', 'عذرا', 'سامحني'],
+    keywords: ['اسف', 'عذرا'],
+    text: 'ولا يهمك، ما صار شيء 😊 أنا هنا أساعدك، قول لي شو تحتاج.',
+    links: [L.games, L.support],
+    suggestions: ['كيف أشحن لعبة؟', 'كيفك؟'],
+  },
+  {
+    id: 'where-from',
+    phrases: ['انت من وين', 'من اين انت', 'وين مكانك', 'اين تقع'],
+    keywords: [],
+    text: 'أنا مساعد رقمي أعيش داخل موقع Amir Shop، والمتجر يخدم زبائنه في موريتانيا بدفع محلي بالأوقية. ما عندي عنوان شخصي، لكن الدعم البشري توصله من قسم الدعم.',
+    links: [L.support, L.games],
+    suggestions: ['كيف أدفع؟', 'من أنت؟'],
+  },
+  {
+    id: 'general-chat',
+    phrases: ['خلينا نتكلم', 'نتحدث شوي', 'دردشه', 'سولف معي'],
+    keywords: ['دردشه', 'سولف'],
+    text: 'بكل سرور، أنا أحب الدردشة 😊 اسألني كيفك، أو اطلب نكتة، أو قول لي لعبتك المفضلة. ومتى ما احتجت شحناً أو اشتراكاً أرجع بك للمتجر فوراً.',
+    links: [L.games, L.offers],
+    suggestions: ['كيفك؟', 'احكي لي نكتة', 'شو سويت اليوم؟'],
+  },
   {
     id: 'thanks',
     phrases: ['بارك الله فيك', 'يعطيك العافيه'],
@@ -400,10 +529,10 @@ function scoreEntries(question: string): Scored[] {
     .sort((a, b) => b.score - a.score);
 }
 
-function toAnswer(scored: Scored, extra?: Partial<AssistantAnswer>): AssistantAnswer {
+function toAnswer(scored: Scored, extra?: Partial<AssistantAnswer>, seed = 0): AssistantAnswer {
   const { entry, score } = scored;
   return {
-    text: entry.text,
+    text: entry.replies?.length ? entry.replies[Math.abs(seed) % entry.replies.length] : entry.text,
     links: entry.links,
     handoff: entry.handoff ?? false,
     topic: entry.id,
@@ -442,6 +571,11 @@ export function answerAssistant(question: string, history: AssistantTurn[] = [])
   if (!trimmed) return FALLBACK;
   if (looksSensitive(trimmed)) return SENSITIVE;
 
+  if (/(كم الساعه|شو الوقت|الوقت الان|ما هو اليوم|تاريخ اليوم|اي يوم اليوم)/.test(normalizeAssistantText(trimmed))) {
+    const now = new Date();
+    const when = new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(now);
+    return { text: `حسب ساعة جهازك الآن: ${when} 🕐 وأنا جاهز أخدمك في أي وقت.`, links: [L.games, L.support], handoff: false, topic: 'time', confidence: 0.95, suggestions: ['كيف أشحن لعبة؟', 'كيفك؟'] };
+  }
   const product = productSearchAnswer(trimmed);
   const scored = scoreEntries(trimmed);
   if (product && /(كم|سعر|ابحث|عندكم|موجود|اشتراك|باقه|باقات)/.test(normalizeAssistantText(trimmed))) {
@@ -481,6 +615,12 @@ export function answerAssistant(question: string, history: AssistantTurn[] = [])
   }
 
   if (!top || top.score < 1.6) return FALLBACK;
+  // Natural combined greeting: "السلام عليكم، كيفك؟" answers both parts.
+  const ids = scored.map((x) => x.entry.id);
+  if (ids.includes('greeting') && ids.includes('how-are-you')) {
+    const how = ENTRIES.find((e) => e.id === 'how-are-you')!;
+    return { text: `وعليكم السلام ورحمة الله وبركاته 👋 ${how.replies![Math.abs(history.length) % how.replies!.length]}`, links: how.links, handoff: false, topic: 'how-are-you', confidence: 0.95, suggestions: how.suggestions };
+  }
 
   // Multi-intent: two strong, distinct topics joined in one question
   // (e.g. "كيف أدفع وأتتبع طلبي؟") get both answers, deduplicated links.
@@ -489,8 +629,7 @@ export function answerAssistant(question: string, history: AssistantTurn[] = [])
     second &&
     second.score >= 4 &&
     second.score >= top.score * 0.55 &&
-    top.entry.id !== 'greeting' &&
-    second.entry.id !== 'greeting'
+    !(top.entry.id === 'greeting' && second.entry.id === 'greeting')
   ) {
     const links = [...top.entry.links];
     for (const link of second.entry.links) {
@@ -520,7 +659,7 @@ export function answerAssistant(question: string, history: AssistantTurn[] = [])
     };
   }
 
-  return toAnswer(top);
+  return toAnswer(top, undefined, history.length);
 }
 
 export const ASSISTANT_QUICK_QUESTIONS = [
@@ -602,7 +741,7 @@ const ALL_QUESTIONS = [
   'دفعت ولم يتغير وضع طلبي', 'أدخلت ID خاطئ، ماذا أفعل؟', 'نسيت كلمة المرور',
   'كيف أنشئ حساباً؟', 'هل توجد عروض وخصومات؟', 'كيف أستخدم الكوبون؟',
   'أريد استرداد المبلغ', 'كم يستغرق التنفيذ؟', 'ما هي محفظة النقاط؟',
-  'ماذا أكتب في إثبات التحويل؟', 'عندي مشكلة في طلب',
+  'ماذا أكتب في إثبات التحويل؟', 'عندي مشكلة في طلب', 'كيفك؟', 'السلام عليكم، كيفك؟', 'شو سويت اليوم؟', 'كيف الطقس؟', 'احكي لي نكتة', 'من أنت؟', 'شو تقدر تسوي؟',
 ];
 
 /** Typing autocomplete over known questions (FAQ-search pattern). */

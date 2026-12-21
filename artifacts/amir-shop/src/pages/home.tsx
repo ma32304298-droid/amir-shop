@@ -62,6 +62,7 @@ export default function Home() {
         <div className="relative isolate overflow-hidden rounded-[1.6rem] border border-[#c6a15b]/30 shadow-[0_30px_90px_rgba(0,0,0,.6),0_0_60px_rgba(124,92,255,.12)]">
           <img data-gsap="hero-art" src={asset('art/hero.svg')} alt="" aria-hidden="true" fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] sm:object-center" />
+          <div className="lux-grid absolute inset-0" aria-hidden="true" />
           <div className="hero-aurora" aria-hidden="true" />
           <div className="hero-sparkles" aria-hidden="true" />
           <div className="hero-holo-ring" aria-hidden="true" />
@@ -82,7 +83,7 @@ export default function Home() {
                 اختر قسمك من الأسفل، وسجّل دخولك لعرض الباقات والأسعار بالأوقية والطلب بدفع محلي سهل.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/games" className="inline-flex items-center justify-center gap-2 t-btn rounded-xl bg-gradient-to-r from-[#f0d48c] to-[#b78b43] px-9 py-4 text-sm font-black text-[#17130b] shadow-[0_14px_44px_rgba(198,161,91,.45)] transition hover:-translate-y-0.5 hover:brightness-110">
+                <Link href="/games" className="lux-shine inline-flex items-center justify-center gap-2 t-btn rounded-xl bg-gradient-to-r from-[#f0d48c] to-[#b78b43] px-9 py-4 text-sm font-black text-[#17130b] shadow-[0_14px_44px_rgba(198,161,91,.45)] transition hover:-translate-y-0.5 hover:brightness-110">
                   تسوّق الآن<ArrowLeft className="h-4 w-4" />
                 </Link>
                 <Link href="/offers" className="inline-flex items-center justify-center gap-2 t-btn rounded-xl border border-white/25 bg-black/45 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:border-[#d9b96e]/70">
@@ -103,6 +104,22 @@ export default function Home() {
         </div>
       </section>
 
+
+      {/* ===== Luxury marquee: trust strip, CSS only, no video ===== */}
+      <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="مزايا سريعة">
+        <div className="lux-marquee lux-beam relative rounded-2xl border border-[#c6a15b]/25 bg-gradient-to-l from-[#171126] via-[#0d0c10] to-[#221708] py-3" dir="ltr">
+          <div className="lux-marquee-track text-[11px] font-black text-[#e6ca83]">
+            {[0, 1].map((copy) => (
+              <span key={copy} className="flex shrink-0 items-center gap-10 pe-10" aria-hidden={copy === 1}>
+                {['شحن ألعاب 🎮', 'دفع محلي بالأوقية MRU', 'بنكيلي • مصرفي • السداد • Binance', 'اشتراكات بث وموسيقى وذكاء اصطناعي', 'تتبع واضح لكل طلب', 'دعم بشري ومساعد عربي فوري', 'عروض معتمدة بأسعار واضحة'].map((item) => (
+                  <span key={item} className="whitespace-nowrap" dir="rtl">{item} <span className="text-[#c6a15b]">✦</span></span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ===== Sections — each opens only when pressed ===== */}
       <section className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" aria-label="أقسام المتجر">
         <h2 className="text-2xl font-black text-[#f6efdf] sm:text-3xl">أقسام المتجر</h2>
@@ -112,7 +129,7 @@ export default function Home() {
             <article key={href} data-gsap="section-card"
               className={`t-card holo-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)] ${index === 0 ? 'min-[520px]:col-span-2 xl:col-span-1' : ''}`}>
               <div className="relative aspect-[16/10] overflow-hidden">
-                <img src={asset(image)} alt="" aria-hidden="true" loading="eager" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <img src={asset(image)} alt="" aria-hidden="true" loading="eager" decoding="async" className="lux-kenburns h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/94 via-black/45 to-transparent" />
                 <div className="holo-sheen" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 p-5">
