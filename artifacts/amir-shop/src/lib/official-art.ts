@@ -19,7 +19,7 @@ export const officialGameArtwork: Record<string, string> = {
 };
 
 /** Wide card artwork (first official Google Play screenshot) per app brand. */
-export const officialAppArtwork: Record<string, string> = {
+const officialAppArtwork: Record<string, string> = {
   netflix: 'official/netflix.webp',
   'shahid vip': 'official/shahid.webp',
   shahid: 'official/shahid.webp',

@@ -37,9 +37,9 @@
  * verified store facts below and hands off to a human when unsure.
  */
 
-export type AssistantLink = { href: string; label: string };
+type AssistantLink = { href: string; label: string };
 
-export type AssistantAnswer = {
+type AssistantAnswer = {
   text: string;
   links: AssistantLink[];
   handoff: boolean;
