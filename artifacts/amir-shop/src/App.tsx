@@ -25,6 +25,7 @@ const AdminPayments = lazy(() => import('@/pages/admin/payments'));
 const AdminPaymentAudit = lazy(() => import('@/pages/admin/payment-audit'));
 const AdminOps = lazy(() => import('@/pages/admin/ops'));
 const AdminCustomers = lazy(() => import('@/pages/admin/customers'));
+const AdminCoupons = lazy(() => import('@/pages/admin/coupons'));
 const AdminInventory = lazy(() => import('@/pages/admin/inventory'));
 const DigitalLibrary = lazy(() => import('@/pages/digital-library'));
 const WalletPage = lazy(() => import('@/pages/wallet'));
@@ -75,6 +76,7 @@ function MainRouter() {
         <Route path="/admin/payment-audit" component={AdminPaymentAudit} />
         <Route path="/admin/ops" component={AdminOps} />
         <Route path="/admin/customers" component={AdminCustomers} />
+        <Route path="/admin/coupons" component={AdminCoupons} />
         
         <Route component={NotFound} />
       </Switch>

@@ -780,6 +780,8 @@ export type Database = {
       calculate_package_price: { Args: { package_id: number }; Returns: number }
       mark_notification_read: { Args: { p_notification_id: number }; Returns: boolean }
       admin_fulfill_digital_code_order: { Args: { p_order_id: number }; Returns: Json }
+      admin_set_user_ban: { Args: { target_user_id: string; banned: boolean; reason?: string | null }; Returns: undefined }
+      admin_log_action: { Args: { action_name: string; target_table_name?: string | null; target_id_value?: string | null; details_text?: string | null }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

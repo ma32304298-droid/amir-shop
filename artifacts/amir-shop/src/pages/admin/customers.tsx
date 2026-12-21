@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { AdminLayout } from '@/components/admin-layout';
 import { supabase } from '@/lib/supabase';
-import { Search, RefreshCw, Users, ShoppingBag, Banknote, Phone, CalendarDays, ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react';
+import { Search, RefreshCw, Users, ShoppingBag, Banknote, Phone, CalendarDays, ChevronRight, ChevronLeft, AlertCircle, Ban, ShieldCheck } from 'lucide-react';
+import { confirmAdminPassword } from '@/lib/admin-audit';
+import { toast } from 'sonner';
 
 type OrderCustomerRow = {
   id: number;
@@ -17,6 +19,7 @@ type OrderCustomerRow = {
 
 type Customer = {
   key: string;
+  userId: string | null;
   identifier: string;
   whatsapp: string;
   orderCount: number;
@@ -36,6 +39,7 @@ export default function AdminCustomers() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [banned, setBanned] = useState<Record<string, boolean>>({});
 
   const loadCustomers = async () => {
     setLoading(true);
@@ -55,6 +59,13 @@ export default function AdminCustomers() {
         if (batch.length < batchSize) break;
       }
       setRows(collected);
+      const userIds = Array.from(new Set(collected.map((r) => r.user_id).filter(Boolean)));
+      if (userIds.length) {
+        const { data: profiles } = await supabase.from('profiles').select('user_id,is_banned').in('user_id', userIds);
+        const map: Record<string, boolean> = {};
+        (profiles || []).forEach((pr: { user_id: string; is_banned: boolean | null }) => { map[pr.user_id] = Boolean(pr.is_banned); });
+        setBanned(map);
+      }
     } catch (cause) {
       console.error('Customer workspace load failed:', cause);
       setError('تعذر تحميل بيانات العملاء. تحقق من صلاحيات المشرف والاتصال ثم أعد المحاولة.');
@@ -82,6 +93,7 @@ export default function AdminCustomers() {
       } else {
         grouped.set(key, {
           key,
+          userId: row.user_id || null,
           identifier: identifier || 'غير مسجل',
           whatsapp,
           orderCount: 1,
@@ -104,6 +116,25 @@ export default function AdminCustomers() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const completedRevenue = customers.reduce((sum, customer) => sum + customer.completedSpendMRU, 0);
+
+  const toggleBan = async (customer: Customer) => {
+    if (!customer.userId) return;
+    const isBanned = Boolean(banned[customer.userId]);
+    let reason: string | null = null;
+    if (!isBanned) {
+      reason = window.prompt('سبب حظر هذا العميل (يُسجل في التدقيق):');
+      if (reason === null) return;
+    }
+    const password = window.prompt(`${isBanned ? 'إلغاء حظر' : 'حظر'} العميل. أدخل كلمة مرور المشرف للتأكيد:`);
+    if (!password) return;
+    if (!(await confirmAdminPassword(password))) { toast.error('كلمة المرور غير صحيحة. لم يتغير شيء.'); return; }
+    const { error: rpcError } = await supabase.rpc('admin_set_user_ban', {
+      target_user_id: customer.userId, banned: !isBanned, reason,
+    });
+    if (rpcError) { toast.error('تعذر تنفيذ الإجراء. تحقق من الصلاحية.'); return; }
+    setBanned((prev) => ({ ...prev, [customer.userId as string]: !isBanned }));
+    toast.success(isBanned ? 'أُلغي حظر العميل.' : 'حُظر العميل وسُجل في التدقيق.');
+  };
 
   return (
     <AdminLayout>
@@ -136,7 +167,7 @@ export default function AdminCustomers() {
           {loading ? <div className="space-y-3 p-5">{[1,2,3,4].map(item => <div key={item} className="h-16 animate-pulse rounded-xl bg-white/[0.04]" />)}</div> : visible.length === 0 ? <div className="p-12 text-center text-sm text-[#a99b7e]">{rows.length ? 'لا توجد نتائج مطابقة للبحث.' : 'لا توجد طلبات بعد، وسيظهر العملاء هنا عند وصول أول طلب.'}</div> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-right text-sm">
-                <thead className="bg-white/[0.03] text-xs text-[#95886e]"><tr><th className="px-5 py-4">العميل / المعرّف</th><th className="px-5 py-4">واتساب</th><th className="px-5 py-4">الطلبات</th><th className="px-5 py-4">مكتملة</th><th className="px-5 py-4">إنفاق مكتمل (MRU)</th><th className="px-5 py-4">آخر طلب</th></tr></thead>
+                <thead className="bg-white/[0.03] text-xs text-[#95886e]"><tr><th className="px-5 py-4">العميل / المعرّف</th><th className="px-5 py-4">واتساب</th><th className="px-5 py-4">الطلبات</th><th className="px-5 py-4">مكتملة</th><th className="px-5 py-4">إنفاق مكتمل (MRU)</th><th className="px-5 py-4">آخر طلب</th><th className="px-5 py-4">الحالة / إجراء</th></tr></thead>
                 <tbody className="divide-y divide-white/[0.06]">
                   {visible.map(customer => <tr key={customer.key} className="transition hover:bg-white/[0.025]">
                     <td className="px-5 py-4 font-mono text-white">{customer.identifier}</td>
@@ -145,6 +176,13 @@ export default function AdminCustomers() {
                     <td className="px-5 py-4 text-emerald-300">{customer.completedCount}</td>
                     <td className="px-5 py-4 font-semibold text-white">{formatMoney(customer.completedSpendMRU)}</td>
                     <td className="px-5 py-4 text-[#a99b7e]"><span className="inline-flex items-center gap-2 whitespace-nowrap"><CalendarDays className="h-3.5 w-3.5" />{formatDate(customer.lastOrderAt)}</span></td>
+                    <td className="px-5 py-4">{customer.userId ? (
+                      <button onClick={() => void toggleBan(customer)} className={banned[customer.userId]
+                        ? 'inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/10'
+                        : 'inline-flex items-center gap-1.5 rounded-lg border border-red-500/25 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/10'}>
+                        {banned[customer.userId] ? <><ShieldCheck className="h-3.5 w-3.5" />محظور — إلغاء الحظر</> : <><Ban className="h-3.5 w-3.5" />حظر</>}
+                      </button>
+                    ) : <span className="text-xs text-[#756b57]">غير مسجل</span>}</td>
                   </tr>)}
                 </tbody>
               </table>
@@ -160,7 +198,7 @@ export default function AdminCustomers() {
             </div>
           </div>
         </section>
-        <p className="text-xs leading-6 text-[#95886e]">ملاحظة: هذه شاشة تشغيلية لأحدث 5,000 طلب كحد أقصى، وتجمع الطلبات حسب حساب العميل. لا تعرض بيانات دفع حساسة، ولا تنشئ خصومات أو أرصدة، ولا تغيّر حالة الطلب أو بيانات العميل.</p>
+        <p className="text-xs leading-6 text-[#95886e]">ملاحظة: هذه شاشة تشغيلية لأحدث 5,000 طلب كحد أقصى، وتجمع الطلبات حسب حساب العميل. لا تعرض بيانات دفع حساسة. الحظر وإلغاؤه يتطلبان إعادة تأكيد كلمة المرور ويُسجلان في سجل التدقيق، ولا يمكن حظر المشرفين.</p>
       </div>
     </AdminLayout>
   );

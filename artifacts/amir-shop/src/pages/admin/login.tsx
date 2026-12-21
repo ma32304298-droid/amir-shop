@@ -14,15 +14,31 @@ export default function AdminLogin() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Client-side throttle on top of Supabase Auth rate limits:
+    // 5 failures lock this browser's admin form for 5 minutes.
+    const lockUntil = Number(localStorage.getItem('admin-login-lock') || 0);
+    if (Date.now() < lockUntil) {
+      toast.error('محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.');
+      return;
+    }
     setBusy(true);
     try {
-      if (await login(email, password)) setLocation('/admin/dashboard');
-      else {
-        toast.error('Login failed. Check your credentials and admin permissions.');
+      if (await login(email, password)) {
+        localStorage.removeItem('admin-login-fails');
+        localStorage.removeItem('admin-login-lock');
+        setLocation('/admin/dashboard');
+      } else {
+        const fails = Number(localStorage.getItem('admin-login-fails') || 0) + 1;
+        localStorage.setItem('admin-login-fails', String(fails));
+        if (fails >= 5) {
+          localStorage.setItem('admin-login-lock', String(Date.now() + 5 * 60 * 1000));
+          localStorage.removeItem('admin-login-fails');
+        }
+        toast.error('فشل تسجيل الدخول. تحقق من البيانات وصلاحية المشرف.');
         setPassword('');
       }
     } catch {
-      toast.error('Unable to sign in. Please try again.');
+      toast.error('تعذر تسجيل الدخول. حاول مجدداً.');
     } finally {
       setBusy(false);
     }
@@ -49,14 +65,14 @@ export default function AdminLogin() {
             <span className="relative block mt-2">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)}
-                placeholder="Your password" className="w-full bg-background border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-primary" />
+                placeholder="كلمة مرور المشرف" className="w-full bg-background border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-primary" />
             </span>
           </label>
           <button type="submit" disabled={busy} className="w-full py-3 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] text-[#17130b] font-black transition-all hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-2">
-            {busy && <Loader2 className="w-4 h-4 animate-spin" />}Sign in
+            {busy && <Loader2 className="w-4 h-4 animate-spin" />}دخول الإدارة
           </button>
         </form>
-        <Link href="/admin/bootstrap" className="block text-center mt-4 text-sm text-[#d7b86f] hover:underline">إعداد المشرف الأول (للمالك فقط)</Link>
+        <p className="mt-4 text-center text-xs leading-6 text-[#9b8e75]">جلسة الإدارة تُغلق تلقائياً بعد 30 دقيقة دون نشاط. فعّل التحقق بخطوتين لحساب المشرف من إعدادات Supabase/Google لحماية أقوى.</p>
         <Link href="/account" className="block text-center mt-3 text-xs text-muted-foreground hover:text-[#f4ead6]">استعادة كلمة المرور أو العودة للحساب</Link>
       </motion.div>
     </div>

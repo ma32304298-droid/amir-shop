@@ -25,7 +25,24 @@ export function useAdminAuth() {
       }
     };
     verify();
-    return () => { alive = false; };
+    // Idle timeout: an unattended admin session signs itself out.
+    const IDLE_MS = 30 * 60 * 1000;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+    const armIdle = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(async () => {
+        await supabase.auth.signOut();
+        if (alive) setLocation('/admin');
+      }, IDLE_MS);
+    };
+    const events = ['pointerdown', 'keydown', 'touchstart'] as const;
+    events.forEach((e) => window.addEventListener(e, armIdle, { passive: true }));
+    armIdle();
+    return () => {
+      alive = false;
+      if (idleTimer) clearTimeout(idleTimer);
+      events.forEach((e) => window.removeEventListener(e, armIdle));
+    };
   }, [setLocation]);
 
   const login = async (email: string, password: string) => {
