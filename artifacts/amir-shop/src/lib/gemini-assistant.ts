@@ -18,11 +18,22 @@ const LOCAL_TOPICS = new Set([
   'refund', 'sections', 'clarify', 'handoff',
 ]);
 
+/** General knowledge questions: interrogative/explain phrasing, non-store. */
+const GENERAL_QUESTION =
+  /^(من|ما|ماذا|متى|أين|اين|لماذا|كيف|كم|هل|اشرح|عرّف|عرف|حدثني عن|أخبرني عن|اخبرني عن)(?=\s|$)/;
+/** Greetings/laughter/short chat stay local even if phrased as a question. */
+const CHAT_ONLY = /^(مرحبا|سلام|السلام|هلا|أهلا|اهلا|صباح|مساء|كيفك|كيف حالك|شخبارك|هه+|😂|🤣)/;
+
 export function shouldAskGemini(topic: string, confidence: number, question: string): boolean {
+  const q = question.trim();
+  if (!q || q.length > 500) return false;
   if (LOCAL_TOPICS.has(topic)) return false;
+  if (SENSITIVE.test(q)) return false;
+  if (CHAT_ONLY.test(q)) return false;
+  // Explicit general question goes to Gemini before the chat fallback,
+  // regardless of local chat confidence.
+  if (GENERAL_QUESTION.test(q)) return true;
   if (confidence >= 0.75) return false;
-  if (!question.trim() || question.length > 500) return false;
-  if (SENSITIVE.test(question)) return false;
   return true;
 }
 

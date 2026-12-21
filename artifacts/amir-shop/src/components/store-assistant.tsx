@@ -400,7 +400,7 @@ export function StoreAssistant() {
             </button>
             <p className="mt-2 flex items-center gap-1 text-[9px] font-semibold text-[#8d7f63]">
               <Lock className="h-3 w-3" />
-              يعمل داخل متصفحك: لا يُرسل كلامك لأي جهة، ولا تشارك كلمة مرور أو رمز تحقق.
+              أسئلة المتجر تبقى عندنا، والأسئلة العامة قد تُرسل إلى Google Gemini. لا تشارك كلمة مرور أو رمز تحقق أو بيانات دفع.
             </p>
           </form>
         </section>

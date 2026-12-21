@@ -45,27 +45,37 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: false, reason: 'sensitive' });
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
-  try {
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: [{ role: 'user', parts: [{ text: question }] }],
-          generationConfig: { maxOutputTokens: 400, temperature: 0.4 },
-        }),
-        signal: AbortSignal.timeout(12_000),
-      },
-    );
-    if (!upstream.ok) return res.status(200).json({ ok: false, reason: `upstream-${upstream.status}` });
-    const data = await upstream.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('').trim();
-    if (!text) return res.status(200).json({ ok: false, reason: 'empty' });
-    return res.status(200).json({ ok: true, text: text.slice(0, 1500) });
-  } catch {
-    return res.status(200).json({ ok: false, reason: 'error' });
+  // Model fallback chain: free-tier availability varies per key/project.
+  const models = [...new Set([
+    process.env.GEMINI_MODEL,
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash-lite',
+    'gemini-flash-latest',
+  ].filter(Boolean))];
+  let lastReason = 'error';
+  for (const model of models) {
+    try {
+      const upstream = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: 'user', parts: [{ text: question }] }],
+            generationConfig: { maxOutputTokens: 400, temperature: 0.4 },
+          }),
+          signal: AbortSignal.timeout(12_000),
+        },
+      );
+      if (!upstream.ok) { lastReason = `upstream-${upstream.status}`; continue; }
+      const data = await upstream.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('').trim();
+      if (!text) { lastReason = 'empty'; continue; }
+      return res.status(200).json({ ok: true, text: text.slice(0, 1500), model });
+    } catch {
+      lastReason = 'error';
+    }
   }
+  return res.status(200).json({ ok: false, reason: lastReason });
 }

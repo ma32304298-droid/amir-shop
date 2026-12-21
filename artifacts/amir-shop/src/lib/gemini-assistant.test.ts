@@ -19,6 +19,19 @@ describe('shouldAskGemini', () => {
     expect(shouldAskGemini('chat', 0.5, 'احكي لي معلومة غريبة')).toBe(true);
   });
 
+  it('routes explicit general questions to Gemini before chat fallback', () => {
+    expect(shouldAskGemini('chat', 0.5, 'من هو رئيس موريتانيا')).toBe(true);
+    expect(shouldAskGemini('chat', 0.9, 'من هو رئيس موريتانيا؟')).toBe(true);
+    expect(shouldAskGemini('unknown', 0.2, 'اشرح لي الجاذبية ببساطة')).toBe(true);
+    expect(shouldAskGemini('unknown', 0.2, 'متى استقلت موريتانيا؟')).toBe(true);
+  });
+
+  it('keeps greetings, store prices and sensitive input local', () => {
+    expect(shouldAskGemini('chat', 0.5, 'مرحبا كيفك')).toBe(false);
+    expect(shouldAskGemini('price', 0.9, 'كم سعر باقة ببجي؟')).toBe(false);
+    expect(shouldAskGemini('unknown', 0.2, 'ما كلمة المرور الخاصة بي؟')).toBe(false);
+  });
+
   it('skips confident local answers and overlong input', () => {
     expect(shouldAskGemini('chat', 0.9, 'مرحبا')).toBe(false);
     expect(shouldAskGemini('unknown', 0.2, 'س'.repeat(501))).toBe(false);
