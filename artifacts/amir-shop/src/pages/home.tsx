@@ -10,26 +10,26 @@ import {
 import { AutoTopupBanner } from '@/pages/storefront-extra';
 import { storeConfig } from '@/lib/store-config';
 import { initHomeMotion } from '@/lib/motion-fx';
+import { officialGameArtwork, officialAppIcons } from '@/lib/official-art';
 
 type Game = Database['public']['Tables']['games']['Row'];
 
-const gameArtwork: Record<string, string> = {
-  'pubg mobile': 'art/pubg.svg',
-  'free fire': 'art/freefire.svg',
-  efootball: 'art/football.svg',
-  'fc mobile': 'art/football.svg',
-  'ea fc mobile': 'art/football.svg',
-};
+const gameArtwork = officialGameArtwork;
 const gameBadges: Record<string, string> = {
   'pubg mobile': 'الأكثر مبيعاً', 'free fire': 'جديد', efootball: 'خصم', 'fc mobile': 'الأكثر مبيعاً', 'ea fc mobile': 'الأكثر مبيعاً',
 };
 
 /** Shown only when the catalog is still empty: names/artwork, no prices, marked coming soon. */
 const showcaseGames = [
-  { name: 'PUBG Mobile', ar: 'ببجي موبايل', image: 'art/pubg.svg', badge: 'الأكثر مبيعاً', pos: 'object-[25%_center]' },
-  { name: 'Free Fire', ar: 'فري فاير', image: 'art/freefire.svg', badge: 'جديد', pos: 'object-center' },
-  { name: 'eFootball', ar: 'إي فوتبول', image: 'art/football.svg', badge: 'خصم', pos: 'object-[30%_center]' },
-  { name: 'FC Mobile', ar: 'إف سي موبايل', image: 'art/football.svg', badge: 'الأكثر مبيعاً', pos: 'object-[70%_center]' },
+  { name: 'PUBG Mobile', ar: 'ببجي موبايل', image: 'official/pubg-mobile.webp', badge: 'الأكثر مبيعاً', pos: 'object-center' },
+  { name: 'Free Fire', ar: 'فري فاير', image: 'official/free-fire.webp', badge: 'جديد', pos: 'object-center' },
+  { name: 'eFootball', ar: 'إي فوتبول', image: 'official/efootball.webp', badge: 'قريباً', pos: 'object-center' },
+  { name: 'FC Mobile', ar: 'إف سي موبايل', image: 'official/fc-mobile.webp', badge: 'الأكثر مبيعاً', pos: 'object-center' },
+  { name: 'Mobile Legends', ar: 'موبايل ليجندز', image: 'official/mobile-legends.webp', badge: 'قريباً', pos: 'object-center' },
+  { name: 'Roblox', ar: 'روبلوكس', image: 'official/roblox.webp', badge: 'قريباً', pos: 'object-[center_30%]' },
+  { name: 'Clash of Clans', ar: 'كلاش أوف كلانس', image: 'official/clash-of-clans.webp', badge: 'قريباً', pos: 'object-center' },
+  { name: 'Clash Royale', ar: 'كلاش رويال', image: 'official/clash-royale.webp', badge: 'قريباً', pos: 'object-[center_25%]' },
+  { name: 'Brawl Stars', ar: 'براول ستارز', image: 'official/brawl-stars.webp', badge: 'قريباً', pos: 'object-center' },
 ];
 
 const subscriptions = [
@@ -241,7 +241,10 @@ export default function Home() {
             <motion.article key={name} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * .04 }}
               className={`t-card group relative overflow-hidden rounded-3xl border ${ring} bg-gradient-to-br ${accent} p-6 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1`}>
               <div className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full bg-white/[.07] blur-2xl" aria-hidden="true" />
-              <p className={`text-2xl font-black tracking-wide ${markClass}`} dir="ltr">{mark}</p>
+              <div className="flex items-center gap-3">
+                <img src={asset(officialAppIcons[name.toLowerCase()] || 'catalog/app-subscriptions.svg')} alt={name} loading="lazy" decoding="async" className="h-12 w-12 rounded-2xl border border-white/15 object-cover shadow-lg" />
+                <p className={`text-2xl font-black tracking-wide ${markClass}`} dir="ltr">{mark}</p>
+              </div>
               <h3 className="mt-4 text-lg font-black text-white">{ar}</h3>
               <p className="mt-2 min-h-10 text-xs leading-6 text-white/65">{desc}</p>
               <Link href="/apps" className={`mt-5 flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-black transition ${btn}`}>

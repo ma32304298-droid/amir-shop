@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'wouter';
 import {
-  ArrowLeft, BadgePercent, Bot, Clapperboard, Clock3, Headphones, Mail,
-  MessageCircle, Music2, PackageSearch, Send, Sparkles, Zap,
+  ArrowLeft, BadgePercent, Clock3, Headphones, Mail,
+  MessageCircle, PackageSearch, Send, Sparkles, Zap,
 } from 'lucide-react';
 import { storeConfig, supportChannels } from '@/lib/store-config';
 
@@ -22,10 +22,10 @@ function PageShell({ eyebrow, title, subtitle, children }: {
 }
 
 const subscriptionCards = [
-  { name: 'Netflix', ar: 'نتفليكس', desc: 'اشتراكات مشاهدة بجودة عالية', icon: Clapperboard, category: 'app_subscription', accent: 'from-[#3a0d12] to-[#160608]', ring: 'border-red-500/25' },
-  { name: 'Shahid VIP', ar: 'شاهد VIP', desc: 'أفلام ومسلسلات عربية وعالمية', icon: Clapperboard, category: 'app_subscription', accent: 'from-[#241243] to-[#0d0722]', ring: 'border-violet-500/30' },
-  { name: 'AI Subscriptions', ar: 'اشتراكات الذكاء الاصطناعي', desc: 'أدوات إنتاجية واشتراكات معتمدة', icon: Bot, category: 'ai_subscription', accent: 'from-[#0d2b33] to-[#061418]', ring: 'border-cyan-500/25' },
-  { name: 'Spotify', ar: 'سبوتيفاي', desc: 'موسيقى وبودكاست بلا إعلانات', icon: Music2, category: 'app_subscription', accent: 'from-[#0c2b18] to-[#05140b]', ring: 'border-emerald-500/25' },
+  { name: 'Netflix', image: 'official/netflix-icon.webp', ar: 'نتفليكس', desc: 'اشتراكات مشاهدة بجودة عالية', category: 'app_subscription', accent: 'from-[#3a0d12] to-[#160608]', ring: 'border-red-500/25' },
+  { name: 'Shahid VIP', image: 'official/shahid-icon.webp', ar: 'شاهد VIP', desc: 'أفلام ومسلسلات عربية وعالمية', category: 'app_subscription', accent: 'from-[#241243] to-[#0d0722]', ring: 'border-violet-500/30' },
+  { name: 'AI Subscriptions', image: 'official/chatgpt-icon.webp', ar: 'اشتراكات الذكاء الاصطناعي', desc: 'أدوات إنتاجية واشتراكات معتمدة', category: 'ai_subscription', accent: 'from-[#0d2b33] to-[#061418]', ring: 'border-cyan-500/25' },
+  { name: 'Spotify', image: 'official/spotify-icon.webp', ar: 'سبوتيفاي', desc: 'موسيقى وبودكاست بلا إعلانات', category: 'app_subscription', accent: 'from-[#0c2b18] to-[#05140b]', ring: 'border-emerald-500/25' },
 ];
 
 export function AppsPage() {
@@ -33,9 +33,9 @@ export function AppsPage() {
     <PageShell eyebrow="APPS & SUBSCRIPTIONS" title="التطبيقات والاشتراكات"
       subtitle="اشتراكات التطبيقات والخدمات الرقمية. تظهر الباقات والأسعار هنا بعد اعتمادها من مصادرها الرسمية وتسعيرها بالأوقية الجديدة.">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {subscriptionCards.map(({ name, ar, desc, icon: Icon, category, accent, ring }) => (
+        {subscriptionCards.map(({ name, ar, desc, image, category, accent, ring }) => (
           <article key={name} className={`group overflow-hidden rounded-3xl border ${ring} bg-gradient-to-br ${accent} p-6 shadow-[0_18px_45px_rgba(0,0,0,.35)] transition hover:-translate-y-1`}>
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[.06] text-[#e9d9ae]"><Icon className="h-6 w-6" /></span>
+            <img src={`${import.meta.env.BASE_URL}${image}`} alt={name} loading="lazy" decoding="async" className="h-14 w-14 rounded-2xl border border-white/15 object-cover shadow-lg" />
             <h2 className="mt-5 text-lg font-black text-white">{ar}</h2>
             <p className="mt-1 text-xs font-semibold tracking-wide text-white/50" dir="ltr">{name}</p>
             <p className="mt-3 min-h-10 text-xs leading-6 text-white/65">{desc}</p>

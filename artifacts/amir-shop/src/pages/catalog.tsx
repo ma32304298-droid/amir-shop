@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/lib/database.types';
 import { ArrowLeft, Search, Loader2, PackageOpen, ShieldCheck } from 'lucide-react';
+import { officialArtworkFor } from '@/lib/official-art';
 
 type Product = Database['public']['Tables']['catalog_products']['Row'];
 
@@ -152,7 +153,7 @@ export default function CatalogPage() {
           {filtered.map(product => (
             <article key={product.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#11111b] shadow-xl">
               <div className="relative aspect-[16/9] overflow-hidden bg-black/20">
-                <img src={safeImage(product.image_url, categoryArtwork[product.category] || 'catalog/app-subscriptions.svg')} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={safeImage(product.image_url, officialArtworkFor(product.brand || product.name) || categoryArtwork[product.category] || 'catalog/app-subscriptions.svg')} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[11px] text-white">{categoryLabels[product.category] || product.category}</span>
               </div>
               <div className="p-5">

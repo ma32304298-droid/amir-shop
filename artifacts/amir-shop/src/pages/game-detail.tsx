@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { Database } from '@/lib/database.types';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronRight, Zap } from 'lucide-react';
+import { officialArtworkFor } from '@/lib/official-art';
 
 type Game = Database['public']['Tables']['games']['Row'];
 type Package = Database['public']['Tables']['packages']['Row'];
@@ -94,11 +95,11 @@ export default function GameDetail() {
             className="rounded-2xl border border-white/10 bg-card overflow-hidden shadow-2xl sticky top-24"
           >
             <div className="aspect-[4/3] w-full relative">
-              {game.image ? (
-                <img src={game.image.startsWith('http') ? game.image : `${import.meta.env.BASE_URL}${(game.image.startsWith('/') ? game.image.slice(1) : game.image)}`} alt={game.name} loading="lazy" decoding="async" className="w-full h-full object-cover" onError={e => { e.currentTarget.src = `${import.meta.env.BASE_URL}catalog/game-memberships.svg`; }} />
+              {(() => { const art = game.image || officialArtworkFor(game.name); return art ? (
+                <img src={art.startsWith('http') ? art : `${import.meta.env.BASE_URL}${(art.startsWith('/') ? art.slice(1) : art)}`} alt={game.name} loading="lazy" decoding="async" className="w-full h-full object-cover" onError={e => { e.currentTarget.src = `${import.meta.env.BASE_URL}catalog/game-memberships.svg`; }} />
               ) : (
                 <div className="w-full h-full bg-muted" />
-              )}
+              ); })()}
               <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-90" />
               <h1 className="absolute bottom-4 left-6 right-6 text-3xl font-bold text-white text-glow drop-shadow-xl z-10">
                 {game.name}
