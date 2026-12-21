@@ -138,7 +138,7 @@ export default function GameDetail() {
                     
                     <div className="relative z-10">
                       <div className="font-bold text-xl text-white mb-1 group-hover:text-primary transition-colors">
-                        {pkg.amount} {pkg.name}
+                        {pkg.name.startsWith(pkg.amount) ? pkg.name : `${pkg.amount} ${pkg.name}`}
                       </div>
                       {pkg.description && (
                         <div className="text-sm text-muted-foreground mt-1">{pkg.description}</div>
