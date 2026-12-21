@@ -165,10 +165,10 @@ export default function CatalogPage() {
         <>
           <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5" aria-label="أقسام ومنتجات المتجر">
             {guestBrands.map(brand => (
-              <article key={brand.name} className="overflow-hidden rounded-2xl border border-white/10 bg-[#11111b] shadow-xl">
+              <article key={brand.name} className="holo-card relative overflow-hidden rounded-2xl border border-white/10 bg-[#11111b] shadow-xl">
                 <div className="relative aspect-[16/10] overflow-hidden bg-black/20">
                   <img src={asset(brand.image)} alt={brand.name} loading="eager" decoding="async" className="h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                  <div className="holo-foil" aria-hidden="true" /><div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
                   <h2 className="absolute inset-x-0 bottom-0 p-3 text-sm font-black text-white">{brand.ar} <span className="text-[10px] font-semibold text-white/55" dir="ltr">{brand.name}</span></h2>
                 </div>
               </article>

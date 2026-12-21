@@ -105,14 +105,26 @@ export default function Home() {
       </section>
 
 
-      {/* ===== Luxury marquee: trust strip, CSS only, no video ===== */}
-      <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="مزايا سريعة">
-        <div className="lux-marquee lux-beam relative rounded-2xl border border-[#c6a15b]/25 bg-gradient-to-l from-[#171126] via-[#0d0c10] to-[#221708] py-3" dir="ltr">
-          <div className="lux-marquee-track text-[11px] font-black text-[#e6ca83]">
+      {/* ===== Clickable offers/sections marquee: real content, no invented prices ===== */}
+      <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="عروض وأقسام سريعة">
+        <div className="lux-marquee lux-beam relative rounded-2xl border border-[#c6a15b]/30 bg-gradient-to-l from-[#1a1230] via-[#0d0c10] to-[#2a1c08] py-3.5" dir="ltr">
+          <div className="lux-marquee-track">
             {[0, 1].map((copy) => (
-              <span key={copy} className="flex shrink-0 items-center gap-10 pe-10" aria-hidden={copy === 1}>
-                {['شحن ألعاب 🎮', 'دفع محلي بالأوقية MRU', 'بنكيلي • مصرفي • السداد • Binance', 'اشتراكات بث وموسيقى وذكاء اصطناعي', 'تتبع واضح لكل طلب', 'دعم بشري ومساعد عربي فوري', 'عروض معتمدة بأسعار واضحة'].map((item) => (
-                  <span key={item} className="whitespace-nowrap" dir="rtl">{item} <span className="text-[#c6a15b]">✦</span></span>
+              <span key={copy} className="flex shrink-0 items-center gap-3 pe-3" aria-hidden={copy === 1}>
+                {[
+                  { href: '/games', label: '🎮 شحن الألعاب — ببجي وفري فاير وإي فوتبول' },
+                  { href: '/offers', label: '🏷️ قسم العروض المعتمدة' },
+                  { href: '/apps', label: '📱 اشتراكات بث وموسيقى وذكاء اصطناعي' },
+                  { href: '/wallet', label: '👛 محفظتك الرقمية بالأوقية' },
+                  { href: '/track', label: '📦 تتبع طلبك برقمه' },
+                  { href: '/support', label: '💬 دعم بشري ومساعد عربي فوري' },
+                  { href: '/games', label: '💳 دفع محلي: بنكيلي • مصرفي • السداد • Binance' },
+                  { href: '/account', label: '⭐ الأسعار بالأوقية MRU تظهر للمسجلين' },
+                ].map((item) => (
+                  <Link key={item.label} href={item.href} tabIndex={copy === 1 ? -1 : undefined} dir="rtl"
+                    className="lux-chip whitespace-nowrap rounded-full border border-[#c6a15b]/35 bg-black/45 px-4 py-2 text-xs font-black text-[#f0d48c]">
+                    {item.label} <span className="text-[#c6a15b]">✦</span>
+                  </Link>
                 ))}
               </span>
             ))}
@@ -131,6 +143,7 @@ export default function Home() {
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img src={asset(image)} alt="" aria-hidden="true" loading="eager" decoding="async" className="lux-kenburns h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/94 via-black/45 to-transparent" />
+                <div className="holo-foil" aria-hidden="true" />
                 <div className="holo-sheen" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 p-5">
                   <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#c6a15b]/35 bg-black/55 text-[#e6ca83] backdrop-blur"><Icon className="h-5 w-5" /></span>
@@ -143,6 +156,24 @@ export default function Home() {
                 </div>
               </div>
             </article>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== How ordering works ===== */}
+      <section className="mx-auto max-w-[1400px] px-4 pb-10 sm:px-6" aria-label="كيف تطلب">
+        <h2 className="text-xl font-black text-[#f6efdf] sm:text-2xl">كيف تطلب؟ ثلاث خطوات</h2>
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { n: '١', t: 'اختر قسمك وباقتك', d: 'افتح قسم الألعاب أو التطبيقات، سجّل دخولك، واختر الباقة بسعرها بالأوقية.' },
+            { n: '٢', t: 'ادفع محلياً وارفع الإثبات', d: 'بنكيلي أو مصرفي أو السداد أو Binance، وارفع صورة إثبات التحويل في طلبك.' },
+            { n: '٣', t: 'تابع واستلم', d: 'نتحقق من الدفع وننفّذ الشحن، وتابع حالة طلبك خطوة بخطوة من صفحة التتبع.' },
+          ].map((step) => (
+            <div key={step.n} className="holo-card relative overflow-hidden rounded-3xl border border-[#c6a15b]/20 bg-gradient-to-br from-[#14101f] to-[#0d0c10] p-5">
+              <span className="step-num text-4xl font-black">{step.n}</span>
+              <h3 className="mt-2 text-sm font-black text-white">{step.t}</h3>
+              <p className="mt-1 text-[11px] leading-6 text-[#a99b7e]">{step.d}</p>
+            </div>
           ))}
         </div>
       </section>

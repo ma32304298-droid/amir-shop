@@ -91,11 +91,11 @@ export default function GamesPage() {
             const imageSrc = art.startsWith('http') ? art : asset(art);
             return (
               <motion.article key={game.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }}
-                className="t-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60">
+                className="t-card holo-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60">
                 <div className="relative aspect-[4/3.6] overflow-hidden sm:aspect-[4/3.2]">
-                  <img src={imageSrc} alt={game.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                  <img src={imageSrc} alt={game.name} loading="lazy" decoding="async" className="lux-kenburns h-full w-full object-cover transition duration-700 group-hover:scale-105"
                     onError={event => { event.currentTarget.src = asset('catalog/game-memberships.svg'); }} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-transparent" />
+                  <div className="holo-foil" aria-hidden="true" /><div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-4">
                     <h2 className="text-base font-black text-white drop-shadow" dir="auto">{game.name}</h2>
                     <Link href={`/games/${game.id}`} aria-label={`فتح قسم ${game.name}`}
@@ -109,10 +109,10 @@ export default function GamesPage() {
           })}
           {games.length === 0 && showcase.map((game, index) => (
             <motion.article key={game.name} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }}
-              className="t-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)]">
+              className="t-card holo-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)]">
               <div className="relative aspect-[4/3.6] overflow-hidden sm:aspect-[4/3.2]">
-                <img src={asset(game.image)} alt={game.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-transparent" />
+                <img src={asset(game.image)} alt={game.name} loading="lazy" decoding="async" className="lux-kenburns h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <div className="holo-foil" aria-hidden="true" /><div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-transparent" />
                 <span className="absolute end-3 top-3 rounded-full bg-gradient-to-r from-[#f0d48c] to-[#b78b43] px-2.5 py-1 text-[9px] font-black text-[#17130b] shadow-lg">{game.badge}</span>
                 <div className="absolute inset-x-0 bottom-0 p-4">
                   <h2 className="text-base font-black text-white drop-shadow">{game.ar} <span className="text-[11px] font-semibold text-white/55" dir="ltr">{game.name}</span></h2>

@@ -377,3 +377,25 @@
   .lux-marquee-track, .lux-beam::before, .lux-kenburns { animation: none; }
   .lux-shine::after { transition: none; }
 }
+
+/* ===== Luxury layer 3: visible clickable marquee + holo foil imagery =====
+   Marquee direction fixed: track starts on-screen and moves -50% (the old
+   +50% pushed content off-canvas, leaving an empty strip on phones). */
+.lux-marquee-track { animation: lux-marquee-fix 36s linear infinite; }
+@keyframes lux-marquee-fix { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.lux-marquee:active .lux-marquee-track, .lux-marquee:focus-within .lux-marquee-track { animation-play-state: paused; }
+.lux-chip { transition: transform .25s ease, border-color .25s ease, background .25s ease; }
+.lux-chip:hover { transform: translateY(-2px); border-color: rgba(230,202,131,.75); background: rgba(198,161,91,.16); }
+/* Holographic foil over official artwork: rainbow sheen drifting slowly,
+   pointer glare via --glare-x/y, gentle float. Opacity/transform only. */
+.holo-foil { position: absolute; inset: 0; pointer-events: none; z-index: 1; mix-blend-mode: screen; opacity: .5;
+  background: linear-gradient(115deg, transparent 30%, rgba(94,234,212,.20) 42%, rgba(167,139,250,.24) 50%, rgba(246,226,168,.22) 58%, transparent 70%);
+  background-size: 240% 240%; animation: holo-foil-drift 7s ease-in-out infinite alternate; }
+@keyframes holo-foil-drift { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+.holo-float { animation: holo-float 6s ease-in-out infinite alternate; will-change: transform; }
+@keyframes holo-float { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+.step-num { background: linear-gradient(135deg,#f6e2a8,#b78b43); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .lux-marquee-track, .holo-foil, .holo-float { animation: none; }
+  .lux-chip { transition: none; }
+}

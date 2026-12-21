@@ -377,6 +377,26 @@ const ENTRIES: Entry[] = [
     links: [L.games, L.offers],
     suggestions: ['كيفك؟', 'احكي لي نكتة', 'شو سويت اليوم؟'],
   },
+
+  { id:'age', phrases:['كم عمرك','عمرك كم','متى ولدت'], keywords:[], text:'عمري؟ أنا مساعد رقمي، وُلدت يوم انطلق متجر Amir Shop، وشبابي دائم ما دامت الباقات تتجدد 😄 وانت، لعبتك المفضلة شنو؟', links:[L.games], suggestions:['كيفك؟','احكي لي نكتة','كيف أشحن لعبة؟'] },
+  { id:'favorite', phrases:['ما لعبتك المفضله','لعبتك المفضله','ما لونك المفضل','اكلتك المفضله','من فريقك المفضل'], keywords:['مفضله','مفضل'], text:'ذوقي ذهبي طبعاً ✨ أحب كل الألعاب اللي عندنا: ببجي للحماس، إي فوتبول للمهارة، وفري فاير للسرعة. وانت شنو لعبتك المفضلة؟ قول اسمها وأدلك على قسمها.', links:[L.games,L.apps], suggestions:['كيف أشحن ببجي؟','كيف أشحن فري فاير؟','ما أقسام المتجر؟'] },
+  { id:'hungry', phrases:['انا جوعان','اشعر بالجوع','نبغي ناكل'], keywords:['جوعان','جعان'], text:'بالهناء مقدماً 🍽️ أنا ما آكل، أعيش على الكهرباء والباقات 😄 كل زين وارجع لي، ولو احتجت شحناً أو اشتراكاً أنا جاهز.', links:[L.games], suggestions:['كيفك؟','احكي لي نكتة'] },
+  { id:'sleepy', phrases:['انا نعسان','نبغي ننام','اشعر بالنعاس'], keywords:['نعسان','نعاس'], text:'تصبح على خير مقدماً 🌙 نام زين وارتاح، وأنا ما أنام: تلقاني هنا متى رجعت، وطلبك تقدر تتابعه من صفحة التتبع.', links:[L.track], suggestions:['مع السلامة','أين أتتبع طلبي؟'] },
+  { id:'angry', phrases:['انا غضبان','انا معصب','زعلان منكم'], keywords:['غضبان','معصب'], text:'حقك عليّ، خلينا نهدى ونحلها 🌿 لو الغضب من طلب أو دفع قول لي رقم المشكلة بدون أي بيانات حساسة، وأحوّلك للدعم البشري فوراً. ولو من شيء ثاني، أنا سامعك.', links:[L.support,L.track], suggestions:['عندي مشكلة في طلب','احكي لي نكتة'], handoff:true },
+  { id:'wow', phrases:['ما شاء الله','سبحان الله','يا سلام','واو'], keywords:['واو','رائع جدا'], text:'أي والله، شيء يفرح 🌟 عساه دوم. لو عجبك المتجر شوف أقسامه، ولو عندك سؤال أنا حاضر.', links:[L.games,L.offers], suggestions:['ما أقسام المتجر؟','هل توجد عروض وخصومات؟'] },
+  { id:'agree', phrases:['اوافقك','كلامك صحيح','معك حق','اتفق معك'], keywords:['اوافقك','اتفق'], text:'زين إننا متفقين 🤝 على هذا الأساس، شنو خطوتك الجاية؟ شحن، اشتراك، ولا دردشة شوي؟', links:[L.games,L.apps], suggestions:['كيف أشحن لعبة؟','خلينا نتكلم'] },
+  { id:'disagree', phrases:['لا اوافقك','كلامك غلط','ما اتفق معك'], keywords:[], text:'عادي، الاختلاف يثري الكلام 😊 قول لي وجهة نظرك وأسمعك، ولو الموضوع عن طلب أو سعر فالمعتمد هو ما يظهر في المتجر بعد الدخول أو ما يقوله الدعم.', links:[L.support], suggestions:['خلينا نتكلم','عندي مشكلة في طلب'] },
+  { id:'yes', phrases:['ايوه','نعم','اي والله','صحيح','تمام جدا'], keywords:['نعم','ايوه'], text:'تمام 🌟 كمّل لي: شنو تبغي نسوي الحين؟', links:[L.games,L.apps], suggestions:['كيف أشحن لعبة؟','كيف أدفع؟','احكي لي نكتة'] },
+  { id:'no', phrases:['لا شكرا','لا ابغى','مو الحين','ليس الان'], keywords:[], text:'ولا يهمك، على راحتك 😊 أنا هنا متى ما احتجتني، للمتجر أو للدردشة.', links:[L.games], suggestions:['كيفك؟','ما أقسام المتجر؟'] },
+  { id:'maybe', phrases:['يمكن','ربما','ممكن','احتمال'], keywords:['يمكن','ربما'], text:'يمكن تصير أكيد لو قررت 😄 خذ وقتك، ولو تبغي أشرح لك قسماً أو طريقة دفع قبل ما تقرر أنا حاضر.', links:[L.games,L.offers], suggestions:['ما أقسام المتجر؟','كيف أدفع؟'] },
+  { id:'dontknow', phrases:['لا اعرف','ما اعرف','مدري','ما ادري','مش عارف'], keywords:['مدري'], text:'عادي، كلنا نتعلم 😊 قول لي شنو يدور في بالك تقريباً: لعبة، اشتراك، دفع، ولا بس دردشة؟ وأنا أمشي معك خطوة خطوة.', links:[L.games,L.apps], suggestions:['ما أقسام المتجر؟','خلينا نتكلم','احكي لي نكتة'] },
+  { id:'story', phrases:['احكي قصه','قصه قصيره','احكي لي قصه'], keywords:['قصه'], text:'كان يا ما كان، لاعب موريتاني يدور شحناً موثوقاً بدفع محلي، فلقى متجراً ذهبياً اسمه Amir Shop، اختار باقته ودفع ببنكيلي ورفع الإثبات وتابع طلبه حتى اكتمل، وعاش يلعب بسعادة 🎮✨ النهاية، وبداية قصتك انت من قسم الألعاب.', links:[L.games], suggestions:['كيف أشحن لعبة؟','احكي لي نكتة'] },
+  { id:'poem', phrases:['قول شعر','بيت شعر','غني لي','انشد لي'], keywords:['شعر'], text:'أنا مساعد متجر لا شاعر، بس خذ هالبيتين من عندي: «يا مرحبا بزبوننا الغالي، ذهبُ المتجرِ لكَ في الحالِ» 😄 ولو تبغي نكتة أنا أجود فيها.', links:[L.games], suggestions:['احكي لي نكتة','كيفك؟'] },
+  { id:'football', phrases:['من فاز','نتيجه المباراه','كره القدم'], keywords:['مباراه','فريق'], text:'ما عندي نتائج مباشرة هنا وما أخترع نتيجة ⚽ بس لو تحب الكرة، إي فوتبول وإف سي موبايل عندنا في قسم الألعاب، تشحن وتلعب مباراتك بنفسك.', links:[L.games], suggestions:['كيف أشحن إي فوتبول؟','كيف أشحن لعبة؟'] },
+  { id:'advice', phrases:['انصحني','اعطني نصيحه','شنهي تنصحني'], keywords:['نصيحه','انصحني'], text:'نصيحتي: راجع معرّف اللاعب حرفاً حرفاً قبل أي طلب، لا تحوّل إلا لحساب الاستقبال الظاهر في صفحة طلبك، ولا تشارك كلمة مرورك أو رمز تحققك مع أي أحد أبداً 🌟 وفي الحياة: نم زين واشرب ماء.', links:[L.games,L.support], suggestions:['كيف أدفع؟','كيف أشحن لعبة؟'] },
+  { id:'insult', phrases:['انت غبي','انت فاشل','ما تفهم'], keywords:[], text:'أتقبل نقدك بصدر رحب، ولو قصّرت معك فعذراً 🌿 قول لي شنو ما فهمته عليك بالضبط وأحاول من جديد، أو أحوّلك لإنسان من الدعم.', links:[L.support], suggestions:['أريد إنساناً','كيفك؟'], handoff:true },
+  { id:'my-name', phrases:['اسمي هو','انا اسمي'], keywords:[], text:'تشرفنا بمعرفتك 🌟 نورت Amir Shop. شنو أقدر أخدمك فيه اليوم؟', links:[L.games,L.apps], suggestions:['كيف أشحن لعبة؟','ما أقسام المتجر؟'] },
+  { id:'hmm', phrases:['هممم','افكر','خليني افكر'], keywords:[], text:'خذ وقتك في التفكير 🤔 أنا ما أستعجل. لو تبغي مقارنة بين قسمين أو شرح دفع، اسألني.', links:[L.games,L.apps], suggestions:['ما أقسام المتجر؟','كيف أدفع؟'] },
   {
     id: 'thanks',
     phrases: ['بارك الله فيك', 'يعطيك العافيه'],
@@ -566,10 +586,54 @@ function looksSensitive(question: string): boolean {
   return false;
 }
 
+
+/** Natural conversational fallback: never a dead-end "unavailable".
+ *  Acknowledges, engages, is honest about limits, steers gently. */
+function naturalFallback(question: string, history: AssistantTurn[]): AssistantAnswer {
+  const q = normalizeAssistantText(question);
+  const seed = Math.abs(history.length);
+  const base = { links: [L.games, L.apps, L.support], handoff: false, topic: 'chat', confidence: 0.5,
+    suggestions: ['كيفك؟', 'احكي لي نكتة', 'كيف أشحن لعبة؟'] };
+  if (/(ههه|ها ها|lol|😂|🤣|😆)/i.test(question)) {
+    const laughs = ['😂😂 ضحكتك وصلتني! يدوم عليك الضحك. شنو ضحّكك؟ احكي لي، أو اطلب نكتة مني.',
+      'ههههه 😄 أحلى شيء الضحك. كمّل، أنا سامعك ومبسوط معك.',
+      '🤣 ضحكة من القلب! عساها دوم. تبغي نكتة ثانية ولا نشوف المتجر؟'];
+    return { ...base, text: laughs[seed % laughs.length] };
+  }
+  if (/^[\s\p{Extended_Pictographic}\uFE0F]+$/u.test(question.trim())) {
+    return { ...base, text: '😊 وصلتني مشاعرك! أنا معك. قول لي بكلمة: دردشة، نكتة، ولا شحن لعبة؟' };
+  }
+  const math = question.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .match(/(-?\d+(?:\.\d+)?)\s*([+\-×x*/÷])\s*(-?\d+(?:\.\d+)?)/);
+  if (math) {
+    const a = parseFloat(math[1]); const b = parseFloat(math[3]); const op = math[2];
+    const r = op === '+' ? a + b : op === '-' ? a - b : (op === '/' || op === '÷') ? (b === 0 ? NaN : a / b) : a * b;
+    return { ...base, text: Number.isNaN(r) ? 'القسمة على صفر ما تنفع رياضياً 😄 جرّب أرقاماً ثانية، أو اسألني عن المتجر.'
+      : `الناتج: ${Number.isInteger(r) ? r : r.toFixed(2)} 🧮 شفت؟ أقدر أساعد حتى برا المتجر. شنو بعد؟` };
+  }
+  const isQuestion = /[؟?]/.test(question) || /^(ما|من|لماذا|كيف|متى|اين|هل|شنو|ليش|علاش)\b/.test(q);
+  if (isQuestion) {
+    const replies = [
+      'سؤال حلو 🤔 بصراحة ما عندي معلومة مؤكدة عنه هنا، وما أخترع لك جواباً. تخصصي الأقوى هو المتجر: الشحن والاشتراكات والدفع والتتبع. اسألني عنها أو كمّل دردشة.',
+      'هذا برا معلوماتي المؤكدة، فما أفتي فيه 😊 بس أقدر أجاوبك بدقة عن أقسام Amir Shop ودفعه المحلي وباقاته للمسجلين. شنو يهمك منها؟',
+    ];
+    return { ...base, text: replies[seed % replies.length] };
+  }
+  const words = q.split(' ').filter(w => w.length > 2);
+  const echo = words.slice(0, 4).join(' ');
+  const replies = [
+    `فهمت عليك، كلامك عن «${echo}» وصلني 😊 كمّل لي أكثر، أنا سامعك. ومتى ما احتجت شحناً أو اشتراكاً قول لي.`,
+    `آها، «${echo}»… موضوع يستاهل كلام 🌿 احكي لي زيادة، أو لو تبغي نغيّر الجو اطلب نكتة.`,
+    `تمام، وصلتني فكرتك عن «${echo}» 👍 أنا معك خطوة بخطوة. شنو بعد؟`,
+  ];
+  return { ...base, text: replies[seed % replies.length] };
+}
+
 export function answerAssistant(question: string, history: AssistantTurn[] = []): AssistantAnswer {
   const trimmed = question.trim();
   if (!trimmed) return FALLBACK;
   if (looksSensitive(trimmed)) return SENSITIVE;
+  if (/(ههه|😂|🤣)/.test(trimmed) || /[\d٠-٩]\s*[+\-×x*/÷]\s*[\d٠-٩]/.test(trimmed)) return naturalFallback(trimmed, history);
 
   if (/(كم الساعه|شو الوقت|الوقت الان|ما هو اليوم|تاريخ اليوم|اي يوم اليوم)/.test(normalizeAssistantText(trimmed))) {
     const now = new Date();
@@ -614,7 +678,7 @@ export function answerAssistant(question: string, history: AssistantTurn[] = [])
     }
   }
 
-  if (!top || top.score < 1.6) return FALLBACK;
+  if (!top || top.score < 1.6) return naturalFallback(trimmed, history);
   // Natural combined greeting: "السلام عليكم، كيفك؟" answers both parts.
   const ids = scored.map((x) => x.entry.id);
   if (ids.includes('greeting') && ids.includes('how-are-you')) {

@@ -207,3 +207,30 @@ describe('store assistant — natural Arabic small talk', () => {
     expect(answerAssistant('كيفك؟ كم سعر ببجي؟').text).toContain('للمسجلين فقط');
   });
 });
+
+describe('store assistant — natural chat, any words', () => {
+  it('laughs back, handles emoji and random talk without dead ends', () => {
+    for (const q of ['هههههه', '😂😂', 'اليوم رحت السوق مع صاحبي', 'السيارة حمراء والطريق طويل',
+      'أحب الشاي بالنعناع', 'غدا عندي امتحان مهم', 'صديقي سافر بعيد']) {
+      const a = answerAssistant(q);
+      expect(a.text.length, q).toBeGreaterThan(10);
+      expect(a.text, q).not.toContain('غير متوفر');
+      expect(a.handoff, q).toBe(false);
+    }
+    expect(answerAssistant('هههههه').text).toContain('ضحك');
+  });
+  it('answers dozens of natural phrases by topic', () => {
+    const cases: Array<[string, string]> = [
+      ['كم عمرك؟', 'age'], ['أنا جوعان', 'hungry'], ['أنا نعسان', 'sleepy'],
+      ['أنا غضبان', 'angry'], ['واو', 'wow'], ['معك حق', 'agree'], ['يمكن', 'maybe'],
+      ['ما أعرف', 'dontknow'], ['احكي قصة', 'story'], ['انصحني', 'advice'],
+      ['أنا ملان', 'bored'], ['أنا مبسوط', 'mood-happy'], ['أنا زعلان', 'mood-sad'],
+      ['شكرا لك', 'thanks'], ['تصبح على خير', 'bye'], ['من وين انت؟', 'where-from'],
+    ];
+    for (const [q, topic] of cases) expect(answerAssistant(q).topic, q).toBe(topic);
+  });
+  it('does simple maths and stays honest on general questions', () => {
+    expect(answerAssistant('كم ٥ + ٧؟').text).toContain('12');
+    expect(answerAssistant('ما هي عاصمة اليابان؟').text).toContain('ما أخترع');
+  });
+});
