@@ -6,6 +6,8 @@ import { Database } from '@/lib/database.types';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronRight, Zap } from 'lucide-react';
 import { officialArtworkFor } from '@/lib/official-art';
+import { useSession } from '@/hooks/use-session';
+import { LoginGate } from '@/components/login-gate';
 
 type Game = Database['public']['Tables']['games']['Row'];
 type Package = Database['public']['Tables']['packages']['Row'];
@@ -14,6 +16,7 @@ export default function GameDetail() {
   const { id } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
   const { t } = useTranslation();
+  const { isMember, loading: sessionLoading } = useSession();
   
   const [game, setGame] = useState<Game | null>(null);
   const [packages, setPackages] = useState<Package[]>([]);
@@ -21,6 +24,7 @@ export default function GameDetail() {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
+    if (sessionLoading) return;
     async function loadData() {
       if (!id) return;
       
@@ -38,7 +42,8 @@ export default function GameDetail() {
       }
       
       setGame(gameData);
-      
+      if (!isMember) { setPackages([]); setLoading(false); return; }
+
       const { data: pkgData } = await supabase
         .from('packages')
         .select('*')
@@ -58,7 +63,7 @@ export default function GameDetail() {
     const timer = setTimeout(() => { setLoading(prev => { if (prev) setNotFound(true); return false; }); }, 8000);
     loadData().finally(() => clearTimeout(timer));
     return () => clearTimeout(timer);
-  }, [id, setLocation]);
+  }, [id, setLocation, isMember, sessionLoading]);
 
   if (loading) {
     return (
@@ -80,7 +85,7 @@ export default function GameDetail() {
     <div className="flex-1 w-full flex flex-col max-w-6xl mx-auto px-4 py-8">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-        <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
+        <Link href="/games" className="hover:text-primary transition-colors flex items-center gap-1">
           <ArrowLeft className="w-4 h-4" />
           {t('common.backToGames')}
         </Link>
@@ -117,7 +122,9 @@ export default function GameDetail() {
             <h2 className="text-2xl font-bold text-white">{t('game.selectPackage')}</h2>
           </div>
 
-          {packages.length === 0 ? (
+          {!isMember ? (
+            <LoginGate title="باقات هذه اللعبة وأسعارها للمسجلين" />
+          ) : packages.length === 0 ? (
             <div className="p-12 text-center rounded-2xl border border-dashed border-white/20 bg-white/5">
               <p className="text-muted-foreground">لا توجد باقات مفعّلة بسعر معتمد بالأوقية الجديدة حاليًا. نضيف الباقات بعد التحقق من التوفر والسعر.</p>
             </div>

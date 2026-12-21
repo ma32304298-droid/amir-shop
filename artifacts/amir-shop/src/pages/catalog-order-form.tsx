@@ -6,6 +6,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Upload, X } from 'lucid
 import { toast } from 'sonner';
 import { PaymentProofFields, type ProofAuditFieldsValue } from '@/components/payment-proof-fields';
 import { submitPaymentProof } from '@/lib/submit-payment-proof';
+import { LoginGate } from '@/components/login-gate';
 
 type Product = Database['public']['Tables']['catalog_products']['Row'];
 type PaymentMethod = Pick<Database['public']['Tables']['payment_methods']['Row'], 'id' | 'name' | 'code'>;
@@ -64,9 +65,13 @@ export default function CatalogOrderForm() {
       try {
         const productId = Number(id);
         if (!Number.isSafeInteger(productId) || productId <= 0) throw new Error('رابط المنتج غير صالح.');
-        const [productResult, sessionResult, methodsResult, accountsResult] = await Promise.all([
+        const sessionResult = await supabase.auth.getSession();
+        if (!sessionResult.data.session?.user) {
+          if (alive) { setCurrentUser(null); setLoading(false); }
+          return;
+        }
+        const [productResult, methodsResult, accountsResult] = await Promise.all([
           supabase.from('catalog_products').select('*').eq('id', productId).eq('active', true).not('source_verified_at', 'is', null).maybeSingle(),
-          supabase.auth.getSession(),
           supabase.from('payment_methods').select('id,name,code').eq('active', true).order('name'),
           supabase.from('payment_accounts').select('payment_method_id,account_name,account_number,qr_image').eq('is_active', true),
         ]);
@@ -171,6 +176,7 @@ export default function CatalogOrderForm() {
   };
 
   if (loading) return <div className="flex flex-1 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-[#d7b86f]" /></div>;
+  if (!currentUser) return <main dir="rtl" className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-16"><LoginGate title="إتمام الطلب للمسجلين" /><Link href="/catalog" className="mt-6 text-center text-sm font-bold text-[#d9b96e] hover:underline">العودة للكتالوج</Link></main>;
   if (loadError || !product) return <main dir="rtl" className="mx-auto flex flex-1 max-w-xl flex-col items-center justify-center px-4 py-16 text-center"><AlertCircle className="mb-4 h-10 w-10 text-amber-300" /><h1 className="text-xl font-bold text-white">تعذر فتح صفحة الطلب</h1><p className="mt-3 text-sm leading-7 text-[#c7baa0]">{loadError || 'المنتج غير متاح.'}</p><Link href="/catalog" className="mt-6 rounded-xl bg-[#c6a15b] px-5 py-3 font-black text-[#17130b]">العودة للكتالوج</Link></main>;
 
   const image = safeImage(product.image_url);

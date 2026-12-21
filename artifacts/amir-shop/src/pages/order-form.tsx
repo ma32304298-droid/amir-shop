@@ -8,6 +8,7 @@ import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, Upload, ImageIcon, X } f
 import { toast } from 'sonner';
 import { PaymentProofFields, type ProofAuditFieldsValue } from '@/components/payment-proof-fields';
 import { submitPaymentProof } from '@/lib/submit-payment-proof';
+import { LoginGate } from '@/components/login-gate';
 
 type Game = Database['public']['Tables']['games']['Row'];
 type Package = Database['public']['Tables']['packages']['Row'];
@@ -56,10 +57,14 @@ export default function OrderForm() {
         if (!Number.isSafeInteger(gameNumber) || !Number.isSafeInteger(packageNumber) || gameNumber <= 0 || packageNumber <= 0) {
           throw new Error('رابط اللعبة أو الباقة غير صالح.');
         }
-        const [gameResult, packageResult, userResult, methodsResult, accountsResult] = await Promise.all([
+        const userResult = await supabase.auth.getUser();
+        if (!userResult.data.user) {
+          if (alive) { setCurrentUser(null); setLoading(false); }
+          return;
+        }
+        const [gameResult, packageResult, methodsResult, accountsResult] = await Promise.all([
           supabase.from('games').select('*').eq('id', gameNumber).eq('active', true).maybeSingle(),
           supabase.from('packages').select('*').eq('id', packageNumber).eq('game_id', gameNumber).eq('active', true).eq('currency', 'MRU').gt('price', 0).maybeSingle(),
-          supabase.auth.getUser(),
           supabase.from('payment_methods').select('id,name,code').eq('active', true).order('name'),
           supabase.from('payment_accounts').select('payment_method_id,account_name,account_number,qr_image').eq('is_active', true),
         ]);
@@ -187,6 +192,7 @@ export default function OrderForm() {
       <Loader2 className="w-8 h-8 animate-spin text-primary" />
     </div>
   );
+  if (!loading && !currentUser) return <main dir="rtl" className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-16"><LoginGate title="إتمام الطلب للمسجلين" /><Link href="/games" className="mt-6 text-center text-sm font-bold text-[#d9b96e] hover:underline">العودة لقسم الألعاب</Link></main>;
   if (loadError || !game || !pkg) return <div dir="rtl" className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-16 text-center"><AlertCircle className="mb-4 h-10 w-10 text-amber-300" /><h2 className="text-xl font-bold text-white">{loadError ? 'تعذر فتح صفحة الطلب' : 'هذه الباقة غير متاحة حاليًا'}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{loadError || 'قد تكون الباقة غير معتمدة أو تم إيقافها مؤقتًا. لن نعرض سعرًا غير مؤكد.'}</p><Link href="/" className="mt-6 rounded-xl bg-primary px-5 py-3 font-bold text-white">العودة إلى المتجر</Link></div>;
 
   return (

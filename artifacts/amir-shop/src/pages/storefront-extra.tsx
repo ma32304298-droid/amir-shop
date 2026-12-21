@@ -31,7 +31,7 @@ const subscriptionCards = [
 export function AppsPage() {
   return (
     <PageShell eyebrow="APPS & SUBSCRIPTIONS" title="التطبيقات والاشتراكات"
-      subtitle="اشتراكات التطبيقات والخدمات الرقمية. تظهر الباقات والأسعار هنا بعد اعتمادها من مصادرها الرسمية وتسعيرها بالأوقية الجديدة.">
+      subtitle="اشتراكات التطبيقات والخدمات الرقمية. اختر تطبيقك، وتظهر باقاته وأسعاره بالأوقية بعد تسجيل الدخول.">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {subscriptionCards.map(({ name, ar, desc, image, category, accent, ring }) => (
           <article key={name} className={`group overflow-hidden rounded-3xl border ${ring} bg-gradient-to-br ${accent} p-6 shadow-[0_18px_45px_rgba(0,0,0,.35)] transition hover:-translate-y-1`}>
@@ -42,7 +42,7 @@ export function AppsPage() {
             <Link href={`/catalog?category=${category}`} className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] py-3 text-xs font-black text-[#17130b] transition hover:brightness-110">
               عرض الباقات<ArrowLeft className="h-3.5 w-3.5" />
             </Link>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-white/45"><Clock3 className="h-3 w-3" />الباقات المعتمدة تظهر عند توفرها</p>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-white/45"><Clock3 className="h-3 w-3" />الباقات والأسعار تظهر بعد تسجيل الدخول</p>
           </article>
         ))}
       </div>

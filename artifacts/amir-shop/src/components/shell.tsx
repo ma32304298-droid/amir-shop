@@ -29,7 +29,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: '/', label: t.home, icon: Home },
-    { href: '/#games', label: t.games, icon: Gamepad2 },
+    { href: '/games', label: t.games, icon: Gamepad2 },
     { href: '/apps', label: t.apps, icon: Smartphone },
     { href: '/offers', label: t.offers, icon: BadgePercent },
     { href: '/track', label: t.track, icon: PackageSearch },

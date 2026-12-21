@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 import { Shell } from '@/components/shell';
 import Home from '@/pages/home';
 const GameDetail = lazy(() => import('@/pages/game-detail'));
+const GamesPage = lazy(() => import('@/pages/games'));
 const OrderForm = lazy(() => import('@/pages/order-form'));
 const CatalogPage = lazy(() => import('@/pages/catalog'));
 const CatalogOrderForm = lazy(() => import('@/pages/catalog-order-form'));
@@ -55,6 +56,7 @@ function MainRouter() {
         <Route path="/library" component={DigitalLibrary} />
         <Route path="/wallet" component={WalletPage} />
         <Route path="/account" component={AccountPage} />
+        <Route path="/games" component={GamesPage} />
         <Route path="/games/:id" component={GameDetail} />
         <Route path="/order/:gameId/:packageId" component={OrderForm} />
         

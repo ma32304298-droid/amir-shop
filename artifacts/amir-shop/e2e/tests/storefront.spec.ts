@@ -64,23 +64,28 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('Arabic storefront loads and renders the mocked game catalog', async ({ page }) => {
+test('home is a short front door: hero and section cards only', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(/أمير شوب/);
   await expect(page.getByRole('heading', { name: /وجهتك الأولى لشحن/ })).toBeVisible();
   await expect(page.getByText(/متجرك الموثوق في موريتانيا/).first()).toBeVisible();
-  await expect(page.getByText('PUBG Mobile', { exact: true })).toBeVisible();
-  await expect(page.getByText('Free Fire', { exact: true })).toBeVisible();
-  await expect(page.getByText('eFootball', { exact: true })).toBeVisible();
-  await expect(page.getByText('EA FC Mobile', { exact: true })).toBeVisible();
-  await expect(page.locator('article').filter({ has: page.getByRole('heading', { name: 'EA FC Mobile', exact: true }) }).locator('img')).toHaveAttribute('src', /official\/fc-mobile\.webp/);
+  // Sections open only when pressed; games/apps/packages are not listed on home.
+  for (const name of [/فتح قسم الألعاب/, /فتح قسم التطبيقات/, /فتح قسم العروض/, /تتبع طلبك/, /فتح قسم الدعم/]) {
+    await expect(page.getByRole('link', { name })).toBeVisible();
+  }
+  await expect(page.getByText('PUBG Mobile', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/MRU/).filter({ hasText: /\d/ })).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+
+  await page.getByRole('link', { name: /فتح قسم الألعاب/ }).click();
+  await expect(page).toHaveURL(/\/games$/);
+  await expect(page.getByRole('heading', { name: /شحن الألعاب/ })).toBeVisible();
 });
 
 test('newly added games render cards with official Google Play artwork', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/games');
 
   const artwork = [
     ['Mobile Legends: Bang Bang', 'official/mobile-legends.webp'],
@@ -118,11 +123,13 @@ test('language control switches the document direction and language', async ({ p
 });
 
 
-test('game page stays non-purchasable when no verified MRU packages exist', async ({ page }) => {
+test('guest sees the game and official artwork but no packages or prices', async ({ page }) => {
   await page.goto('/games/1');
 
   await expect(page.getByRole('heading', { name: 'PUBG Mobile' })).toBeVisible();
-  await expect(page.getByText(/لا توجد باقات مفعّلة بسعر معتمد بالأوقية الجديدة/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /باقات هذه اللعبة وأسعارها للمسجلين/ })).toBeVisible();
+  await expect(page.getByRole('note').getByRole('link', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
+  await expect(page.getByText(/\d+ MRU/)).toHaveCount(0);
   await expect(page.getByRole('link', { name: /اشتر الآن|Buy now/ })).toHaveCount(0);
 });
 
@@ -152,26 +159,48 @@ test('deep links to customer orders and admin login render the SPA', async ({ pa
 });
 
 
-test('public digital catalog shows only verified offers with MRU prices', async ({ page }) => {
+test('guest catalog shows brands and login gate, never packages or prices', async ({ page }) => {
   await page.goto('/catalog');
 
   await expect(page.getByRole('heading', { name: /الكتالوج الرقمي/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /الباقات والأسعار للمسجلين/ })).toBeVisible();
+  await expect(page.getByText('Premium App — شهر واحد')).toHaveCount(0);
+  await expect(page.getByText('250 MRU')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /اطلب الآن/ })).toHaveCount(0);
+});
+
+test('signed-in member sees catalog packages with MRU prices', async ({ page }) => {
+  await page.addInitScript(() => {
+    const session = {
+      access_token: 'test-access-token', token_type: 'bearer', expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'test-refresh',
+      user: { id: '11111111-1111-1111-1111-111111111111', email: 'member@example.com', aud: 'authenticated', role: 'authenticated' },
+    };
+    for (const key of Object.keys(localStorage)) if (key.startsWith('sb-')) localStorage.removeItem(key);
+    for (const k of ['sb-placeholder-auth-token','sb-127-auth-token','sb-localhost-auth-token']) localStorage.setItem(k, JSON.stringify(session));
+  });
+  await page.route('**/auth/v1/**', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: '11111111-1111-1111-1111-111111111111', email: 'member@example.com', aud: 'authenticated', role: 'authenticated' }) });
+  });
+  await page.goto('/catalog');
+
   await expect(page.getByText('Premium App — شهر واحد')).toBeVisible();
   await expect(page.getByText('250 MRU')).toBeVisible();
-  await expect(page.getByRole('link', { name: /تفاصيل المنتج|اطلب الآن/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /اطلب الآن/ })).toBeVisible();
 });
 
-test('home subscription cards open the apps page', async ({ page }) => {
+test('home apps section card opens the apps page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /اشترك الآن/ }).first().click();
+  await page.getByRole('link', { name: /فتح قسم التطبيقات/ }).click();
   await expect(page).toHaveURL(/\/apps/);
+  await expect(page.getByRole('heading', { name: /التطبيقات والاشتراكات/ })).toBeVisible();
 });
 
-test('catalog checkout stays blocked when no real payment receiving account is configured', async ({ page }) => {
+test('guest checkout shows the login gate and no price', async ({ page }) => {
   await page.goto('/catalog/101/order');
 
-  await expect(page.getByRole('heading', { name: 'Premium App — شهر واحد' })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText(/لا توجد وسيلة دفع مجهزة/);
+  await expect(page.getByRole('heading', { name: /إتمام الطلب للمسجلين/ })).toBeVisible();
+  await expect(page.getByText('250 MRU')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /تأكيد الطلب/ })).toHaveCount(0);
 });
 
@@ -183,5 +212,5 @@ test('catalog exposes separate streaming and creative subscription filters', asy
 
   await page.getByRole('button', { name: 'اشتراكات البث والترفيه' }).click();
   await expect(page.getByRole('button', { name: 'اشتراكات البث والترفيه' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { name: 'لا توجد منتجات متاحة حاليًا' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /الباقات والأسعار للمسجلين/ })).toBeVisible();
 });

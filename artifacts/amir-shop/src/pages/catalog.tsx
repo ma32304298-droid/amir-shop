@@ -4,6 +4,8 @@ import { supabase } from '@/lib/supabase';
 import type { Database } from '@/lib/database.types';
 import { ArrowLeft, Search, Loader2, PackageOpen, ShieldCheck } from 'lucide-react';
 import { officialArtworkFor } from '@/lib/official-art';
+import { useSession } from '@/hooks/use-session';
+import { LoginGate } from '@/components/login-gate';
 
 type Product = Database['public']['Tables']['catalog_products']['Row'];
 
@@ -46,6 +48,18 @@ const categoryArtwork: Record<string, string> = {
   events: 'catalog/app-subscriptions.svg',
 };
 
+/** Guest view: sections/brands with official artwork only — no packages, no prices. */
+const guestBrands = [
+  { name: 'PUBG Mobile', ar: 'ببجي موبايل', image: 'official/pubg-mobile.webp' },
+  { name: 'Free Fire', ar: 'فري فاير', image: 'official/free-fire.webp' },
+  { name: 'eFootball', ar: 'إي فوتبول', image: 'official/efootball.webp' },
+  { name: 'FC Mobile', ar: 'إف سي موبايل', image: 'official/fc-mobile.webp' },
+  { name: 'Netflix', ar: 'نتفليكس', image: 'official/netflix.webp' },
+  { name: 'Shahid VIP', ar: 'شاهد VIP', image: 'official/shahid.webp' },
+  { name: 'Spotify', ar: 'سبوتيفاي', image: 'official/spotify.webp' },
+  { name: 'ChatGPT', ar: 'شات جي بي تي', image: 'official/chatgpt.webp' },
+];
+
 function asset(path: string) {
   return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
 }
@@ -61,6 +75,7 @@ function safeImage(value: string | null, fallback: string) {
 }
 
 export default function CatalogPage() {
+  const { isMember, loading: sessionLoading } = useSession();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -73,6 +88,8 @@ export default function CatalogPage() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
+    if (sessionLoading) return;
+    if (!isMember) { setLoading(false); return; }
     let alive = true;
     async function load() {
       try {
@@ -98,7 +115,7 @@ export default function CatalogPage() {
     }
     void load();
     return () => { alive = false; };
-  }, []);
+  }, [isMember, sessionLoading]);
 
   const filtered = useMemo(() => products.filter(product => {
     const categoryMatches = category === 'all' || product.category === category;
@@ -114,7 +131,7 @@ export default function CatalogPage() {
         <div>
           <p className="text-xs font-semibold tracking-[.22em] text-[#d7b86f]">AMIR SHOP • DIGITAL STORE</p>
           <h1 className="mt-2 text-3xl font-black text-white sm:text-4xl">الكتالوج الرقمي</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c7baa0]">تصفح المنتجات والباقات المعتمدة. الأسعار المعروضة للعميل بالأوقية الجديدة فقط.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#c7baa0]">تصفح أقسام المتجر. الباقات والأسعار بالأوقية الجديدة تظهر بعد تسجيل الدخول.</p>
         </div>
         <Link href="/" className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-[#d4c6a9] hover:bg-white/5">
           <ArrowLeft className="h-4 w-4" /> العودة للمتجر
@@ -138,7 +155,24 @@ export default function CatalogPage() {
 
       <div className="mb-5 flex items-center gap-2 text-xs text-[#a99b7e]"><ShieldCheck className="h-4 w-4 text-emerald-300" /> لا تظهر إلا المنتجات المفعّلة التي سُجّل لها تحقق من المصدر والسعر</div>
 
-      {loading ? (
+      {sessionLoading ? (
+        <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-[#d7b86f]" /></div>
+      ) : !isMember ? (
+        <>
+          <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="أقسام ومنتجات المتجر">
+            {guestBrands.map(brand => (
+              <article key={brand.name} className="overflow-hidden rounded-2xl border border-white/10 bg-[#11111b] shadow-xl">
+                <div className="relative aspect-[16/10] overflow-hidden bg-black/20">
+                  <img src={asset(brand.image)} alt={brand.name} loading="eager" decoding="async" className="h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                  <h2 className="absolute inset-x-0 bottom-0 p-3 text-sm font-black text-white">{brand.ar} <span className="text-[10px] font-semibold text-white/55" dir="ltr">{brand.name}</span></h2>
+                </div>
+              </article>
+            ))}
+          </section>
+          <LoginGate />
+        </>
+      ) : loading ? (
         <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-[#d7b86f]" /></div>
       ) : error ? (
         <div role="alert" className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-6 text-center text-amber-100">{error}</div>
