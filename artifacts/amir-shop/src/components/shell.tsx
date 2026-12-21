@@ -1,15 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'wouter';
 import {
-  BadgePercent, Crown, Gamepad2, Globe2, Headphones, Home, LayoutDashboard,
-  Library, Menu, PackageSearch, Search, ShieldCheck, ShoppingCart, Smartphone, UserRound, Wallet, X, Zap,
+  BadgePercent, ChevronDown, Crown, Gamepad2, Globe2, Headphones, Home, LayoutDashboard,
+  Library, LogOut, Menu, PackageSearch, Search, ShieldCheck, ShoppingCart, Smartphone, UserRound, Wallet, X, Zap,
 } from 'lucide-react';
 import { NotificationsCenter } from '@/components/notifications-center';
 import { StoreAssistant } from '@/components/store-assistant';
 import { motion, AnimatePresence } from 'framer-motion';
 import { storeConfig } from '@/lib/store-config';
 import { useSession } from '@/hooks/use-session';
+import { supabase } from '@/lib/supabase';
 
 const languages = ['ar', 'en', 'fr'] as const;
 const languageLabels: Record<string, string> = { ar: 'العربية', en: 'English', fr: 'Français' };
@@ -20,7 +21,34 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const isAdmin = location.startsWith('/admin');
   // Admin-panel link is shown only to a signed-in admin (profile
   // is_admin check in useSession); guests and customers never see it.
-  const { isAdmin: isAdminUser } = useSession();
+  const { user, isAdmin: isAdminUser, loading: sessionLoading } = useSession();
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Close the account menu on outside click / Escape, and whenever the
+  // session ends so a signed-out header never keeps a stale menu open.
+  useEffect(() => {
+    if (!user) setAccountMenuOpen(false);
+  }, [user]);
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!accountMenuRef.current?.contains(event.target as Node)) setAccountMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setAccountMenuOpen(false);
+        accountButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [accountMenuOpen]);
   const pathname = location.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   const isNavActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
@@ -30,10 +58,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const isRTL = language === 'ar';
 
   const t = language === 'en'
-    ? { home: 'Home', games: 'Games', apps: 'Apps & subscriptions', offers: 'Offers', track: 'Track order', support: 'Support', account: 'My account', login: 'Sign in', cart: 'Cart', orders: 'My orders', wallet: 'My wallet', library: 'Digital library', admin: 'Admin panel', search: 'Search for a game, subscription, or service…', searchButton: 'Search', allCategories: 'All categories', secure: 'Secure payment via Bankily, Masrivi & Sedad', local: 'Mauritania · Prices in MRU', autoSoon: 'Instant auto top-up — coming soon', rights: 'All rights reserved', tagline: 'Game top-ups & digital subscriptions' }
+    ? { home: 'Home', games: 'Games', apps: 'Apps & subscriptions', offers: 'Offers', track: 'Track order', support: 'Support', account: 'My account', login: 'Sign in', logout: 'Sign out', cart: 'Cart', orders: 'My orders', wallet: 'My wallet', library: 'Digital library', admin: 'Admin panel', search: 'Search for a game, subscription, or service…', searchButton: 'Search', allCategories: 'All categories', secure: 'Secure payment via Bankily, Masrivi & Sedad', local: 'Mauritania · Prices in MRU', autoSoon: 'Instant auto top-up — coming soon', rights: 'All rights reserved', tagline: 'Game top-ups & digital subscriptions' }
     : language === 'fr'
-      ? { home: 'Accueil', games: 'Jeux', apps: 'Apps & abonnements', offers: 'Offres', track: 'Suivi', support: 'Assistance', account: 'Mon compte', login: 'Se connecter', cart: 'Panier', orders: 'Mes commandes', wallet: 'Mon portefeuille', library: 'Bibliothèque numérique', admin: "Panneau d'administration", search: 'Rechercher un jeu, un abonnement…', searchButton: 'Rechercher', allCategories: 'Catégories', secure: 'Paiement sécurisé via Bankily, Masrivi & Sedad', local: 'Mauritanie · Prix en MRU', autoSoon: 'Recharge automatique — bientôt', rights: 'Tous droits réservés', tagline: 'Recharges de jeux & abonnements numériques' }
-      : { home: 'الرئيسية', games: 'الألعاب', apps: 'التطبيقات والاشتراكات', offers: 'العروض', track: 'تتبع الطلب', support: 'الدعم', account: 'حسابي', login: 'تسجيل الدخول', cart: 'السلة', orders: 'طلباتي', wallet: 'محفظتي', library: 'مكتبتي الرقمية', admin: 'لوحة الإدارة', search: 'ابحث عن لعبة، اشتراك، أو خدمة…', searchButton: 'بحث', allCategories: 'كل الفئات', secure: 'دفع آمن عبر بنكيلي ومصرفي والسداد', local: 'موريتانيا · الأسعار بالأوقية MRU', autoSoon: 'الشحن الآلي الفوري — ستتوفر قريباً', rights: 'جميع الحقوق محفوظة', tagline: 'شحن ألعاب • اشتراكات رقمية' };
+      ? { home: 'Accueil', games: 'Jeux', apps: 'Apps & abonnements', offers: 'Offres', track: 'Suivi', support: 'Assistance', account: 'Mon compte', login: 'Se connecter', logout: 'Se déconnecter', cart: 'Panier', orders: 'Mes commandes', wallet: 'Mon portefeuille', library: 'Bibliothèque numérique', admin: "Panneau d'administration", search: 'Rechercher un jeu, un abonnement…', searchButton: 'Rechercher', allCategories: 'Catégories', secure: 'Paiement sécurisé via Bankily, Masrivi & Sedad', local: 'Mauritanie · Prix en MRU', autoSoon: 'Recharge automatique — bientôt', rights: 'Tous droits réservés', tagline: 'Recharges de jeux & abonnements numériques' }
+      : { home: 'الرئيسية', games: 'الألعاب', apps: 'التطبيقات والاشتراكات', offers: 'العروض', track: 'تتبع الطلب', support: 'الدعم', account: 'حسابي', login: 'تسجيل الدخول', logout: 'تسجيل الخروج', cart: 'السلة', orders: 'طلباتي', wallet: 'محفظتي', library: 'مكتبتي الرقمية', admin: 'لوحة الإدارة', search: 'ابحث عن لعبة، اشتراك، أو خدمة…', searchButton: 'بحث', allCategories: 'كل الفئات', secure: 'دفع آمن عبر بنكيلي ومصرفي والسداد', local: 'موريتانيا · الأسعار بالأوقية MRU', autoSoon: 'الشحن الآلي الفوري — ستتوفر قريباً', rights: 'جميع الحقوق محفوظة', tagline: 'شحن ألعاب • اشتراكات رقمية' };
 
   const navItems = [
     { href: '/', label: t.home, icon: Home },
@@ -53,6 +81,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const cycleLanguage = () => {
     const index = languages.indexOf((language as typeof languages[number]) || 'ar');
     void i18n.changeLanguage(languages[(index + 1) % languages.length]);
+  };
+
+  const displayName = user?.name || user?.email?.split('@')[0] || t.account;
+  const avatarInitial = (displayName.trim().charAt(0) || 'A').toUpperCase();
+
+  const signOut = async () => {
+    setAccountMenuOpen(false);
+    await supabase.auth.signOut();
+    navigate('/');
   };
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -104,8 +141,54 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <button onClick={cycleLanguage} aria-label={languageLabels[language] || 'العربية'} className="hidden items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#cfc4ac] transition hover:border-[#c6a15b]/40 hover:text-[#f4d995] sm:inline-flex">
               <Globe2 className="h-4 w-4 text-[#c6a15b]" /><span>{languageLabels[language] || 'العربية'}</span>
             </button>
-            <Link href="/account" className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-4 py-2.5 text-xs font-black text-[#17130b] transition hover:brightness-110 sm:inline-flex">{t.login}</Link>
-            <Link href="/account" aria-label={t.account} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><UserRound className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.account}</span></Link>
+            {sessionLoading ? (
+              <span aria-hidden="true" className="inline-flex h-10 w-10 animate-pulse items-center justify-center rounded-full border border-white/10 bg-white/[.04]" />
+            ) : user ? (
+              <div ref={accountMenuRef} className="relative">
+                <button ref={accountButtonRef} type="button" onClick={() => setAccountMenuOpen(open => !open)}
+                  aria-haspopup="menu" aria-expanded={accountMenuOpen} aria-label={t.account}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#c6a15b]/40 bg-[#c6a15b]/10 py-1 pe-2.5 ps-1 text-[11px] font-black text-[#f1d28c] transition hover:border-[#c6a15b]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e4c77f]">
+                  {user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#e4c77f] to-[#b78b43] text-sm font-black text-[#17130b]">{avatarInitial}</span>
+                  )}
+                  <span className="hidden max-w-[120px] truncate md:inline">{displayName}</span>
+                  <ChevronDown className={`h-3.5 w-3.5 transition ${accountMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {accountMenuOpen && (
+                  <div role="menu" aria-label={t.account} className="absolute end-0 top-[calc(100%+8px)] z-50 w-60 overflow-hidden rounded-2xl border border-[#c6a15b]/25 bg-[#0d0b12] shadow-2xl">
+                    <div className="border-b border-white/[.06] px-4 py-3">
+                      <p className="truncate text-sm font-black text-[#f8f2e6]">{displayName}</p>
+                      {user.email && <p dir="ltr" className="truncate text-start text-[11px] text-[#a99b7e]">{user.email}</p>}
+                    </div>
+                    <nav className="py-1.5 text-[13px] font-bold text-[#e8dcc0]">
+                      {[
+                        { href: '/account', label: t.account, icon: UserRound },
+                        { href: '/orders', label: t.orders, icon: ShoppingCart },
+                        { href: '/wallet', label: t.wallet, icon: Wallet },
+                        { href: '/library', label: t.library, icon: Library },
+                        ...(isAdminUser ? [{ href: '/admin/dashboard', label: t.admin, icon: LayoutDashboard }] : []),
+                      ].map(({ href, label, icon: Icon }) => (
+                        <Link key={href} href={href} role="menuitem" onClick={() => setAccountMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-white/[.04] focus-visible:bg-white/[.04] focus-visible:outline-none">
+                          <Icon className="h-4 w-4 text-[#d7b86f]" />{label}
+                        </Link>
+                      ))}
+                      <button type="button" role="menuitem" onClick={() => void signOut()}
+                        className="flex w-full items-center gap-3 border-t border-white/[.06] px-4 py-2.5 text-start font-bold text-red-300 transition hover:bg-red-400/10 focus-visible:bg-red-400/10 focus-visible:outline-none">
+                        <LogOut className="h-4 w-4" />{t.logout}
+                      </button>
+                    </nav>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <Link href="/account" className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-4 py-2.5 text-xs font-black text-[#17130b] transition hover:brightness-110 sm:inline-flex">{t.login}</Link>
+                <Link href="/account" aria-label={t.account} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><UserRound className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.account}</span></Link>
+              </>
+            )}
             <Link href="/orders" aria-label={t.orders} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><ShoppingCart className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.orders}</span></Link>
             {isAdminUser && !isAdmin && (
               <Link href="/admin/dashboard" className="hidden items-center gap-1.5 rounded-xl border border-[#c6a15b]/40 bg-[#c6a15b]/10 px-3 py-2.5 text-[11px] font-black text-[#f1d28c] transition hover:border-[#c6a15b]/70 lg:inline-flex"><LayoutDashboard className="h-4 w-4" />{t.admin}</Link>
@@ -197,6 +280,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><UserRound className="h-4 w-4 text-[#d7b86f]" />{t.account}</Link>
                 {isAdminUser && (
                   <Link href="/admin/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl border border-[#c6a15b]/30 bg-[#c6a15b]/10 px-3 py-3.5 text-sm font-black text-[#f1d28c] hover:bg-[#c6a15b]/15"><LayoutDashboard className="h-4 w-4" />{t.admin}</Link>
+                )}
+                {user ? (
+                  <button onClick={() => { setIsMobileMenuOpen(false); void signOut(); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-start text-sm font-bold text-red-300 hover:bg-red-400/10"><LogOut className="h-4 w-4" />{t.logout}</button>
+                ) : !sessionLoading && (
+                  <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-3 py-3.5 text-sm font-black text-[#17130b]"><UserRound className="h-4 w-4" />{t.login}</Link>
                 )}
                 <button onClick={cycleLanguage} className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-start text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Globe2 className="h-4 w-4 text-[#d7b86f]" />{languageLabels[language]}</button>
               </nav>

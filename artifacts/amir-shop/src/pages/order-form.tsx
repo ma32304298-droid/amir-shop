@@ -4,10 +4,11 @@ import { useParams, Link } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/lib/database.types';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, Upload, ImageIcon, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, Copy, Loader2, Upload, ImageIcon, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { PaymentProofFields, type ProofAuditFieldsValue } from '@/components/payment-proof-fields';
 import { submitPaymentProof } from '@/lib/submit-payment-proof';
+import { compressProofImage } from '@/lib/compress-proof';
 import { LoginGate } from '@/components/login-gate';
 
 type Game = Database['public']['Tables']['games']['Row'];
@@ -138,9 +139,12 @@ export default function OrderForm() {
 
       let filePath = pendingProofPath;
       if (!filePath) {
-        const ext = proofFile.name.split('.').pop()?.toLowerCase() || 'png';
+        // Compress large phone photos first (text stays legible);
+        // falls back to the original file on any failure.
+        const uploadFile = await compressProofImage(proofFile);
+        const ext = uploadFile.name.split('.').pop()?.toLowerCase() || 'png';
         filePath = `${currentUser.id}/${activeOrderId}/${crypto.randomUUID()}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from('payment-proofs').upload(filePath, proofFile, { upsert: false, contentType: proofFile.type });
+        const { error: uploadError } = await supabase.storage.from('payment-proofs').upload(filePath, uploadFile, { upsert: false, contentType: uploadFile.type });
         if (uploadError) throw uploadError;
         setPendingProofPath(filePath);
       }
@@ -291,7 +295,7 @@ export default function OrderForm() {
                   <select value={paymentMethodId} onChange={e=>setPaymentMethodId(e.target.value)} required className="w-full rounded-xl bg-background border border-white/10 px-4 py-3 text-white">
                     {paymentMethods.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
                   </select>
-                  {accounts.filter(a=>a.payment_method_id===Number(paymentMethodId)).map((a,i)=><div key={i} className="p-3 rounded-xl bg-secondary/10 border border-secondary/20 text-sm text-secondary"><p className="font-semibold">{a.account_name}</p>{a.account_number && <p className="font-mono mt-1">{a.account_number}</p>}{a.qr_image && <img src={a.qr_image} alt="QR الدفع" loading="lazy" className="mt-2 max-h-36 object-contain"/>}</div>)}
+                  {accounts.filter(a=>a.payment_method_id===Number(paymentMethodId)).map((a,i)=><div key={i} className="p-3 rounded-xl bg-secondary/10 border border-secondary/20 text-sm text-secondary"><p className="font-semibold">{a.account_name}</p>{a.account_number && <div className="mt-1 flex items-center gap-2"><p dir="ltr" className="font-mono text-base font-bold tracking-wide">{a.account_number}</p><button type="button" aria-label="نسخ رقم الحساب" onClick={() => { void navigator.clipboard?.writeText(a.account_number ?? '').then(() => toast.success('تم نسخ رقم الحساب')).catch(() => toast.error('تعذر النسخ، انسخه يدوياً')); }} className="inline-flex items-center gap-1 rounded-lg border border-secondary/30 px-2 py-1 text-[11px] font-bold hover:bg-secondary/10"><Copy className="h-3.5 w-3.5" />نسخ</button></div>}{a.qr_image && <a href={a.qr_image} target="_blank" rel="noreferrer" aria-label="تكبير رمز QR الدفع"><img src={a.qr_image} alt="QR الدفع" loading="lazy" className="mt-2 max-h-36 object-contain"/></a>}</div>)}
                 </div>
                 <PaymentProofFields value={proofFields} onChange={setProofFields} methodName={paymentMethods.find(m => m.id === Number(paymentMethodId))?.name ?? null} expectedAmount={typeof pkg.price === 'number' ? pkg.price : null} />
                 {/* ── Payment proof upload ── */}

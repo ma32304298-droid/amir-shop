@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'wouter';
 import {
@@ -46,6 +46,18 @@ const sections = [
 
 export default function Home() {
   const rootRef = useRef<HTMLDivElement>(null);
+  // Heavy luxury layer (WebGL shader + carousel) waits for browser idle
+  // so it never competes with first paint / taps on mid-range Android.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setIdle(true), { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setIdle(true), 600);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!rootRef.current) return;
@@ -68,7 +80,7 @@ export default function Home() {
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] sm:object-center" />
           <div className="lux-grid absolute inset-0" aria-hidden="true" />
           <div className="hero-aurora" aria-hidden="true" />
-          <Suspense fallback={null}><HeroShader /></Suspense>
+          {idle && <Suspense fallback={null}><HeroShader /></Suspense>}
           <div className="hero-sparkles" aria-hidden="true" />
           <div className="hero-holo-ring" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-l from-[#07050f]/92 via-[#0a0618]/55 to-transparent" />
@@ -112,9 +124,13 @@ export default function Home() {
 
       {/* ===== Luxury showcase carousel (Embla, auto-play on screen) ===== */}
       <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="عرض مميز">
-        <Suspense fallback={<div className="aspect-[16/8] rounded-[1.6rem] border border-[#c6a15b]/20 bg-[#0d0c10]" aria-hidden="true" />}>
-          <ShowcaseCarousel />
-        </Suspense>
+        {idle ? (
+          <Suspense fallback={<div className="aspect-[16/8] rounded-[1.6rem] border border-[#c6a15b]/20 bg-[#0d0c10]" aria-hidden="true" />}>
+            <ShowcaseCarousel />
+          </Suspense>
+        ) : (
+          <div className="aspect-[16/8] rounded-[1.6rem] border border-[#c6a15b]/20 bg-[#0d0c10]" aria-hidden="true" />
+        )}
       </section>
 
       {/* ===== Clickable offers/sections marquee: real content, no invented prices ===== */}

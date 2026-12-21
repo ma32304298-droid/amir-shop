@@ -131,3 +131,57 @@ test('header search query reaches the catalog search box', async ({ page }) => {
   await page.goto('/catalog?search=PUBG');
   await expect(page.getByPlaceholder(/ابحث عن منتج أو خدمة/)).toHaveValue('PUBG');
 });
+
+test('header shows sign-in for guests and account menu for members', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('header').getByRole('link', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
+
+  // Local fake session only — never real credentials or production data.
+  await page.route('**/rest/v1/profiles*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }),
+  );
+  await page.route('**/auth/v1/logout*', (route) =>
+    route.fulfill({ status: 204, body: '' }),
+  );
+  await page.addInitScript(() => {
+    const user = {
+      id: '00000000-0000-4000-8000-000000000001',
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: 'member@example.test',
+      app_metadata: { provider: 'google' },
+      user_metadata: { full_name: 'Test Member' },
+      created_at: '2026-01-01T00:00:00.000Z',
+    };
+    localStorage.setItem('sb-127-auth-token', JSON.stringify({
+      access_token: 'test-access-token',
+      refresh_token: 'test-refresh-token',
+      token_type: 'bearer',
+      expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user,
+    }));
+  });
+  await page.goto('/');
+
+  const header = page.locator('header');
+  await expect(header.getByRole('link', { name: 'تسجيل الدخول', exact: true })).toHaveCount(0);
+  const accountButton = header.getByRole('button', { name: 'حسابي' });
+  await expect(accountButton).toBeVisible();
+  await expect(accountButton).toContainText('Test Member');
+
+  await accountButton.click();
+  const menu = page.getByRole('menu', { name: 'حسابي' });
+  await expect(menu).toBeVisible();
+  await expect(menu).toContainText('member@example.test');
+  await expect(menu.getByRole('menuitem', { name: /طلباتي/ })).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: /لوحة الإدارة/ })).toHaveCount(0);
+
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+
+  await accountButton.click();
+  await page.getByRole('menuitem', { name: /تسجيل الخروج/ }).click();
+  await expect(header.getByRole('link', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
+});

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { Bot, Check, Copy, Eraser, Headphones, Lock, Mic, MicOff, Send, Sparkles, ThumbsDown, ThumbsUp, Volume2, VolumeX, X } from 'lucide-react';
 import {
   ASSISTANT_ACTIONS,
@@ -33,7 +33,17 @@ const GREETING: Message = {
  * dialect, typos and follow-up questions; unknown questions hand off to
  * human support instead of inventing an answer.
  */
+const CONTEXTUAL_CHIPS: Array<{ match: (path: string) => boolean; chips: string[] }> = [
+  { match: (p) => p.startsWith('/track') || p.startsWith('/orders'), chips: ['أين أتتبع طلبي؟', 'دفعت ولم يتغير وضع طلبي', 'كم يستغرق التنفيذ؟'] },
+  { match: (p) => p.startsWith('/support'), chips: ['عندي مشكلة في طلب', 'أدخلت ID خاطئ، ماذا أفعل؟', 'كيف أدفع؟'] },
+  { match: (p) => p.startsWith('/order'), chips: ['كيف أدفع ببنكيلي؟', 'ماذا أكتب في إثبات التحويل؟', 'أدخلت ID خاطئ، ماذا أفعل؟'] },
+  { match: (p) => p.startsWith('/wallet'), chips: ['ما هي محفظة النقاط؟', 'كيف أشحن لعبة؟'] },
+  { match: (p) => p.startsWith('/account'), chips: ['نسيت كلمة المرور', 'كيف أشحن لعبة؟'] },
+];
+
 export function StoreAssistant() {
+  const [location] = useLocation();
+  const contextualChips = CONTEXTUAL_CHIPS.find((entry) => entry.match(location))?.chips ?? [];
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
@@ -321,6 +331,16 @@ export function StoreAssistant() {
               <button key={action.label} type="button" disabled={typing} onClick={() => ask(action.question)} className="rounded-xl border border-[#c6a15b]/25 bg-[#c6a15b]/[0.06] px-2 py-2 text-[10px] font-black text-[#f0d48c] transition hover:bg-[#c6a15b]/[0.16] disabled:opacity-50">{action.label}</button>
             ))}
           </div>
+          {contextualChips.length > 0 && (
+            <div className="relative flex flex-wrap gap-1.5 px-4 pb-2" aria-label="مساعدة حسب الصفحة">
+              {contextualChips.map((question) => (
+                <button key={question} type="button" disabled={typing} onClick={() => ask(question)}
+                  className="rounded-full border border-[#e6cb87]/45 bg-[#e6cb87]/10 px-2.5 py-1.5 text-[10px] font-black text-[#f6e3ae] transition hover:bg-[#e6cb87]/20 disabled:opacity-50">
+                  {question}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="relative flex flex-wrap gap-1.5 px-4 pb-2.5" aria-label="أسئلة مقترحة">
             {lastSuggestions.map((question) => (
               <button

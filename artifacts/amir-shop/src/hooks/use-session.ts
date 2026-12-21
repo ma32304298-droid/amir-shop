@@ -11,8 +11,15 @@ import { supabase } from '@/lib/supabase';
  * stays false for guests and customers, so admin-only links can be
  * shown only to a signed-in admin.
  */
+export type SessionUser = {
+  id: string;
+  email: string | null;
+  name: string | null;
+  avatarUrl: string | null;
+};
+
 export function useSession() {
-  const [userId, setUserId] = useState<string | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -20,10 +27,24 @@ export function useSession() {
     let alive = true;
     let sequence = 0;
 
-    const applySession = (nextUserId: string | null) => {
+    const applySession = (sessionUser: { id: string; email?: string; user_metadata?: Record<string, unknown> } | null) => {
+      const nextUserId = sessionUser?.id ?? null;
       const current = ++sequence;
       if (!alive) return;
-      setUserId(nextUserId);
+      const meta = sessionUser?.user_metadata ?? {};
+      const pick = (...keys: string[]) => {
+        for (const key of keys) {
+          const value = meta[key];
+          if (typeof value === 'string' && value.trim()) return value.trim();
+        }
+        return null;
+      };
+      setUser(sessionUser ? {
+        id: sessionUser.id,
+        email: sessionUser.email ?? null,
+        name: pick('full_name', 'name'),
+        avatarUrl: pick('avatar_url', 'picture'),
+      } : null);
       setLoading(false);
       // Hide admin-only UI until this exact user's profile is verified.
       setIsAdmin(false);
@@ -52,13 +73,13 @@ export function useSession() {
     };
 
     supabase.auth.getSession()
-      .then(({ data }) => applySession(data.session?.user?.id ?? null))
+      .then(({ data }) => applySession(data.session?.user ?? null))
       .catch(() => { if (alive) setLoading(false); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      applySession(session?.user?.id ?? null);
+      applySession(session?.user ?? null);
     });
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
 
-  return { userId, isMember: Boolean(userId), isAdmin, loading };
+  return { user, userId: user?.id ?? null, isMember: Boolean(user), isAdmin, loading };
 }
