@@ -260,7 +260,7 @@ test('luxury showcase carousel renders and advances', async ({ page }) => {
   await page.goto('/');
   const carousel = page.getByTestId('showcase-carousel');
   await expect(carousel).toBeVisible();
-  await expect(carousel.getByText('شحن الألعاب')).toBeVisible();
+  await expect(carousel.getByText('شحن الألعاب').first()).toBeVisible();
   await carousel.getByRole('button', { name: 'الشريحة التالية' }).click();
-  await expect(carousel.getByText('ألعاب أكثر')).toBeVisible();
+  await expect(carousel.getByText('ألعاب أكثر').first()).toBeVisible();
 });
