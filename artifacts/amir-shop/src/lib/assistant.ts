@@ -157,11 +157,20 @@ const ENTRIES: Entry[] = [
   },
   {
     id: 'paid-stuck',
-    phrases: ['دفعت ولم', 'دفعت وما وصل', 'حولت ولم', 'لم يصل الشحن', 'ما وصل الشحن', 'دفعت من زمان'],
+    phrases: ['دفعت ولم', 'دفعت وما وصل', 'حولت ولم', 'لم يصل الشحن', 'ما وصل الشحن', 'دفعت من زمان', 'وما وصلي', 'ما وصلي الشحن', 'ما وصلي', 'ما وصلني', 'لسا ما وصل', 'لسه ما وصل', 'دفعت وما وصل'], 
     keywords: ['دفعت', 'حولت'],
     text: 'لا تدفع مرة ثانية. تأكد أولاً أنك رفعت إثبات التحويل داخل الطلب نفسه وأن الحالة ليست «مرفوض»، ثم انتظر مراجعة الإدارة لوصول الدفع. إن تأخر الاعتماد عن المعتاد أو رُفض الطلب رغم الدفع، تواصل مع الدعم البشري برقم الطلب وصورة الإثبات، وسيتحققون من التحويل يدوياً.',
     links: [L.track, L.support],
     suggestions: ['أين أتتبع طلبي؟', 'عندي مشكلة في طلب'],
+    handoff: true,
+  },
+  {
+    id: 'payment-trouble',
+    phrases: ['مبلغ ناقص', 'حولت مبلغ غلط', 'نسيت رقم العمليه', 'رقم المرجع', 'شبكه بينانس', 'شبكة بينانس', 'اين ارفع الاثبات', 'وين ارفع الاثبات', 'مشكله في الدفع', 'مشكلة في الدفع', 'رفض الاثبات', 'الصوره غير واضحه'],
+    keywords: ['مرجع', 'txid', 'شبكه', 'ناقص'],
+    text: 'خلّينا نفحصها خطوة خطوة دون دفع ثانٍ: ١) تأكد أن المبلغ المحوّل يطابق مبلغ الطلب كاملاً بالأوقية، وأن التحويل ذهب لحساب الاستقبال الظاهر في صفحة الطلب نفسها لا لرقم من خارجها. ٢) ارفع صورة إثبات واضحة داخل الطلب يظهر فيها المبلغ ورقم العملية/المرجع والتاريخ. ٣) في Binance تأكد أن الشبكة هي المطلوبة في صفحة الطلب واحتفظ بمعرف المعاملة TxID. إن كان المبلغ ناقصاً أو ذهب لحساب خاطئ، لا تحوّل الفرق من نفسك؛ تواصل مع الدعم برقم الطلب والإثبات وسيوجّهك بأمان.',
+    links: [L.orders, L.support],
+    suggestions: ['دفعت ولم يتغير وضع طلبي', 'أين أتتبع طلبي؟', 'عندي مشكلة في طلب'],
     handoff: true,
   },
   {
@@ -447,6 +456,13 @@ const SYNONYMS: Record<string, string> = {
   وين: 'اين', فين: 'اين', كيفاش: 'كيف', شلون: 'كيف', ازاي: 'كيف',
   نبغي: 'ابغى', بدي: 'ابغى', عايز: 'ابغى', اريد: 'ابغى', بغيت: 'ابغى',
   مساعده: 'مساعده', هلب: 'مساعده',
+  // Hassaniya / Levantine / Egyptian price & time words
+  شحال: 'سعر', كده: 'سعر', قديش: 'سعر', بكام: 'سعر', بكم: 'سعر',
+  لسا: 'الان', لسه: 'الان', هلق: 'الان', دلوقتي: 'الان', ذرك: 'الان', ظرك: 'الان',
+  خلصت: 'دفعت', سددت: 'دفعت', حولتها: 'حولت',
+  ياسر: 'كثير', برشا: 'كثير', اوي: 'كثير', كتير: 'كثير',
+  زين: 'تمام', مليح: 'تمام', كويس: 'تمام',
+  علاش: 'ليش', ليه: 'ليش',
 };
 
 export function normalizeAssistantText(value: string): string {
@@ -612,6 +628,17 @@ function naturalFallback(question: string, history: AssistantTurn[]): AssistantA
       : `الناتج: ${Number.isInteger(r) ? r : r.toFixed(2)} 🧮 شفت؟ أقدر أساعد حتى برا المتجر. شنو بعد؟` };
   }
   const isQuestion = /[؟?]/.test(question) || /^(ما|من|لماذا|كيف|متى|اين|هل|شنو|ليش|علاش)\b/.test(q);
+  const recentFallbacks = history.slice(-4).filter((t) => t.role === 'assistant' && t.topic === 'chat').length;
+  if (isQuestion && recentFallbacks >= 2) {
+    return {
+      text: 'أحس أني ما جاوبتك على ما تريد بعد محاولتين، فالأفضل يتدخل إنسان من الدعم. اضغط «ملخص للدعم» أسفل المحادثة لنسخ ملخص جاهز، أو افتح صفحة الدعم مباشرة — دون كلمة مرور أو رمز تحقق أبداً.',
+      links: [L.support, L.track],
+      handoff: true,
+      topic: 'handoff',
+      confidence: 0.6,
+      suggestions: ['كيف أشحن لعبة؟', 'كيف أدفع؟'],
+    };
+  }
   if (isQuestion) {
     const replies = [
       'سؤال حلو 🤔 بصراحة ما عندي معلومة مؤكدة عنه هنا، وما أخترع لك جواباً. تخصصي الأقوى هو المتجر: الشحن والاشتراكات والدفع والتتبع. اسألني عنها أو كمّل دردشة.',
@@ -741,12 +768,12 @@ export const ASSISTANT_GREETING =
 
 /** Known store products the assistant can route to (no invented prices). */
 const PRODUCTS: Array<{ names: string[]; label: string; href: string; kind: string }> = [
-  { names: ['ببجي', 'pubg', 'شدات'], label: 'PUBG Mobile', href: '/games', kind: 'شحن لعبة' },
-  { names: ['freefire', 'فري فاير', 'جواهر فري'], label: 'Free Fire', href: '/games', kind: 'شحن لعبة' },
+  { names: ['ببجي', 'pubg', 'شدات', 'يو سي', 'uc'], label: 'PUBG Mobile', href: '/games', kind: 'شحن لعبة' },
+  { names: ['freefire', 'فري فاير', 'فريفاير', 'ff', 'جواهر فري'], label: 'Free Fire', href: '/games', kind: 'شحن لعبة' },
   { names: ['efootball', 'اي فوتبول', 'بيس'], label: 'eFootball', href: '/games', kind: 'شحن لعبة' },
   { names: ['فيفا', 'fifa', 'fc mobile', 'اف سي'], label: 'FC Mobile', href: '/games', kind: 'شحن لعبة' },
   { names: ['موبايل ليجندز', 'mobile legends'], label: 'Mobile Legends', href: '/games', kind: 'شحن لعبة' },
-  { names: ['روبلوكس', 'roblox'], label: 'Roblox', href: '/games', kind: 'شحن لعبة' },
+  { names: ['روبلوكس', 'roblox', 'روبوكس', 'robux'], label: 'Roblox', href: '/games', kind: 'شحن لعبة' },
   { names: ['كلاش اوف كلانس', 'clash of clans'], label: 'Clash of Clans', href: '/games', kind: 'شحن لعبة' },
   { names: ['كلاش رويال', 'clash royale'], label: 'Clash Royale', href: '/games', kind: 'شحن لعبة' },
   { names: ['براول', 'brawl'], label: 'Brawl Stars', href: '/games', kind: 'شحن لعبة' },
@@ -791,10 +818,11 @@ export function productSearchAnswer(question: string): AssistantAnswer | null {
 
 /** Extract an order code the visitor typed, to deep-link tracking. */
 export function extractOrderCode(question: string): string | null {
-  const match = question.match(/\b(?:AS|ORD|طلب)?[-# ]?([A-Z0-9]{6,12})\b/i);
+  const latin = question.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  const match = latin.match(/(?:AS|ORD|طلب|كود)?\s*[-#]?\s*([A-Z0-9]{4}(?:[ -][A-Z0-9]{2,6}){1,2}|[A-Z0-9]{6,12})\b/i);
   if (!match) return null;
-  const code = match[1].toUpperCase();
-  if (!/\d/.test(code)) return null;
+  const code = match[1].replace(/[ -]/g, '').toUpperCase();
+  if (code.length < 6 || code.length > 12 || !/\d/.test(code)) return null;
   return code;
 }
 

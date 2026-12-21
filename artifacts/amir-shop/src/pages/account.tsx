@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { supabase } from '@/lib/supabase';
-import { Loader2, UserRound, LogIn, UserPlus, Mail, LockKeyhole, LogOut, ShoppingBag, KeyRound, Apple, Facebook } from 'lucide-react';
+import { Loader2, UserRound, LogIn, UserPlus, Mail, LockKeyhole, LogOut, ShoppingBag, KeyRound, Apple, Facebook, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { storeConfig } from '@/lib/store-config';
 
@@ -236,6 +236,7 @@ export default function AccountPage() {
           </div>
           <div className="grid gap-3">
             <Link href="/orders" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-white"><ShoppingBag className="h-4 w-4" /> عرض طلباتي</Link>
+            <Link href="/account/settings" className="flex items-center justify-center gap-2 rounded-xl border border-[#c6a15b]/40 bg-[#c6a15b]/10 px-4 py-3 text-sm font-bold text-[#f1d28c] hover:bg-[#c6a15b]/15"><Settings2 className="h-4 w-4" /> إعدادات حسابي</Link>
             <button onClick={() => { setMode('reset'); setEmail(signedInEmail); }} className="flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/5"><KeyRound className="h-4 w-4" /> إعادة تعيين كلمة المرور</button>
             <button onClick={signOut} disabled={busy} className="flex items-center justify-center gap-2 rounded-xl border border-red-400/20 px-4 py-3 text-sm font-semibold text-red-300 disabled:opacity-50"><LogOut className="h-4 w-4" /> {busy ? 'جارٍ تسجيل الخروج...' : 'تسجيل الخروج'}</button>
           </div>

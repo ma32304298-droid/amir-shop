@@ -21,6 +21,7 @@ const AdminPriceDraftReview = lazy(() => import('@/pages/admin/price-draft-revie
 const AdminOrders = lazy(() => import('@/pages/admin/orders'));
 const NotFound = lazy(() => import('@/pages/not-found'));
 const AccountPage = lazy(() => import('@/pages/account'));
+const AccountSettingsPage = lazy(() => import('@/pages/account-settings'));
 const AdminPayments = lazy(() => import('@/pages/admin/payments'));
 const AdminPaymentAudit = lazy(() => import('@/pages/admin/payment-audit'));
 const AdminOps = lazy(() => import('@/pages/admin/ops'));
@@ -74,6 +75,7 @@ function MainRouter() {
         <Route path="/orders" component={MyOrders} />
         <Route path="/library" component={DigitalLibrary} />
         <Route path="/wallet" component={WalletPage} />
+        <Route path="/account/settings" component={AccountSettingsPage} />
         <Route path="/account" component={AccountPage} />
         <Route path="/games" component={GamesPage} />
         <Route path="/games/:id" component={GameDetail} />

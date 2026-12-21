@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'wouter';
 import {
   BadgePercent, ChevronDown, Crown, Gamepad2, Globe2, Headphones, Home, LayoutDashboard,
-  Library, LogOut, Menu, PackageSearch, Search, ShieldCheck, ShoppingCart, Smartphone, UserRound, Wallet, X, Zap,
+  Library, LogOut, Menu, Settings2, PackageSearch, Search, ShieldCheck, ShoppingCart, Smartphone, UserRound, Wallet, X, Zap,
 } from 'lucide-react';
 import { NotificationsCenter } from '@/components/notifications-center';
 import { StoreAssistant } from '@/components/store-assistant';
@@ -58,10 +58,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const isRTL = language === 'ar';
 
   const t = language === 'en'
-    ? { home: 'Home', games: 'Games', apps: 'Apps & subscriptions', offers: 'Offers', track: 'Track order', support: 'Support', account: 'My account', login: 'Sign in', logout: 'Sign out', cart: 'Cart', orders: 'My orders', wallet: 'My wallet', library: 'Digital library', admin: 'Admin panel', search: 'Search for a game, subscription, or service…', searchButton: 'Search', allCategories: 'All categories', secure: 'Secure payment via Bankily, Masrivi & Sedad', local: 'Mauritania · Prices in MRU', autoSoon: 'Instant auto top-up — coming soon', rights: 'All rights reserved', tagline: 'Game top-ups & digital subscriptions' }
+    ? { home: 'Home', games: 'Games', apps: 'Apps & subscriptions', offers: 'Offers', track: 'Track order', support: 'Support', account: 'My account', settings: 'Account settings', login: 'Sign in', logout: 'Sign out', cart: 'Cart', orders: 'My orders', wallet: 'My wallet', library: 'Digital library', admin: 'Admin panel', search: 'Search for a game, subscription, or service…', searchButton: 'Search', allCategories: 'All categories', secure: 'Secure payment via Bankily, Masrivi & Sedad', local: 'Mauritania · Prices in MRU', autoSoon: 'Instant auto top-up — coming soon', rights: 'All rights reserved', tagline: 'Game top-ups & digital subscriptions' }
     : language === 'fr'
-      ? { home: 'Accueil', games: 'Jeux', apps: 'Apps & abonnements', offers: 'Offres', track: 'Suivi', support: 'Assistance', account: 'Mon compte', login: 'Se connecter', logout: 'Se déconnecter', cart: 'Panier', orders: 'Mes commandes', wallet: 'Mon portefeuille', library: 'Bibliothèque numérique', admin: "Panneau d'administration", search: 'Rechercher un jeu, un abonnement…', searchButton: 'Rechercher', allCategories: 'Catégories', secure: 'Paiement sécurisé via Bankily, Masrivi & Sedad', local: 'Mauritanie · Prix en MRU', autoSoon: 'Recharge automatique — bientôt', rights: 'Tous droits réservés', tagline: 'Recharges de jeux & abonnements numériques' }
-      : { home: 'الرئيسية', games: 'الألعاب', apps: 'التطبيقات والاشتراكات', offers: 'العروض', track: 'تتبع الطلب', support: 'الدعم', account: 'حسابي', login: 'تسجيل الدخول', logout: 'تسجيل الخروج', cart: 'السلة', orders: 'طلباتي', wallet: 'محفظتي', library: 'مكتبتي الرقمية', admin: 'لوحة الإدارة', search: 'ابحث عن لعبة، اشتراك، أو خدمة…', searchButton: 'بحث', allCategories: 'كل الفئات', secure: 'دفع آمن عبر بنكيلي ومصرفي والسداد', local: 'موريتانيا · الأسعار بالأوقية MRU', autoSoon: 'الشحن الآلي الفوري — ستتوفر قريباً', rights: 'جميع الحقوق محفوظة', tagline: 'شحن ألعاب • اشتراكات رقمية' };
+      ? { home: 'Accueil', games: 'Jeux', apps: 'Apps & abonnements', offers: 'Offres', track: 'Suivi', support: 'Assistance', account: 'Mon compte', settings: 'Paramètres du compte', login: 'Se connecter', logout: 'Se déconnecter', cart: 'Panier', orders: 'Mes commandes', wallet: 'Mon portefeuille', library: 'Bibliothèque numérique', admin: "Panneau d'administration", search: 'Rechercher un jeu, un abonnement…', searchButton: 'Rechercher', allCategories: 'Catégories', secure: 'Paiement sécurisé via Bankily, Masrivi & Sedad', local: 'Mauritanie · Prix en MRU', autoSoon: 'Recharge automatique — bientôt', rights: 'Tous droits réservés', tagline: 'Recharges de jeux & abonnements numériques' }
+      : { home: 'الرئيسية', games: 'الألعاب', apps: 'التطبيقات والاشتراكات', offers: 'العروض', track: 'تتبع الطلب', support: 'الدعم', account: 'حسابي', settings: 'إعدادات الحساب', login: 'تسجيل الدخول', logout: 'تسجيل الخروج', cart: 'السلة', orders: 'طلباتي', wallet: 'محفظتي', library: 'مكتبتي الرقمية', admin: 'لوحة الإدارة', search: 'ابحث عن لعبة، اشتراك، أو خدمة…', searchButton: 'بحث', allCategories: 'كل الفئات', secure: 'دفع آمن عبر بنكيلي ومصرفي والسداد', local: 'موريتانيا · الأسعار بالأوقية MRU', autoSoon: 'الشحن الآلي الفوري — ستتوفر قريباً', rights: 'جميع الحقوق محفوظة', tagline: 'شحن ألعاب • اشتراكات رقمية' };
 
   const navItems = [
     { href: '/', label: t.home, icon: Home },
@@ -165,6 +165,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     <nav className="py-1.5 text-[13px] font-bold text-[#e8dcc0]">
                       {[
                         { href: '/account', label: t.account, icon: UserRound },
+                        { href: '/account/settings', label: t.settings, icon: Settings2 },
                         { href: '/orders', label: t.orders, icon: ShoppingCart },
                         { href: '/wallet', label: t.wallet, icon: Wallet },
                         { href: '/library', label: t.library, icon: Library },
@@ -278,6 +279,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Link href="/wallet" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Wallet className="h-4 w-4 text-[#d7b86f]" />{t.wallet}</Link>
                 <Link href="/library" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Library className="h-4 w-4 text-[#d7b86f]" />{t.library}</Link>
                 <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><UserRound className="h-4 w-4 text-[#d7b86f]" />{t.account}</Link>
+                {user && <Link href="/account/settings" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3.5 text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Settings2 className="h-4 w-4 text-[#d7b86f]" />{t.settings}</Link>}
                 {isAdminUser && (
                   <Link href="/admin/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl border border-[#c6a15b]/30 bg-[#c6a15b]/10 px-3 py-3.5 text-sm font-black text-[#f1d28c] hover:bg-[#c6a15b]/15"><LayoutDashboard className="h-4 w-4" />{t.admin}</Link>
                 )}

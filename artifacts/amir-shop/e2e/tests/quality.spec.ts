@@ -185,3 +185,59 @@ test('header shows sign-in for guests and account menu for members', async ({ pa
   await page.getByRole('menuitem', { name: /تسجيل الخروج/ }).click();
   await expect(header.getByRole('link', { name: 'تسجيل الدخول', exact: true })).toBeVisible();
 });
+
+test('account settings page saves display name with a local fake session', async ({ page }) => {
+  // Local fake session only — never real credentials or production data.
+  let savedBody = '';
+  await page.route('**/rest/v1/profiles*', async (route) => {
+    if (route.request().method() === 'PATCH') {
+      savedBody = route.request().postData() ?? '';
+      await route.fulfill({ status: 204, body: '' });
+    } else {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          display_name: 'Test Member', phone: null,
+          notify_order_updates: true, preferred_language: 'ar',
+          is_admin: false, role: 'user', is_banned: false,
+        }),
+      });
+    }
+  });
+  await page.route('**/auth/v1/user*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', email: 'member@example.test', user_metadata: { full_name: 'Test Member' } }) }),
+  );
+  await page.addInitScript(() => {
+    const user = {
+      id: '00000000-0000-4000-8000-000000000001',
+      aud: 'authenticated', role: 'authenticated',
+      email: 'member@example.test',
+      app_metadata: { provider: 'google' },
+      identities: [{ provider: 'google' }],
+      user_metadata: { full_name: 'Test Member' },
+      created_at: '2026-01-01T00:00:00.000Z',
+    };
+    localStorage.setItem('sb-127-auth-token', JSON.stringify({
+      access_token: 'local-test-token', refresh_token: 'local-test-refresh',
+      token_type: 'bearer', expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600, user,
+    }));
+  });
+
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/account/settings');
+    await expect(page.getByRole('heading', { name: 'إعدادات حسابي' })).toBeVisible();
+    await expect(page.getByText('member@example.test')).toBeVisible();
+    await expect(page.getByText(/دخلت عبر Google/)).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'إشعارات تحديثات الطلب' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /تسجيل الخروج من كل الأجهزة/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /طلب حذف حسابي/ })).toBeVisible();
+  }
+
+  await page.getByLabel('الاسم المعروض').fill('اسم جديد');
+  await page.getByRole('button', { name: 'حفظ الإعدادات' }).click();
+  await expect(page.getByText('حُفظت إعدادات حسابك.')).toBeVisible();
+  expect(savedBody).toContain('اسم جديد');
+});

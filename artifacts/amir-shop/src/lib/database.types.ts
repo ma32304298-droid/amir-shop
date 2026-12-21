@@ -715,7 +715,9 @@ export type Database = {
           display_name: string | null
           is_admin: boolean | null
           is_banned: boolean | null
+          notify_order_updates: boolean
           phone: string | null
+          preferred_language: string
           role: string | null
           updated_at: string | null
           user_id: string
@@ -727,7 +729,9 @@ export type Database = {
           display_name?: string | null
           is_admin?: boolean | null
           is_banned?: boolean | null
+          notify_order_updates?: boolean
           phone?: string | null
+          preferred_language?: string
           role?: string | null
           updated_at?: string | null
           user_id: string
@@ -738,7 +742,9 @@ export type Database = {
           display_name?: string | null
           is_admin?: boolean | null
           is_banned?: boolean | null
+          notify_order_updates?: boolean
           phone?: string | null
+          preferred_language?: string
           role?: string | null
           updated_at?: string | null
           user_id?: string

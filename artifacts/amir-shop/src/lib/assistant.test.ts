@@ -234,3 +234,36 @@ describe('store assistant — natural chat, any words', () => {
     expect(answerAssistant('ما هي عاصمة اليابان؟').text).toContain('ما أخترع');
   });
 });
+
+describe('store assistant — Antigravity review improvements', () => {
+  it('understands Hassaniya/Levantine/Egyptian paid-but-stuck phrasing', () => {
+    for (const q of ['خلصت وما وصلي الشحن', 'لسا ما وصل طلبي', 'لسه ما وصل الشحن']) {
+      expect(answerAssistant(q).topic, q).toBe('paid-stuck');
+    }
+  });
+  it('troubleshoots payment problems step by step without a second payment', () => {
+    const a = answerAssistant('حولت مبلغ ناقص، ماذا أفعل؟');
+    expect(a.topic).toBe('payment-trouble');
+    expect(a.text).toContain('دون دفع ثانٍ');
+    expect(a.handoff).toBe(true);
+  });
+  it('routes product abbreviations without inventing prices', async () => {
+    const { productSearchAnswer } = await import('./assistant');
+    expect(productSearchAnswer('عندكم ff؟')?.text).toContain('Free Fire');
+    expect(productSearchAnswer('ابغى روبوكس')?.text).toContain('Roblox');
+  });
+  it('extracts flexible order codes with spaces and Arabic digits', async () => {
+    const { extractOrderCode } = await import('./assistant');
+    expect(extractOrderCode('كود طلبي 1234 56')).toBe('123456');
+    expect(extractOrderCode('طلبي #١٢٣٤٥٦')).toBe('123456');
+  });
+  it('offers human handoff after repeated not-understood questions', () => {
+    const history = [
+      { role: 'assistant' as const, text: 'x', topic: 'chat' },
+      { role: 'assistant' as const, text: 'y', topic: 'chat' },
+    ];
+    const a = answerAssistant('ما هي عاصمة كوكب زحل؟', history);
+    expect(a.topic).toBe('handoff');
+    expect(a.handoff).toBe(true);
+  });
+});
