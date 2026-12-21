@@ -230,6 +230,24 @@ const ENTRIES: Entry[] = [
     suggestions: ['أين أتتبع طلبي؟', 'دفعت ولم يتغير وضع طلبي'],
     handoff: true,
   },
+
+  {
+    id: 'coupon-how',
+    phrases: ['كيف استخدم الكوبون', 'استخدام كوبون', 'عندي كوبون'],
+    keywords: ['كوبونات'],
+    text: 'إن كان عندك كوبون رسمي من إدارة المتجر، أدخله في خطوة إتمام الطلب إن ظهر حقل الكوبون هناك، وتأكد أن الخصم ظهر في المبلغ قبل التحويل. لا تشترِ أكواداً من أشخاص خارج المتجر، ولا أخترع لك كود خصم؛ العروض الرسمية تُعلن في قسم العروض.',
+    links: [L.offers, L.support],
+    suggestions: ['هل توجد عروض وخصومات؟', 'كيف أدفع؟'],
+  },
+  {
+    id: 'refund',
+    phrases: ['اريد استرداد', 'استرجاع المبلغ', 'استرداد المبلغ'],
+    keywords: ['استرداد', 'استرجاع'],
+    text: 'طلبات الاسترداد يراجعها الدعم البشري حالة بحالة حسب حالة الطلب وتنفيذه، ولا أعدك بنتيجة من هنا. تواصل مع الدعم برقم الطلب واشرح السبب، ولا ترسل كلمة مرور أو رمز تحقق. إن لم يُنفَّذ الشحن بعد فأسرع بالتواصل.',
+    links: [L.support, L.track],
+    suggestions: ['عندي مشكلة في طلب', 'أين أتتبع طلبي؟'],
+    handoff: true,
+  },
   {
     id: 'thanks',
     phrases: ['بارك الله فيك', 'يعطيك العافيه'],
@@ -424,7 +442,13 @@ export function answerAssistant(question: string, history: AssistantTurn[] = [])
   if (!trimmed) return FALLBACK;
   if (looksSensitive(trimmed)) return SENSITIVE;
 
+  const product = productSearchAnswer(trimmed);
   const scored = scoreEntries(trimmed);
+  if (product && /(كم|سعر|ابحث|عندكم|موجود|اشتراك|باقه|باقات)/.test(normalizeAssistantText(trimmed))) {
+    const code = extractOrderCode(trimmed);
+    void code;
+    return product;
+  }
   const top = scored[0];
   const normalized = normalizeAssistantText(trimmed);
   const wordCount = normalized.split(' ').filter(Boolean).length;
@@ -510,3 +534,90 @@ export const ASSISTANT_QUICK_QUESTIONS = [
 
 export const ASSISTANT_GREETING =
   'أهلاً بك في Amir Shop 🌟 اسألني عن الشحن، الدفع، الباقات، المحفظة، أو تتبع طلبك — أجاوبك فوراً من معلومات المتجر، وإن احتجت إنساناً أحوّلك للدعم. كلامك يبقى في متصفحك ولا يُرسل لأي جهة.';
+
+
+/** Known store products the assistant can route to (no invented prices). */
+const PRODUCTS: Array<{ names: string[]; label: string; href: string; kind: string }> = [
+  { names: ['ببجي', 'pubg', 'شدات'], label: 'PUBG Mobile', href: '/games', kind: 'شحن لعبة' },
+  { names: ['freefire', 'فري فاير', 'جواهر فري'], label: 'Free Fire', href: '/games', kind: 'شحن لعبة' },
+  { names: ['efootball', 'اي فوتبول', 'بيس'], label: 'eFootball', href: '/games', kind: 'شحن لعبة' },
+  { names: ['فيفا', 'fifa', 'fc mobile', 'اف سي'], label: 'FC Mobile', href: '/games', kind: 'شحن لعبة' },
+  { names: ['موبايل ليجندز', 'mobile legends'], label: 'Mobile Legends', href: '/games', kind: 'شحن لعبة' },
+  { names: ['روبلوكس', 'roblox'], label: 'Roblox', href: '/games', kind: 'شحن لعبة' },
+  { names: ['كلاش اوف كلانس', 'clash of clans'], label: 'Clash of Clans', href: '/games', kind: 'شحن لعبة' },
+  { names: ['كلاش رويال', 'clash royale'], label: 'Clash Royale', href: '/games', kind: 'شحن لعبة' },
+  { names: ['براول', 'brawl'], label: 'Brawl Stars', href: '/games', kind: 'شحن لعبة' },
+  { names: ['شاهد', 'shahid'], label: 'MBC Shahid', href: '/apps', kind: 'اشتراك تطبيق' },
+  { names: ['سبوتيفاي', 'spotify'], label: 'Spotify', href: '/apps', kind: 'اشتراك تطبيق' },
+  { names: ['chatgpt', 'شات جي بي تي', 'تشات جي بي تي'], label: 'ChatGPT', href: '/apps', kind: 'اشتراك ذكاء اصطناعي' },
+  { names: ['كلود', 'claude'], label: 'Claude', href: '/apps', kind: 'اشتراك ذكاء اصطناعي' },
+  { names: ['جيميني', 'gemini', 'جوجل اي'], label: 'Google AI / Gemini', href: '/apps', kind: 'اشتراك ذكاء اصطناعي' },
+  { names: ['نتفليكس', 'netflix'], label: 'Netflix', href: '/apps', kind: 'اشتراك بث' },
+];
+
+/** Product-search intent (conversational-commerce pattern): route to the
+ *  real section; packages/prices stay members-only, never invented here. */
+export function productSearchAnswer(question: string): AssistantAnswer | null {
+  const q = normalizeAssistantText(question);
+  const product = PRODUCTS.find((item) => item.names.some((name) => q.includes(normalizeAssistantText(name))));
+  if (!product) return null;
+  const wantsPrice = /(كم|سعر|ثمن|باقه|باقات)/.test(q);
+  if (product.label === 'Netflix') {
+    return {
+      text: 'لا أؤكد توفر خدمة بعينها من هنا، فالمتاح المعتمد هو ما يظهر داخل قسم التطبيقات والاشتراكات بعد تسجيل الدخول. افتح القسم وتحقق بنفسك، وإن لم تجدها فهي غير متاحة حالياً.',
+      links: [L.apps, L.account],
+      handoff: false,
+      topic: 'product-search',
+      confidence: 0.85,
+      suggestions: ['ما أقسام المتجر؟', 'كيف أدفع؟'],
+    };
+  }
+  return {
+    text: `${product.label} موجود ضمن ${product.kind === 'شحن لعبة' ? 'قسم شحن الألعاب' : 'قسم التطبيقات والاشتراكات'} في Amir Shop.${wantsPrice ? ' الباقات والأسعار بالأوقية تظهر للمسجلين فقط، فلا أعطيك سعراً من عندي؛' : ''} افتح القسم واختر ${product.label}، سجّل دخولك لعرض الباقات المعتمدة الحالية، ثم أدخل بياناتك بدقة وادفع بوسيلة محلية وارفع إثبات التحويل.`,
+    links: [
+      { href: product.href, label: `فتح ${product.label}` },
+      L.account,
+      { href: '/catalog', label: 'تصفح المتجر كاملاً' },
+    ],
+    handoff: false,
+    topic: 'product-search',
+    confidence: 0.9,
+    suggestions: ['كيف أدفع؟', 'كم يستغرق التنفيذ؟', 'أين أتتبع طلبي؟'],
+  };
+}
+
+/** Extract an order code the visitor typed, to deep-link tracking. */
+export function extractOrderCode(question: string): string | null {
+  const match = question.match(/\b(?:AS|ORD|طلب)?[-# ]?([A-Z0-9]{6,12})\b/i);
+  if (!match) return null;
+  const code = match[1].toUpperCase();
+  if (!/\d/.test(code)) return null;
+  return code;
+}
+
+const ALL_QUESTIONS = [
+  ...ASSISTANT_QUICK_QUESTIONS,
+  'كيف أشحن ببجي؟', 'كيف أشحن فري فاير؟', 'اشتراك شاهد', 'اشتراك سبوتيفاي',
+  'اشتراك ChatGPT', 'اشتراك Claude', 'اشتراك Google AI', 'كيف أدفع ببنكيلي؟',
+  'دفعت ولم يتغير وضع طلبي', 'أدخلت ID خاطئ، ماذا أفعل؟', 'نسيت كلمة المرور',
+  'كيف أنشئ حساباً؟', 'هل توجد عروض وخصومات؟', 'كيف أستخدم الكوبون؟',
+  'أريد استرداد المبلغ', 'كم يستغرق التنفيذ؟', 'ما هي محفظة النقاط؟',
+  'ماذا أكتب في إثبات التحويل؟', 'عندي مشكلة في طلب',
+];
+
+/** Typing autocomplete over known questions (FAQ-search pattern). */
+export function assistantSuggestionsFor(input: string): string[] {
+  const q = normalizeAssistantText(input);
+  if (q.length < 2) return [];
+  return ALL_QUESTIONS.filter((item) => normalizeAssistantText(item).includes(q)).slice(0, 4);
+}
+
+/** Always-visible quick actions (quick-reply / canned-action pattern). */
+export const ASSISTANT_ACTIONS = [
+  { label: '🎮 شحن لعبة', question: 'كيف أشحن لعبة؟' },
+  { label: '📱 اشتراكات', question: 'ما أقسام المتجر؟' },
+  { label: '💳 الدفع', question: 'كيف أدفع؟' },
+  { label: '📦 تتبع طلب', question: 'أين أتتبع طلبي؟' },
+  { label: '👛 المحفظة', question: 'ما هي محفظة النقاط؟' },
+  { label: '🏷️ العروض', question: 'هل توجد عروض وخصومات؟' },
+] as const;

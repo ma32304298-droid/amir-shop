@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'wouter';
-import { Bot, Eraser, Headphones, Lock, Send, Sparkles, X } from 'lucide-react';
+import { Bot, Check, Copy, Eraser, Headphones, Lock, Mic, MicOff, Send, Sparkles, ThumbsDown, ThumbsUp, Volume2, VolumeX, X } from 'lucide-react';
 import {
+  ASSISTANT_ACTIONS,
   ASSISTANT_GREETING,
   ASSISTANT_QUICK_QUESTIONS,
   answerAssistant,
+  assistantSuggestionsFor,
   type AssistantTurn,
 } from '@/lib/assistant';
 
 type Message = AssistantTurn & {
   links?: Array<{ href: string; label: string }>;
   suggestions?: string[];
+  feedback?: 'up' | 'down';
 };
 
 const GREETING: Message = {
@@ -34,14 +37,71 @@ export function StoreAssistant() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([GREETING]);
+  const [listening, setListening] = useState(false);
+  const [voiceOut, setVoiceOut] = useState(false);
+  const [copied, setCopied] = useState<number | 'summary' | null>(null);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const [messages, setMessages] = useState<Message[]>(() => {
+    try {
+      const saved = sessionStorage.getItem('amir-assistant-thread');
+      if (saved) {
+        const parsed = JSON.parse(saved) as Message[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed.slice(-30);
+      }
+    } catch { /* private mode */ }
+    return [GREETING];
+  });
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+    try { sessionStorage.setItem('amir-assistant-thread', JSON.stringify(messages.slice(-30))); } catch { /* ignore */ }
   }, [messages, open, typing]);
+
+  const speak = (text: string) => {
+    if (!voiceOut || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text.replace(/[🌟👋🎮📱🏷️👛📚⚠️]/g, ''));
+    utterance.lang = 'ar-SA';
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const toggleListening = () => {
+    const Recognition = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition
+      ?? (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
+    if (!Recognition) return;
+    if (listening) { recognitionRef.current?.stop(); setListening(false); return; }
+    const recognition = new (Recognition as new () => {
+      lang: string; interimResults: boolean;
+      onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      onend: (() => void) | null; onerror: (() => void) | null;
+      start: () => void; stop: () => void;
+    })();
+    recognition.lang = 'ar-SA';
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript ?? '';
+      if (transcript) setInput(transcript);
+    };
+    recognition.onend = () => setListening(false);
+    recognition.onerror = () => setListening(false);
+    recognitionRef.current = recognition;
+    setListening(true);
+    recognition.start();
+  };
+  const speechSupported = typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+
+  const copyText = async (text: string, marker: number | 'summary') => {
+    try { await navigator.clipboard.writeText(text); setCopied(marker); setTimeout(() => setCopied(null), 1600); } catch { /* ignore */ }
+  };
+
+  const handoffSummary = () => {
+    const lines = messages.filter((m) => m.topic !== 'sensitive').slice(-8)
+      .map((m) => `${m.role === 'user' ? 'أنا' : 'المساعد'}: ${m.text}`);
+    return 'مرحباً دعم Amir Shop، هذه ملخص محادثتي مع مساعد الموقع:\n' + lines.join('\n');
+  };
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -80,6 +140,7 @@ export function StoreAssistant() {
           suggestions: answer.suggestions,
         },
       ]);
+      speak(answer.text);
     }, 420);
   };
 
@@ -90,6 +151,8 @@ export function StoreAssistant() {
 
   const clear = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
+    try { sessionStorage.removeItem('amir-assistant-thread'); } catch { /* ignore */ }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setTyping(false);
     setMessages([GREETING]);
     inputRef.current?.focus();
@@ -100,11 +163,11 @@ export function StoreAssistant() {
     ASSISTANT_QUICK_QUESTIONS;
 
   return (
-    <div dir="rtl" className="fixed bottom-4 end-4 z-[60] sm:bottom-6 sm:end-6">
+    <div dir="rtl" className="fixed inset-x-3 bottom-4 z-[60] flex flex-col items-end sm:inset-x-auto sm:bottom-6 sm:end-6">
       {open && (
         <section
           aria-label="مساعد Amir Shop"
-          className="t-pop relative mb-3 flex max-h-[min(640px,calc(100dvh-7rem))] w-[min(94vw,392px)] flex-col overflow-hidden rounded-[1.75rem] border border-[#c6a15b]/40 bg-[#0c0a12]/[0.98] shadow-[0_34px_90px_rgba(0,0,0,.7),0_0_60px_rgba(198,161,91,.16),inset_0_1px_0_rgba(246,239,223,.08)] backdrop-blur-xl"
+          className="t-pop relative mb-3 flex max-h-[min(640px,calc(100dvh-7rem))] w-[min(100%,392px)] flex-col overflow-hidden rounded-[1.75rem] border border-[#c6a15b]/40 bg-[#0c0a12]/[0.98] shadow-[0_34px_90px_rgba(0,0,0,.7),0_0_60px_rgba(198,161,91,.16),inset_0_1px_0_rgba(246,239,223,.08)] backdrop-blur-xl"
         >
           {/* ambient luxury glows */}
           <div aria-hidden className="pointer-events-none absolute -top-24 start-1/4 h-48 w-48 rounded-full bg-[#c6a15b]/[0.13] blur-3xl" />
@@ -127,6 +190,15 @@ export function StoreAssistant() {
                 يفهم العربية واللهجة • الدعم البشري عند الحاجة
               </span>
             </span>
+            <button
+              type="button"
+              onClick={() => { setVoiceOut((v) => !v); if (voiceOut && 'speechSynthesis' in window) window.speechSynthesis.cancel(); }}
+              aria-label={voiceOut ? 'إيقاف الرد الصوتي' : 'تشغيل الرد الصوتي'}
+              title="الرد الصوتي"
+              className="rounded-lg border border-white/10 p-2 text-[#d9cba9] transition hover:border-[#c6a15b]/50 hover:text-[#f4d995]"
+            >
+              {voiceOut ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
             <button
               type="button"
               onClick={clear}
@@ -180,6 +252,14 @@ export function StoreAssistant() {
                       ))}
                     </div>
                   )}
+                  {message.role === 'assistant' && index > 0 && (
+                    <div className="mt-2 flex items-center gap-1 border-t border-white/[0.06] pt-1.5">
+                      <button type="button" aria-label="إجابة مفيدة" onClick={() => setMessages((c) => c.map((m, i) => i === index ? { ...m, feedback: 'up' } : m))} className={`rounded-md p-1 transition ${message.feedback === 'up' ? 'text-emerald-300' : 'text-[#8d7f63] hover:text-[#f4d995]'}`}><ThumbsUp className="h-3 w-3" /></button>
+                      <button type="button" aria-label="إجابة غير مفيدة" onClick={() => setMessages((c) => c.map((m, i) => i === index ? { ...m, feedback: 'down' } : m))} className={`rounded-md p-1 transition ${message.feedback === 'down' ? 'text-red-300' : 'text-[#8d7f63] hover:text-[#f4d995]'}`}><ThumbsDown className="h-3 w-3" /></button>
+                      <button type="button" aria-label="نسخ الإجابة" onClick={() => copyText(message.text, index)} className="rounded-md p-1 text-[#8d7f63] transition hover:text-[#f4d995]">{copied === index ? <Check className="h-3 w-3 text-emerald-300" /> : <Copy className="h-3 w-3" />}</button>
+                      {message.feedback === 'down' && <Link href="/support" onClick={() => setOpen(false)} className="text-[9px] font-bold text-[#f0d48c] underline">حوّلني لإنسان</Link>}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
@@ -198,6 +278,11 @@ export function StoreAssistant() {
             )}
           </div>
 
+          <div className="relative grid grid-cols-3 gap-1.5 px-4 pb-2" aria-label="إجراءات سريعة">
+            {ASSISTANT_ACTIONS.map((action) => (
+              <button key={action.label} type="button" disabled={typing} onClick={() => ask(action.question)} className="rounded-xl border border-[#c6a15b]/25 bg-[#c6a15b]/[0.06] px-2 py-2 text-[10px] font-black text-[#f0d48c] transition hover:bg-[#c6a15b]/[0.16] disabled:opacity-50">{action.label}</button>
+            ))}
+          </div>
           <div className="relative flex flex-wrap gap-1.5 px-4 pb-2.5" aria-label="أسئلة مقترحة">
             {lastSuggestions.map((question) => (
               <button
@@ -212,6 +297,13 @@ export function StoreAssistant() {
             ))}
           </div>
 
+          {assistantSuggestionsFor(input).length > 0 && (
+            <div className="relative flex flex-wrap gap-1.5 px-4 pb-2" aria-label="اقتراحات أثناء الكتابة">
+              {assistantSuggestionsFor(input).map((q) => (
+                <button key={q} type="button" onClick={() => ask(q)} className="rounded-full border border-[#e6cb87]/40 bg-[#e6cb87]/10 px-2.5 py-1 text-[10px] font-bold text-[#f6e3ae]">{q}</button>
+              ))}
+            </div>
+          )}
           <form onSubmit={submit} className="relative border-t border-[#c6a15b]/20 bg-black/30 p-3">
             <div className="flex items-center gap-2">
               <input
@@ -223,6 +315,11 @@ export function StoreAssistant() {
                 maxLength={500}
                 className="min-w-0 flex-1 rounded-xl border border-[#c6a15b]/25 bg-black/50 px-3.5 py-2.5 text-xs text-[#f6efdf] outline-none transition placeholder:text-[#94876e] focus:border-[#e6cb87]/70 focus:shadow-[0_0_0_3px_rgba(198,161,91,.18)]"
               />
+              {speechSupported && (
+                <button type="button" onClick={toggleListening} aria-label={listening ? 'إيقاف الإملاء الصوتي' : 'اسأل بصوتك'} title="اسأل بصوتك (يعالجه متصفحك)" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${listening ? 'border-red-400/60 bg-red-500/20 text-red-200 animate-pulse' : 'border-[#c6a15b]/30 text-[#f0d48c] hover:bg-[#c6a15b]/10'}`}>
+                  {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={typing || !input.trim()}
@@ -232,6 +329,10 @@ export function StoreAssistant() {
                 <Send className="h-4 w-4 -scale-x-100" />
               </button>
             </div>
+            <button type="button" onClick={() => copyText(handoffSummary(), 'summary')} className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-[9px] font-bold text-[#d8ccb0] transition hover:border-[#c6a15b]/50 hover:text-[#f6e3ae]">
+              {copied === 'summary' ? <Check className="h-3 w-3 text-emerald-300" /> : <Copy className="h-3 w-3" />}
+              {copied === 'summary' ? 'نُسخ الملخص — الصقه عند الدعم' : 'انسخ ملخص المحادثة للدعم البشري'}
+            </button>
             <p className="mt-2 flex items-center gap-1 text-[9px] font-semibold text-[#8d7f63]">
               <Lock className="h-3 w-3" />
               يعمل داخل متصفحك: لا يُرسل كلامك لأي جهة، ولا تشارك كلمة مرور أو رمز تحقق.

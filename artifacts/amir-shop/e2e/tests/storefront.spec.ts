@@ -221,6 +221,11 @@ test('store assistant answers top-up questions and hands off honestly', async ({
   await expect(page.getByRole('region', { name: /مساعد Amir Shop/ })).toBeVisible();
   await page.getByRole('button', { name: 'كيف أشحن لعبة؟' }).click();
   await expect(page.getByText(/قسم شحن الألعاب/)).toBeVisible();
+  await expect(page.getByRole('button', { name: '🎮 شحن لعبة' })).toBeVisible();
+  await page.getByLabel(/سؤالك للمساعد/).fill('كم سعر اشتراك شاهد؟');
+  await page.getByRole('button', { name: /إرسال السؤال/ }).click();
+  await expect(page.getByText(/MBC Shahid/).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'إجابة مفيدة' }).last()).toBeVisible();
   await page.getByLabel(/سؤالك للمساعد/).fill('ما هو الطقس غداً؟');
   await page.getByRole('button', { name: /إرسال السؤال/ }).click();
   await expect(page.getByText(/ما أخترع إجابة/)).toBeVisible();

@@ -152,3 +152,29 @@ describe('store assistant — safety', () => {
     expect(answer.text).toContain('لا أؤكد توفر خدمة بعينها');
   });
 });
+
+describe('store assistant — GitHub-pattern features', () => {
+  it('routes product search to the real section without inventing prices', async () => {
+    const { productSearchAnswer } = await import('./assistant');
+    const answer = productSearchAnswer('كم سعر اشتراك شاهد؟');
+    expect(answer?.topic).toBe('product-search');
+    expect(answer?.text).toContain('للمسجلين فقط');
+    expect(answer?.links.some((l) => l.href === '/apps')).toBe(true);
+  });
+  it('autocomplete suggests known questions while typing', async () => {
+    const { assistantSuggestionsFor } = await import('./assistant');
+    expect(assistantSuggestionsFor('بنكيلي').length).toBeGreaterThan(0);
+    expect(assistantSuggestionsFor('ب')).toEqual([]);
+  });
+  it('extracts order codes and ignores plain words', async () => {
+    const { extractOrderCode } = await import('./assistant');
+    expect(extractOrderCode('طلبي AS-123456')).toBe('123456');
+    expect(extractOrderCode('مرحبا بالمتجر')).toBeNull();
+  });
+  it('answers coupon and refund without promises', () => {
+    expect(answerAssistant('كيف أستخدم الكوبون؟').text).toContain('كوبون رسمي');
+    const refund = answerAssistant('أريد استرداد المبلغ');
+    expect(refund.handoff).toBe(true);
+    expect(refund.text).toContain('لا أعدك');
+  });
+});
