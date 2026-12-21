@@ -226,7 +226,10 @@ test('store assistant answers top-up questions and hands off honestly', async ({
   await page.getByRole('button', { name: /إرسال السؤال/ }).click();
   await expect(page.getByText(/MBC Shahid/).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'إجابة مفيدة' }).last()).toBeVisible();
-  await page.getByLabel(/سؤالك للمساعد/).fill('ما هو الطقس غداً؟');
+  await page.getByLabel(/سؤالك للمساعد/).fill('كيف الطقس اليوم؟');
+  await page.getByRole('button', { name: /إرسال السؤال/ }).click();
+  await expect(page.getByText(/ما عندي بيانات طقس مباشرة/)).toBeVisible();
+  await page.getByLabel(/سؤالك للمساعد/).fill('ما هي عاصمة اليابان؟');
   await page.getByRole('button', { name: /إرسال السؤال/ }).click();
   await expect(page.getByText(/ما أخترع إجابة/)).toBeVisible();
 });
