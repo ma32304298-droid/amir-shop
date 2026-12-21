@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'wouter';
+import { Link, useSearch } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/lib/database.types';
 import { ArrowLeft, Search, Loader2, PackageOpen, ShieldCheck } from 'lucide-react';
@@ -89,7 +89,17 @@ export default function CatalogPage() {
       ? requested as (typeof categories)[number][0]
       : 'all';
   });
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('search') ?? '');
+  const urlSearch = useSearch();
+  useEffect(() => {
+    const params = new URLSearchParams(urlSearch);
+    const requestedSearch = params.get('search');
+    if (requestedSearch !== null) setSearch(requestedSearch);
+    const requestedCategory = params.get('category');
+    if (requestedCategory !== null && categories.some(([key]) => key === requestedCategory)) {
+      setCategory(requestedCategory as (typeof categories)[number][0]);
+    }
+  }, [urlSearch]);
 
   useEffect(() => {
     if (sessionLoading) return;

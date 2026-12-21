@@ -32,9 +32,26 @@ export const storeConfig = {
     pointsWallet: { enabled: clean(env.VITE_FEATURE_POINTS_WALLET) === 'true' },
     coupons: { enabled: clean(env.VITE_FEATURE_COUPONS) === 'true' },
     /** Social login (Google/Apple/Facebook via Supabase Auth OAuth).
-     *  Enable ONLY after the provider is configured in Supabase Auth;
-     *  until then buttons show "coming soon" honestly. */
-    socialAuth: { enabled: clean(env.VITE_FEATURE_SOCIAL_AUTH) === 'true' },
+     *  Master flag VITE_FEATURE_SOCIAL_AUTH plus a per-provider flag, so a
+     *  provider only appears active after it is really configured in
+     *  Supabase Auth; the rest keep showing "coming soon" honestly.
+     *  Google was enabled in Supabase on 2026-12-21, so it follows the
+     *  master flag unless VITE_FEATURE_GOOGLE_AUTH=false. Apple/Facebook
+     *  stay off until their own flag is set to true. */
+    socialAuth: {
+      enabled: clean(env.VITE_FEATURE_SOCIAL_AUTH) === 'true',
+      providers: {
+        google:
+          clean(env.VITE_FEATURE_SOCIAL_AUTH) === 'true' &&
+          clean(env.VITE_FEATURE_GOOGLE_AUTH) !== 'false',
+        apple:
+          clean(env.VITE_FEATURE_SOCIAL_AUTH) === 'true' &&
+          clean(env.VITE_FEATURE_APPLE_AUTH) === 'true',
+        facebook:
+          clean(env.VITE_FEATURE_SOCIAL_AUTH) === 'true' &&
+          clean(env.VITE_FEATURE_FACEBOOK_AUTH) === 'true',
+      },
+    },
     /** Admin operations center: KPIs, reminders, search, exports, event log, ops tasks. */
     opsCenter: { enabled: clean(env.VITE_FEATURE_OPS_CENTER) !== 'false' },
     /** Owner notification on new order (server-side Telegram). */

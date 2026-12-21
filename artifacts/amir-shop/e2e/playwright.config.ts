@@ -31,6 +31,7 @@ export default defineConfig({
       BASE_PATH: '/',
       VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
       VITE_SUPABASE_ANON_KEY: 'playwright-public-test-key',
+      VITE_FEATURE_SOCIAL_AUTH: 'true',
     },
   },
 });

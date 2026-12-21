@@ -1,17 +1,52 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { supabase } from '@/lib/supabase';
-import { Loader2, UserRound, LogIn, UserPlus, Mail, LockKeyhole, LogOut, ShoppingBag, KeyRound } from 'lucide-react';
+import { Loader2, UserRound, LogIn, UserPlus, Mail, LockKeyhole, LogOut, ShoppingBag, KeyRound, Apple, Facebook } from 'lucide-react';
 import { toast } from 'sonner';
 import { storeConfig } from '@/lib/store-config';
 
 type SocialProvider = 'google' | 'apple' | 'facebook';
 
-const SOCIAL_PROVIDERS: { key: SocialProvider; label: string; mark: string; className: string }[] = [
-  { key: 'google', label: 'المتابعة عبر Google', mark: 'G', className: 'border-white/15 bg-white text-[#1f1f1f] hover:bg-white/90' },
-  { key: 'apple', label: 'المتابعة عبر Apple', mark: '', className: 'border-white/15 bg-black text-white hover:bg-white/10' },
-  { key: 'facebook', label: 'المتابعة عبر Facebook', mark: 'f', className: 'border-[#1877f2]/40 bg-[#1877f2] text-white hover:bg-[#1877f2]/90' },
+const SOCIAL_PROVIDERS: {
+  key: SocialProvider;
+  label: string;
+  name: string;
+  mark: React.ReactNode;
+  className: string;
+}[] = [
+  { key: 'google', label: 'المتابعة عبر Google', name: 'Google', mark: <span className="text-base font-black text-[#4285f4]">G</span>, className: 'border-white/15 bg-white text-[#1f1f1f] hover:bg-white/90' },
+  { key: 'apple', label: 'المتابعة عبر Apple', name: 'Apple', mark: <Apple className="h-5 w-5" aria-hidden />, className: 'border-white/15 bg-black text-white hover:bg-white/10' },
+  { key: 'facebook', label: 'المتابعة عبر Facebook', name: 'Facebook', mark: <Facebook className="h-5 w-5" aria-hidden />, className: 'border-[#1877f2]/40 bg-[#1877f2] text-white hover:bg-[#1877f2]/90' },
 ];
+
+function providerEnabled(provider: SocialProvider): boolean {
+  return storeConfig.features.socialAuth.providers[provider];
+}
+
+/** Same-origin return path from ?next=, or null. Blocks open redirects. */
+function safeNext(raw: string | null): string | null {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return null;
+  if (raw === '/account' || raw.startsWith('/account?') || raw.startsWith('/account#')) return null;
+  return raw;
+}
+
+/** Arabic message for an OAuth failure, from the callback query or SDK error. */
+function arabicOAuthError(raw: string): string {
+  const m = raw.toLowerCase();
+  if (m.includes('access_denied') || m.includes('cancel')) {
+    return 'أُلغي تسجيل الدخول أو لم يُسمح لهذا الحساب بعد. حاول مرة أخرى، أو استخدم البريد وكلمة المرور.';
+  }
+  if (m.includes('provider') && (m.includes('not enabled') || m.includes('disabled') || m.includes('unsupported'))) {
+    return 'طريقة الدخول هذه غير مفعّلة بعد. استخدم البريد وكلمة المرور الآن.';
+  }
+  if (m.includes('redirect')) {
+    return 'تعذر إكمال الدخول بسبب رابط الرجوع. حاول مرة أخرى، وإن تكرر تواصل مع الدعم.';
+  }
+  if (m.includes('rate limit') || m.includes('too many')) {
+    return 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.';
+  }
+  return 'تعذر تسجيل الدخول الاجتماعي. حاول مرة أخرى أو استخدم البريد وكلمة المرور.';
+}
 
 type Mode = 'login' | 'signup' | 'reset';
 
@@ -32,6 +67,7 @@ export default function AccountPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [socialBusy, setSocialBusy] = useState<SocialProvider | null>(null);
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [recoveryMode, setRecoveryMode] = useState(() => new URLSearchParams(window.location.search).get('recovery') === '1');
   const [, setLocation] = useLocation();
@@ -39,9 +75,13 @@ export default function AccountPage() {
   useEffect(() => {
     let alive = true;
     const params = new URLSearchParams(window.location.search);
-    if (params.get('error') || params.get('error_description')) {
-      toast.error('تعذر تسجيل الدخول الاجتماعي. حاول مرة أخرى أو استخدم البريد وكلمة المرور.');
-      window.history.replaceState({}, document.title, '/account');
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const oauthError = params.get('error') || hashParams.get('error');
+    const oauthErrorDesc = params.get('error_description') || hashParams.get('error_description');
+    if (oauthError || oauthErrorDesc) {
+      toast.error(arabicOAuthError(`${oauthError ?? ''} ${oauthErrorDesc ?? ''}`));
+      const next = safeNext(params.get('next'));
+      window.history.replaceState({}, document.title, next ? `/account?next=${encodeURIComponent(next)}` : '/account');
     }
     supabase.auth.getSession().then(async ({ data }) => {
       if (!alive) return;
@@ -57,7 +97,7 @@ export default function AccountPage() {
         if (!alive) return;
         window.history.replaceState({}, document.title, '/account');
         toast.success('تم تسجيل الدخول بنجاح. مرحبًا بك في أمير شوب.');
-        setLocation('/orders');
+        setLocation(safeNext(params.get('next')) ?? '/orders');
       }
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -117,12 +157,12 @@ export default function AccountPage() {
         setConfirmPassword('');
         window.history.replaceState({}, document.title, '/account');
         toast.success('تم تحديث كلمة المرور بنجاح.');
-        setLocation('/orders');
+        setLocation(safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/orders');
       } else if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
         toast.success('تم تسجيل الدخول بنجاح.');
-        setLocation('/orders');
+        setLocation(safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/orders');
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
@@ -137,7 +177,7 @@ export default function AccountPage() {
           setConfirmPassword('');
         } else {
           toast.success('تم إنشاء الحساب وتسجيل الدخول.');
-          setLocation('/orders');
+          setLocation(safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/orders');
         }
       }
     } catch (error) {
@@ -148,20 +188,25 @@ export default function AccountPage() {
   };
 
   const socialSignIn = async (provider: SocialProvider) => {
-    if (!storeConfig.features.socialAuth.enabled) {
-      toast.info('تسجيل الدخول الاجتماعي ستتوفر قريبًا. استخدم البريد وكلمة المرور الآن.');
+    if (!providerEnabled(provider)) {
+      const name = SOCIAL_PROVIDERS.find(p => p.key === provider)?.name ?? provider;
+      toast.info(`تسجيل الدخول عبر ${name} ستتوفر قريبًا. استخدم البريد وكلمة المرور أو Google الآن.`);
       return;
     }
-    setBusy(true);
+    setSocialBusy(provider);
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: `${window.location.origin}/account?oauth=1` },
+        options: {
+          redirectTo: `${window.location.origin}/account?oauth=1${(() => { const n = safeNext(new URLSearchParams(window.location.search).get('next')); return n ? `&next=${encodeURIComponent(n)}` : ''; })()}`,
+        },
       });
       if (error) throw error;
-    } catch {
-      toast.error('تعذر بدء تسجيل الدخول الاجتماعي. حاول مرة أخرى.');
-      setBusy(false);
+      // On success the browser leaves for the provider; keep the busy
+      // state so the button cannot be tapped twice meanwhile.
+    } catch (error) {
+      toast.error(arabicOAuthError(error instanceof Error ? error.message : ''));
+      setSocialBusy(null);
     }
   };
 
@@ -252,15 +297,27 @@ export default function AccountPage() {
               <span className="h-px flex-1 bg-white/10" /> أو تابع عبر <span className="h-px flex-1 bg-white/10" />
             </div>
             <div className="grid gap-2.5">
-              {SOCIAL_PROVIDERS.map(p => (
-                <button key={p.key} type="button" disabled={busy} onClick={() => socialSignIn(p.key)}
-                  className={`flex w-full items-center justify-center gap-2.5 rounded-xl border py-3 text-sm font-bold shadow-lg transition disabled:opacity-60 ${p.className} ${storeConfig.features.socialAuth.enabled ? '' : 'opacity-70 saturate-50'}`}>
-                  <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-sm font-black">{p.mark}</span>
-                  {p.label}
-                  {!storeConfig.features.socialAuth.enabled && <span className="rounded-full border border-[#c6a15b]/40 bg-[#c6a15b]/10 px-2 py-0.5 text-[10px] font-black text-[#d7b86f]">ستتوفر قريبًا</span>}
-                </button>
-              ))}
+              {SOCIAL_PROVIDERS.map(p => {
+                const enabled = providerEnabled(p.key);
+                const loading = socialBusy === p.key;
+                return (
+                  <button key={p.key} type="button" disabled={!enabled || busy || socialBusy !== null}
+                    aria-disabled={!enabled}
+                    aria-label={enabled ? p.label : `${p.label} — ستتوفر قريبًا`}
+                    onClick={() => socialSignIn(p.key)}
+                    className={`flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border py-3 text-sm font-bold shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a15b] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60 ${p.className} ${enabled ? '' : 'opacity-70 saturate-50'}`}>
+                    <span aria-hidden className="flex h-5 w-5 items-center justify-center">
+                      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : p.mark}
+                    </span>
+                    {loading ? `جارٍ التحويل إلى ${p.name}…` : p.label}
+                    {!enabled && <span className="rounded-full border border-[#c6a15b]/40 bg-[#c6a15b]/10 px-2 py-0.5 text-[10px] font-black text-[#d7b86f]">ستتوفر قريبًا</span>}
+                  </button>
+                );
+              })}
             </div>
+            <p className="mt-3 text-center text-[11px] leading-5 text-muted-foreground">
+              الدخول عبر Google ينشئ حسابك تلقائيًا إن لم يكن لديك حساب.
+            </p>
           </div>
         )}
 

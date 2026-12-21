@@ -77,6 +77,24 @@ test('account page tabs switch between login and signup', async ({ page }) => {
   await expect(page.getByText(/إعداد المشرف الأول/)).toHaveCount(0);
 });
 
+test('account social buttons: Google active, Apple/Facebook coming soon', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/account');
+
+  const google = page.getByRole('button', { name: 'المتابعة عبر Google', exact: true });
+  await expect(google).toBeVisible();
+  await expect(google).not.toContainText('ستتوفر قريبًا');
+  await expect(google).toHaveAttribute('aria-disabled', 'false');
+
+  for (const name of ['Apple', 'Facebook']) {
+    const button = page.getByRole('button', { name: new RegExp(`المتابعة عبر ${name}`) });
+    await expect(button).toBeVisible();
+    await expect(button).toContainText('ستتوفر قريبًا');
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toBeDisabled();
+  }
+});
+
 test('catalog search input accepts typing and filters stay clickable', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/catalog');
@@ -106,4 +124,10 @@ test('reference screenshots: home phone and desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.screenshot({ path: path.join(dir, 'home-desktop-1440.png'), fullPage: false });
+});
+
+test('header search query reaches the catalog search box', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/catalog?search=PUBG');
+  await expect(page.getByPlaceholder(/ابحث عن منتج أو خدمة/)).toHaveValue('PUBG');
 });

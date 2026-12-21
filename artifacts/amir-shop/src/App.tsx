@@ -38,7 +38,17 @@ const AdminBootstrap = lazy(() => import('@/pages/admin/bootstrap'));
 import '@/lib/i18n';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Modest freshness window: fewer refetches on flaky mobile data,
+      // order statuses still refresh promptly; one retry, not three.
+      staleTime: 45_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 function MainRouter() {
   const [location] = useLocation();
