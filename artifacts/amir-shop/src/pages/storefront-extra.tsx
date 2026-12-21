@@ -5,6 +5,7 @@ import {
   MessageCircle, PackageSearch, Send, Sparkles, Zap,
 } from 'lucide-react';
 import { storeConfig, supportChannels } from '@/lib/store-config';
+import { officialAppIcons } from '@/lib/official-art';
 
 function PageShell({ eyebrow, title, subtitle, children }: {
   eyebrow: string; title: string; subtitle: string; children: React.ReactNode;
@@ -22,10 +23,10 @@ function PageShell({ eyebrow, title, subtitle, children }: {
 }
 
 const subscriptionCards = [
-  { name: 'Netflix', image: 'official/netflix-icon.webp', ar: 'نتفليكس', desc: 'اشتراكات مشاهدة بجودة عالية', category: 'app_subscription', accent: 'from-[#3a0d12] to-[#160608]', ring: 'border-red-500/25' },
-  { name: 'Shahid VIP', image: 'official/shahid-icon.webp', ar: 'شاهد VIP', desc: 'أفلام ومسلسلات عربية وعالمية', category: 'app_subscription', accent: 'from-[#241243] to-[#0d0722]', ring: 'border-violet-500/30' },
-  { name: 'AI Subscriptions', image: 'official/chatgpt-icon.webp', ar: 'اشتراكات الذكاء الاصطناعي', desc: 'أدوات إنتاجية واشتراكات معتمدة', category: 'ai_subscription', accent: 'from-[#0d2b33] to-[#061418]', ring: 'border-cyan-500/25' },
-  { name: 'Spotify', image: 'official/spotify-icon.webp', ar: 'سبوتيفاي', desc: 'موسيقى وبودكاست بلا إعلانات', category: 'app_subscription', accent: 'from-[#0c2b18] to-[#05140b]', ring: 'border-emerald-500/25' },
+  { name: 'Netflix', image: officialAppIcons.netflix, ar: 'نتفليكس', desc: 'اشتراكات مشاهدة بجودة عالية', category: 'app_subscription', accent: 'from-[#3a0d12] to-[#160608]', ring: 'border-red-500/25' },
+  { name: 'Shahid VIP', image: officialAppIcons.shahid, ar: 'شاهد VIP', desc: 'أفلام ومسلسلات عربية وعالمية', category: 'app_subscription', accent: 'from-[#241243] to-[#0d0722]', ring: 'border-violet-500/30' },
+  { name: 'AI Subscriptions', image: officialAppIcons.chatgpt, ar: 'اشتراكات الذكاء الاصطناعي', desc: 'أدوات إنتاجية واشتراكات معتمدة', category: 'ai_subscription', accent: 'from-[#0d2b33] to-[#061418]', ring: 'border-cyan-500/25' },
+  { name: 'Spotify', image: officialAppIcons.spotify, ar: 'سبوتيفاي', desc: 'موسيقى وبودكاست بلا إعلانات', category: 'app_subscription', accent: 'from-[#0c2b18] to-[#05140b]', ring: 'border-emerald-500/25' },
 ];
 
 export function AppsPage() {
@@ -51,7 +52,7 @@ export function AppsPage() {
   );
 }
 
-export function AutoTopupBanner() {
+function AutoTopupBanner() {
   const enabled = storeConfig.features.autoTopup.enabled;
   return (
     <section aria-label="الشحن الآلي" className="relative mt-10 overflow-hidden rounded-3xl border border-violet-400/25 bg-gradient-to-br from-[#1c1038] via-[#100b24] to-[#0b0b09] px-6 py-9 sm:px-10">
