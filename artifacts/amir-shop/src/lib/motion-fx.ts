@@ -36,6 +36,23 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
         gsap.to('[data-gsap="hero-badge"]', {
           y: -8, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1,
         });
+        // Section cards: staggered cinematic rise on scroll into view
+        const sectionCards = gsap.utils.toArray<HTMLElement>('[data-gsap="section-card"]');
+        if (sectionCards.length && 'IntersectionObserver' in window) {
+          gsap.set(sectionCards, { opacity: 0, y: 34, scale: 0.97 });
+          const sectionIo = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                gsap.to(sectionCards, {
+                  opacity: 1, y: 0, scale: 1, duration: 0.85, ease: 'power3.out', stagger: 0.1,
+                });
+                sectionIo.disconnect();
+              }
+            },
+            { threshold: 0.12 },
+          );
+          sectionIo.observe(sectionCards[0]);
+        }
         // Feature strip: staggered rise when scrolled into view
         const features = gsap.utils.toArray<HTMLElement>('[data-gsap="feature"]');
         if (features.length && 'IntersectionObserver' in window) {

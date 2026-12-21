@@ -233,8 +233,23 @@
 @keyframes t-pop { from { opacity: 0; transform: scale(.96) translateY(4px);} to { opacity: 1; transform: none;} }
 /* Keyboard-only focus ring, instant in/out */
 :focus-visible { outline: 2px solid rgba(215,184,111,.85); outline-offset: 2px; }
+.t-pop { animation: t-pop var(--t-med) var(--t-ease-out) both; }
+/* Luxury aurora: slow drifting gold/violet light, transform/opacity only */
+.hero-aurora {
+  position: absolute; inset: -40%; pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 22% 30%, rgba(230,202,131,.20), transparent 70%),
+    radial-gradient(34% 30% at 78% 22%, rgba(124,92,255,.24), transparent 70%),
+    radial-gradient(30% 26% at 60% 82%, rgba(198,161,91,.14), transparent 70%);
+  animation: hero-aurora 14s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes hero-aurora {
+  from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); opacity: .75; }
+  to { transform: translate3d(2.5%, 2%, 0) scale(1.08); opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .t-btn, .t-card::after { transition: none; }
-  .t-shimmer::after, .t-page-enter, [data-radix-popper-content-wrapper] > * { animation: none; }
+  .t-shimmer::after, .t-page-enter, .t-pop, .hero-aurora, [data-radix-popper-content-wrapper] > * { animation: none; }
   .t-btn:active { transform: none; }
 }

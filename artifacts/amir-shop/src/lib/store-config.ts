@@ -28,6 +28,8 @@ export const storeConfig = {
     offers: { enabled: true },
     /** Wallet, coupons, loyalty etc. exist in the app; keep visible. */
     wallet: { enabled: true },
+    /** Points wallet: system ready, activates with automatic top-up. */
+    pointsWallet: { enabled: clean(env.VITE_FEATURE_POINTS_WALLET) === 'true' },
     coupons: { enabled: clean(env.VITE_FEATURE_COUPONS) === 'true' },
     /** Social login (Google/Apple/Facebook via Supabase Auth OAuth).
      *  Enable ONLY after the provider is configured in Supabase Auth;

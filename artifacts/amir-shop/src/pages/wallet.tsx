@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
-import { ArrowDownLeft, ArrowUpRight, CreditCard, FileImage, Loader2, RefreshCw, ShieldCheck, Wallet as WalletIcon } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Coins, CreditCard, FileImage, Loader2, RefreshCw, ShieldCheck, Sparkles, Wallet as WalletIcon } from 'lucide-react';
+import { storeConfig } from '@/lib/store-config';
 
 type PaymentMethod = { id: number; name: string; code: string };
 type PaymentAccount = { id: number; payment_method_id: number | null; account_name: string; account_number: string | null; qr_image: string | null };
@@ -151,6 +152,24 @@ export default function WalletPage() {
           </div>}
         </div>
       </div>
+
+      <section aria-label="محفظة النقاط" className="relative mb-7 overflow-hidden rounded-3xl border border-violet-300/25 bg-[radial-gradient(circle_at_top_left,rgba(124,92,255,.22),transparent_55%),radial-gradient(circle_at_bottom_right,rgba(198,161,91,.16),transparent_55%),#100d18] p-6 shadow-[0_24px_60px_rgba(0,0,0,.4)] sm:p-8">
+        <div className="hero-aurora" aria-hidden="true" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl border border-[#c6a15b]/40 bg-black/40 text-[#e6ca83] shadow-[0_0_36px_rgba(198,161,91,.4)]"><Coins className="h-8 w-8" /></span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-black text-[#f6efdf]">محفظة النقاط</h2>
+              <span className="inline-flex items-center gap-1 rounded-full border border-violet-300/35 bg-violet-400/10 px-2.5 py-1 text-[10px] font-black text-violet-200"><Sparkles className="h-3 w-3" />{storeConfig.features.pointsWallet.enabled ? 'متاحة الآن' : 'ستتوفر قريباً'}</span>
+            </div>
+            <p className="mt-2 max-w-2xl text-xs leading-7 text-[#c9bda2]">اشحن نقاطاً في محفظتك داخل الموقع، وادفع بها شحن الألعاب والاشتراكات مباشرة دون تحويل كل مرة. النظام جاهز وسيُفعَّل مع الشحن الآلي، وسجل حركات نقاطك سيظهر هنا.</p>
+          </div>
+          <div className="shrink-0 rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-center">
+            <span className="block text-[10px] font-bold text-[#a99b7e]">رصيد النقاط</span>
+            <span className="mt-1 block text-2xl font-black tabular-nums text-[#f3ead8]">0 <span className="text-xs font-bold text-[#d7b86f]">نقطة</span></span>
+          </div>
+        </div>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="overflow-hidden rounded-2xl border border-[#c6a15b]/15 bg-[#11100c]"><div className="border-b border-[#c6a15b]/10 px-5 py-4"><h2 className="font-extrabold text-[#f3ead8]">{copy.requests}</h2></div>{requests.length === 0 ? <p className="px-5 py-10 text-center text-sm text-[#a99b7e]">{copy.noRequests}</p> : <div className="divide-y divide-white/[.05]">{requests.map(request => <div key={request.id} className="flex items-center justify-between gap-3 px-5 py-4"><div><p className="text-sm font-bold text-[#f3ead8]">#{request.id} · {request.amount_mru.toLocaleString()} MRU</p><p className="mt-1 text-[11px] text-[#94876e]">{new Date(request.created_at).toLocaleDateString(language === 'ar' ? 'ar-MR' : language === 'fr' ? 'fr-FR' : 'en-US')}{request.admin_note ? ` · ${request.admin_note}` : ''}</p></div><span className={`rounded-full border px-3 py-1 text-[10px] font-bold ${request.status === 'approved' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300' : request.status === 'rejected' ? 'border-red-500/20 bg-red-500/10 text-red-300' : 'border-[#c6a15b]/20 bg-[#c6a15b]/10 text-[#e0c27b]'}`}>{statusText(request.status)}</span></div>)}</div>}</section>

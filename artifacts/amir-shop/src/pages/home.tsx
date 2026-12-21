@@ -62,6 +62,7 @@ export default function Home() {
         <div className="relative isolate overflow-hidden rounded-[1.6rem] border border-[#c6a15b]/30 shadow-[0_30px_90px_rgba(0,0,0,.6),0_0_60px_rgba(124,92,255,.12)]">
           <img data-gsap="hero-art" src={asset('art/hero.svg')} alt="" aria-hidden="true" fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] sm:object-center" />
+          <div className="hero-aurora" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-l from-[#07050f]/92 via-[#0a0618]/55 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#07050f]/85 via-transparent to-[#07050f]/25" />
           <div className="relative flex min-h-[430px] flex-col justify-center px-6 py-12 sm:min-h-[460px] sm:px-10 lg:px-14">
@@ -106,7 +107,7 @@ export default function Home() {
         <p className="mt-2 text-xs leading-6 text-[#93866c]">كل شيء في قسمه — اضغط على القسم لفتحه.</p>
         <div className="mt-7 grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 xl:grid-cols-3">
           {sections.map(({ href, title, desc, image, icon: Icon, cta }, index) => (
-            <article key={href}
+            <article key={href} data-gsap="section-card"
               className={`t-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)] ${index === 0 ? 'min-[520px]:col-span-2 xl:col-span-1' : ''}`}>
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img src={asset(image)} alt="" aria-hidden="true" loading="eager" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />

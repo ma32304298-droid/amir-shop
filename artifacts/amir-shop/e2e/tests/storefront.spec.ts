@@ -214,3 +214,36 @@ test('catalog exposes separate streaming and creative subscription filters', asy
   await expect(page.getByRole('button', { name: 'اشتراكات البث والترفيه' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { name: /الباقات والأسعار للمسجلين/ })).toBeVisible();
 });
+
+test('store assistant answers top-up questions and hands off honestly', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /فتح مساعد المتجر/ }).click();
+  await expect(page.getByRole('region', { name: /مساعد Amir Shop/ })).toBeVisible();
+  await page.getByRole('button', { name: 'كيف أشحن لعبة؟' }).click();
+  await expect(page.getByText(/قسم شحن الألعاب/)).toBeVisible();
+  await page.getByLabel(/سؤالك للمساعد/).fill('ما هو الطقس غداً؟');
+  await page.getByRole('button', { name: /إرسال السؤال/ }).click();
+  await expect(page.getByText(/ما أخترع إجابة/)).toBeVisible();
+});
+
+test('points wallet is shown as coming soon for members', async ({ page }) => {
+  await page.addInitScript(() => {
+    const session = {
+      access_token: 'test-token', token_type: 'bearer',
+      expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'test-refresh',
+      user: { id: '11111111-1111-1111-1111-111111111111', email: 'member@example.com', aud: 'authenticated', role: 'authenticated' },
+    };
+    for (const key of Object.keys(localStorage)) if (key.startsWith('sb-')) localStorage.removeItem(key);
+    for (const k of ['sb-placeholder-auth-token','sb-127-auth-token','sb-localhost-auth-token']) localStorage.setItem(k, JSON.stringify(session));
+  });
+  await page.route('**/auth/v1/**', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: '11111111-1111-1111-1111-111111111111', email: 'member@example.com', aud: 'authenticated', role: 'authenticated' }) });
+  });
+  await page.route('**/rest/v1/wallet_*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.goto('/wallet');
+  await expect(page.getByRole('heading', { name: 'محفظة النقاط' })).toBeVisible();
+  await expect(page.getByText('ستتوفر قريباً', { exact: true })).toBeVisible();
+  await expect(page.getByText(/ادفع بها شحن الألعاب/)).toBeVisible();
+});

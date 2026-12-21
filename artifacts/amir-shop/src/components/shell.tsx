@@ -6,6 +6,7 @@ import {
   Library, Menu, PackageSearch, Search, ShieldCheck, ShoppingCart, Smartphone, UserRound, Wallet, X, Zap,
 } from 'lucide-react';
 import { NotificationsCenter } from '@/components/notifications-center';
+import { StoreAssistant } from '@/components/store-assistant';
 import { motion, AnimatePresence } from 'framer-motion';
 import { storeConfig } from '@/lib/store-config';
 
@@ -132,6 +133,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="min-w-0">{children}</main>
+      {!isAdmin && <StoreAssistant />}
 
       {!isAdmin && (
         <footer className="border-t border-[#c6a15b]/15 bg-[#08070c] py-10">
