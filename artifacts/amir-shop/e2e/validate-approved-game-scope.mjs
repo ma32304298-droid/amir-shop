@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const migration = await readFile('../supabase/migrations/20261206120000_approved_game_scope_guard.sql', 'utf8');
-const storefront = await readFile('../src/pages/home.tsx', 'utf8');
+const storefront = await readFile('../src/pages/games.tsx', 'utf8');
 
 for (const brand of ['pubg mobile', 'free fire', 'efootball', 'fc mobile']) {
   assert.ok(migration.toLowerCase().includes("'" + brand + "'"), 'database guard must allow ' + brand);
