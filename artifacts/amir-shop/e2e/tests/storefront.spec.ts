@@ -72,14 +72,14 @@ test('home is a short front door: hero and section cards only', async ({ page })
   await expect(page.getByText(/متجرك الموثوق في موريتانيا/).first()).toBeVisible();
   // Sections open only when pressed; games/apps/packages are not listed on home.
   for (const name of [/فتح قسم الألعاب/, /فتح قسم التطبيقات/, /فتح قسم العروض/, /تتبع طلبك/, /فتح قسم الدعم/]) {
-    await expect(page.getByRole('link', { name })).toBeVisible();
+    await expect(page.getByRole('link', { name }).first()).toBeVisible();
   }
   await expect(page.getByText('PUBG Mobile', { exact: true })).toHaveCount(0);
   await expect(page.getByText(/MRU/).filter({ hasText: /\d/ })).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 
-  await page.getByRole('link', { name: /فتح قسم الألعاب/ }).click();
+  await page.getByRole('link', { name: /فتح قسم الألعاب/ }).first().click();
   await expect(page).toHaveURL(/\/games$/);
   await expect(page.getByRole('heading', { name: /شحن الألعاب/ })).toBeVisible();
 });
@@ -191,7 +191,7 @@ test('signed-in member sees catalog packages with MRU prices', async ({ page }) 
 
 test('home apps section card opens the apps page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /فتح قسم التطبيقات/ }).click();
+  await page.getByRole('link', { name: /فتح قسم التطبيقات/ }).first().click();
   await expect(page).toHaveURL(/\/apps/);
   await expect(page.getByRole('heading', { name: /التطبيقات والاشتراكات/ })).toBeVisible();
 });
