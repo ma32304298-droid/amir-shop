@@ -75,17 +75,9 @@ export function HeroShader() {
 
   useEffect(() => {
     if (!heavyFxAllowed()) return;
-    let idle = 0;
     const start = () => setActive(true);
-    if ('requestIdleCallback' in window) {
-      idle = window.requestIdleCallback(start, { timeout: 2500 });
-    } else {
-      idle = window.setTimeout(start, 900);
-    }
-    return () => {
-      if ('cancelIdleCallback' in window) window.cancelIdleCallback(idle);
-      window.clearTimeout(idle);
-    };
+    const idle = window.setTimeout(start, 900);
+    return () => window.clearTimeout(idle);
   }, []);
 
   useEffect(() => {
