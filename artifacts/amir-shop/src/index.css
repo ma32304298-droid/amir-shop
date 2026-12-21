@@ -248,8 +248,53 @@
   from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); opacity: .75; }
   to { transform: translate3d(2.5%, 2%, 0) scale(1.08); opacity: 1; }
 }
+/* Holographic luxury cards: iridescent sheen sweep + conic rim light.
+   Inspired by premium top-up storefronts; all effects are original CSS,
+   transform/opacity/background-position only for phone performance. */
+.holo-card { transform-style: preserve-3d; will-change: transform; }
+.holo-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: conic-gradient(from var(--holo-angle, 0deg),
+    rgba(230,202,131,.0), rgba(230,202,131,.75), rgba(124,92,255,.65),
+    rgba(94,234,212,.45), rgba(230,202,131,.0) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .55; pointer-events: none; z-index: 2;
+  animation: holo-spin 7s linear infinite;
+}
+.holo-card .holo-sheen {
+  position: absolute; inset: -60% -20%; pointer-events: none; z-index: 1;
+  background: linear-gradient(115deg, transparent 42%,
+    rgba(255,240,200,.14) 48%, rgba(167,139,250,.18) 52%,
+    rgba(94,234,212,.10) 56%, transparent 62%);
+  transform: translateX(-70%) rotate(0.001deg);
+  animation: holo-sweep 5.5s ease-in-out infinite;
+}
+@property --holo-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes holo-spin { to { --holo-angle: 360deg; } }
+@keyframes holo-sweep {
+  0%, 55% { transform: translateX(-70%); opacity: 0; }
+  70% { opacity: 1; }
+  100% { transform: translateX(70%); opacity: 0; }
+}
+/* Hero hologram ring: slow rotating conic halo, compositor-friendly */
+.hero-holo-ring {
+  position: absolute; width: min(560px, 90vw); aspect-ratio: 1;
+  inset-inline-end: -140px; top: 50%; translate: 0 -50%;
+  border-radius: 9999px; pointer-events: none; opacity: .5;
+  background: conic-gradient(from 0deg, transparent 0 18%,
+    rgba(230,202,131,.5) 26%, rgba(124,92,255,.55) 40%, transparent 52% 68%,
+    rgba(94,234,212,.35) 78%, transparent 90%);
+  -webkit-mask: radial-gradient(closest-side, transparent 68%, #000 69%, #000 72%, transparent 73%);
+  mask: radial-gradient(closest-side, transparent 68%, #000 69%, #000 72%, transparent 73%);
+  animation: hero-holo-rotate 22s linear infinite;
+  will-change: transform;
+}
+@keyframes hero-holo-rotate { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .t-btn, .t-card::after { transition: none; }
-  .t-shimmer::after, .t-page-enter, .t-pop, .hero-aurora, [data-radix-popper-content-wrapper] > * { animation: none; }
+  .t-shimmer::after, .t-page-enter, .t-pop, .hero-aurora, .hero-holo-ring,
+  .holo-card::before, .holo-card .holo-sheen,
+  [data-radix-popper-content-wrapper] > * { animation: none; }
   .t-btn:active { transform: none; }
 }

@@ -63,6 +63,7 @@ export default function Home() {
           <img data-gsap="hero-art" src={asset('art/hero.svg')} alt="" aria-hidden="true" fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] sm:object-center" />
           <div className="hero-aurora" aria-hidden="true" />
+          <div className="hero-holo-ring" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-l from-[#07050f]/92 via-[#0a0618]/55 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#07050f]/85 via-transparent to-[#07050f]/25" />
           <div className="relative flex min-h-[430px] flex-col justify-center px-6 py-12 sm:min-h-[460px] sm:px-10 lg:px-14">
@@ -108,10 +109,11 @@ export default function Home() {
         <div className="mt-7 grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 xl:grid-cols-3">
           {sections.map(({ href, title, desc, image, icon: Icon, cta }, index) => (
             <article key={href} data-gsap="section-card"
-              className={`t-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)] ${index === 0 ? 'min-[520px]:col-span-2 xl:col-span-1' : ''}`}>
+              className={`t-card holo-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)] ${index === 0 ? 'min-[520px]:col-span-2 xl:col-span-1' : ''}`}>
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img src={asset(image)} alt="" aria-hidden="true" loading="eager" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/94 via-black/45 to-transparent" />
+                <div className="holo-sheen" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 p-5">
                   <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#c6a15b]/35 bg-black/55 text-[#e6ca83] backdrop-blur"><Icon className="h-5 w-5" /></span>
                   <h3 className="text-lg font-black text-white drop-shadow">{title}</h3>
