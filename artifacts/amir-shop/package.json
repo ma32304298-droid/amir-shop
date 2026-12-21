@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@hookform/resolvers": "^3.10.0",
+    "@hookform/resolvers": "^5.0.0",
     "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@radix-ui/react-accordion": "^1.2.4",
