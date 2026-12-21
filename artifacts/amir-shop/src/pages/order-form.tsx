@@ -161,6 +161,7 @@ export default function OrderForm() {
       }
       setProofUploaded(true);
       toast.success(t('order.success'));
+      void import('@/components/heavy-fx').then(m => m.fireGoldConfetti()).catch(() => {});
     } catch (err: any) {
       toast.error(err.message || t('common.error'));
     } finally {

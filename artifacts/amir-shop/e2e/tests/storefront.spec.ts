@@ -255,3 +255,12 @@ test('points wallet is shown as coming soon for members', async ({ page }) => {
   await expect(page.getByText('ستتوفر قريباً', { exact: true })).toBeVisible();
   await expect(page.getByText(/ادفع بها شحن الألعاب/)).toBeVisible();
 });
+
+test('luxury showcase carousel renders and advances', async ({ page }) => {
+  await page.goto('/');
+  const carousel = page.getByTestId('showcase-carousel');
+  await expect(carousel).toBeVisible();
+  await expect(carousel.getByText('شحن الألعاب')).toBeVisible();
+  await carousel.getByRole('button', { name: 'الشريحة التالية' }).click();
+  await expect(carousel.getByText('ألعاب أكثر')).toBeVisible();
+});

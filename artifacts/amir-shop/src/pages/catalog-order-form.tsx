@@ -168,6 +168,7 @@ export default function CatalogOrderForm() {
       }
       setProofUploaded(true);
       toast.success('تم استلام الطلب وإثبات الدفع للمراجعة');
+      void import('@/components/heavy-fx').then(m => m.fireGoldConfetti()).catch(() => {});
       setLocation(`/orders/${activeOrderId}`);
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : 'تعذر إرسال الطلب. حاول مرة أخرى.');

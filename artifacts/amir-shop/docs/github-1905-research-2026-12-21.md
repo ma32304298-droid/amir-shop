@@ -61,3 +61,14 @@ routing without guessing (rafiq pattern). All Arabic replies in
    agree/disagree, yes/no/maybe/don't-know, story, poem, football,
    advice, insult handling, name, thinking), simple maths, honest
    general-question replies — never a dead-end "unavailable".
+
+## Heavy-but-smart layer (owner: "add strong features even if heavy")
+
+Applied 2026-12-21 in `src/components/heavy-fx.tsx` (original code, no
+new dependency): WebGL nebula hero shader (Paper Shaders / tsParticles
+pattern) lazy after idle, pauses off-screen/hidden tab, capped
+resolution and 30fps, skipped for reduced-motion/Save-Data/2g/low
+memory with CSS aurora fallback; gold confetti burst on order success
+(canvas-confetti pattern, dynamic import only at success); Embla
+luxury showcase carousel (MIT, already installed) auto-advancing only
+while visible, pausing on hover/touch/focus.

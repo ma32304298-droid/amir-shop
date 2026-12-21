@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'wouter';
 import {
@@ -7,6 +7,10 @@ import {
 } from 'lucide-react';
 import { storeConfig } from '@/lib/store-config';
 import { initHomeMotion } from '@/lib/motion-fx';
+
+// Heavy luxury layer loads lazily after the page is interactive.
+const HeroShader = lazy(() => import('@/components/heavy-fx').then(m => ({ default: m.HeroShader })));
+const ShowcaseCarousel = lazy(() => import('@/components/heavy-fx').then(m => ({ default: m.ShowcaseCarousel })));
 
 function asset(path: string) {
   return `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
@@ -64,6 +68,7 @@ export default function Home() {
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] sm:object-center" />
           <div className="lux-grid absolute inset-0" aria-hidden="true" />
           <div className="hero-aurora" aria-hidden="true" />
+          <Suspense fallback={null}><HeroShader /></Suspense>
           <div className="hero-sparkles" aria-hidden="true" />
           <div className="hero-holo-ring" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-l from-[#07050f]/92 via-[#0a0618]/55 to-transparent" />
@@ -104,6 +109,13 @@ export default function Home() {
         </div>
       </section>
 
+
+      {/* ===== Luxury showcase carousel (Embla, auto-play on screen) ===== */}
+      <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="عرض مميز">
+        <Suspense fallback={<div className="aspect-[16/8] rounded-[1.6rem] border border-[#c6a15b]/20 bg-[#0d0c10]" aria-hidden="true" />}>
+          <ShowcaseCarousel />
+        </Suspense>
+      </section>
 
       {/* ===== Clickable offers/sections marquee: real content, no invented prices ===== */}
       <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="عروض وأقسام سريعة">
