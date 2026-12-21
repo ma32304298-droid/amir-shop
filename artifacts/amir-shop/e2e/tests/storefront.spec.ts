@@ -74,20 +74,20 @@ test('Arabic storefront loads and renders the mocked game catalog', async ({ pag
   await expect(page.getByText('Free Fire', { exact: true })).toBeVisible();
   await expect(page.getByText('eFootball', { exact: true })).toBeVisible();
   await expect(page.getByText('EA FC Mobile', { exact: true })).toBeVisible();
-  await expect(page.locator('article').filter({ has: page.getByRole('heading', { name: 'EA FC Mobile', exact: true }) }).locator('img')).toHaveAttribute('src', /football\.svg/);
+  await expect(page.locator('article').filter({ has: page.getByRole('heading', { name: 'EA FC Mobile', exact: true }) }).locator('img')).toHaveAttribute('src', /official\/fc-mobile\.webp/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
 });
 
-test('newly added games render cards with artwork (generic fallback until dedicated art lands)', async ({ page }) => {
+test('newly added games render cards with official Google Play artwork', async ({ page }) => {
   await page.goto('/');
 
   const artwork = [
-    ['Mobile Legends: Bang Bang', 'game-memberships.svg'],
-    ['Roblox', 'game-memberships.svg'],
-    ['Clash of Clans', 'game-memberships.svg'],
-    ['Brawl Stars', 'game-memberships.svg'],
-    ['Clash Royale', 'game-memberships.svg'],
+    ['Mobile Legends: Bang Bang', 'official/mobile-legends.webp'],
+    ['Roblox', 'official/roblox.webp'],
+    ['Clash of Clans', 'official/clash-of-clans.webp'],
+    ['Brawl Stars', 'official/brawl-stars.webp'],
+    ['Clash Royale', 'official/clash-royale.webp'],
   ] as const;
 
   for (const [name, image] of artwork) {
