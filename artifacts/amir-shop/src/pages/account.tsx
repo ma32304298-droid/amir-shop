@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { Loader2, UserRound, LogIn, UserPlus, Mail, LockKeyhole, LogOut, ShoppingBag, KeyRound, Apple, Facebook, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { storeConfig } from '@/lib/store-config';
+import { TurnstileWidget, turnstileEnabled, verifyTurnstile } from '@/components/turnstile';
 
 type SocialProvider = 'google' | 'apple' | 'facebook';
 
@@ -67,6 +68,7 @@ export default function AccountPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [socialBusy, setSocialBusy] = useState<SocialProvider | null>(null);
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [recoveryMode, setRecoveryMode] = useState(() => new URLSearchParams(window.location.search).get('recovery') === '1');
@@ -113,6 +115,10 @@ export default function AccountPage() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
+    if (!recoveryMode && turnstileEnabled && !(await verifyTurnstile(captchaToken))) {
+      toast.error('أكمل التحقق من أنك لست روبوتاً ثم حاول مرة أخرى.');
+      return;
+    }
     if (!recoveryMode && mode !== 'reset' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       toast.error('أدخل بريدًا إلكترونيًا صحيحًا.');
       return;
@@ -122,6 +128,7 @@ export default function AccountPage() {
       try {
         const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
           redirectTo: `${window.location.origin}/account?recovery=1`,
+          ...(captchaToken ? { captchaToken } : {}),
         });
         if (error) throw error;
         toast.success('إذا كان البريد مسجلًا، ستصلك رسالة لإعادة تعيين كلمة المرور.');
@@ -159,7 +166,11 @@ export default function AccountPage() {
         toast.success('تم تحديث كلمة المرور بنجاح.');
         setLocation(safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/orders');
       } else if (mode === 'login') {
-        const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password,
+          ...(captchaToken ? { options: { captchaToken } } : {}),
+        });
         if (error) throw error;
         toast.success('تم تسجيل الدخول بنجاح.');
         setLocation(safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/orders');
@@ -167,7 +178,7 @@ export default function AccountPage() {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/account`, data: { full_name: name.trim() } },
+          options: { emailRedirectTo: `${window.location.origin}/account`, data: { full_name: name.trim() }, ...(captchaToken ? { captchaToken } : {}) },
         });
         if (error) throw error;
         if (!data.session) {
@@ -286,6 +297,7 @@ export default function AccountPage() {
               <span className="relative mt-2 block"><LockKeyhole className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="password" minLength={8} autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-white outline-none focus:border-[#c6a15b]/50" /></span>
             </label>
           )}
+          {!recoveryMode && <TurnstileWidget onToken={setCaptchaToken} />}
           <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[#c6a15b] to-[#b78b43] py-3.5 font-black text-[#17130b] shadow-lg shadow-violet-950/30 transition hover:brightness-110 disabled:opacity-60">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : recoveryMode || mode === 'reset' ? <KeyRound className="h-4 w-4" /> : mode === 'login' ? <LogIn className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
             {busy ? 'يرجى الانتظار...' : recoveryMode ? 'حفظ كلمة المرور الجديدة' : mode === 'reset' ? 'إرسال رابط الاستعادة' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حسابي الجديد'}

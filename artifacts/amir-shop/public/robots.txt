@@ -1,2 +1,13 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /account
+Disallow: /orders
+Disallow: /wallet
+Disallow: /library
+Disallow: /checkout
+
+# At launch, after the production domain is chosen, uncomment and set the
+# real domain, and generate /sitemap.xml with absolute URLs (see
+# docs/google-free-features-setup.md):
+# Sitemap: https://YOUR-DOMAIN/sitemap.xml

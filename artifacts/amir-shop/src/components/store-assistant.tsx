@@ -9,6 +9,7 @@ import {
   assistantSuggestionsFor,
   type AssistantTurn,
 } from '@/lib/assistant';
+import { askGemini, shouldAskGemini } from '@/lib/gemini-assistant';
 
 type Message = AssistantTurn & {
   links?: Array<{ href: string; label: string }>;
@@ -176,20 +177,24 @@ export function StoreAssistant() {
     setMessages((current) => [...current, { role: 'user', text: shownUserText }]);
     setInput('');
     setTyping(true);
-    timerRef.current = setTimeout(() => {
+    const finish = (text: string, topic: string) => {
       setTyping(false);
       setMessages((current) => [
         ...current,
-        {
-          role: 'assistant',
-          text: answer.text,
-          topic: answer.topic,
-          links: answer.links,
-          suggestions: answer.suggestions,
-        },
+        { role: 'assistant', text, topic, links: answer.links, suggestions: answer.suggestions },
       ]);
-      speak(answer.text);
-    }, 420);
+      speak(text);
+    };
+    if (shouldAskGemini(answer.topic, answer.confidence, trimmed)) {
+      // General question the built-in assistant missed: try Gemini via our
+      // server function; on any failure fall back to the built-in answer.
+      void askGemini(trimmed).then((geminiText) => {
+        if (geminiText) finish(geminiText, 'gemini');
+        else timerRef.current = setTimeout(() => finish(answer.text, answer.topic), 200);
+      });
+    } else {
+      timerRef.current = setTimeout(() => finish(answer.text, answer.topic), 420);
+    }
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
