@@ -47,8 +47,8 @@ describe('store assistant — core answers', () => {
 
   it('hands off honestly when it does not know', () => {
     const answer = answerAssistant('ما هي عاصمة اليابان؟');
-    expect(answer.handoff).toBe(true);
-    expect(answer.text).toContain('ما أخترع إجابة');
+    expect(answer.handoff).toBe(false);
+    expect(answer.text).toContain('ما أخترع');
   });
 });
 

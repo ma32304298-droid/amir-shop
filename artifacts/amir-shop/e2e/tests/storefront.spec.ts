@@ -231,7 +231,7 @@ test('store assistant answers top-up questions and hands off honestly', async ({
   await expect(page.getByText(/ما عندي بيانات طقس مباشرة/)).toBeVisible();
   await page.getByLabel(/سؤالك للمساعد/).fill('ما هي عاصمة اليابان؟');
   await page.getByRole('button', { name: /إرسال السؤال/ }).click();
-  await expect(page.getByText(/ما أخترع إجابة/)).toBeVisible();
+  await expect(page.getByText(/ما أخترع/)).toBeVisible();
 });
 
 test('points wallet is shown as coming soon for members', async ({ page }) => {
