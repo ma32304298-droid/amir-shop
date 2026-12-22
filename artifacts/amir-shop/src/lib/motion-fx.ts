@@ -152,13 +152,13 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
     }
     if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
       gsap.utils.toArray<HTMLElement>('.holo-card', root).forEach((card) => {
-        gsap.set(card, { transformPerspective: 900 });
+        gsap.set(card, { transformPerspective: 800 });
         const rxTo = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3' });
         const ryTo = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3' });
         const onMove = (e: PointerEvent) => {
           const r = card.getBoundingClientRect();
-          ryTo(((e.clientX - r.left) / r.width - 0.5) * 7);
-          rxTo(-((e.clientY - r.top) / r.height - 0.5) * 7);
+          ryTo(((e.clientX - r.left) / r.width - 0.5) * 10);
+          rxTo(-((e.clientY - r.top) / r.height - 0.5) * 10);
         };
         const onLeave = () => { rxTo(0); ryTo(0); };
         card.addEventListener('pointermove', onMove);

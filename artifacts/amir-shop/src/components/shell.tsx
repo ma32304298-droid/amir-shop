@@ -132,7 +132,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <input value={search} onChange={event => setSearch(event.target.value)} placeholder={t.search} aria-label={t.search}
                 className="min-w-0 flex-1 bg-transparent text-xs text-[#eee5d2] outline-none placeholder:text-[#94876e]" />
               <span className="hidden shrink-0 rounded-full border border-white/10 px-3 py-1.5 text-[10px] font-bold text-[#cbbd9c] xl:inline">{t.allCategories}</span>
-              <button type="submit" aria-label={t.searchButton} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#e4c77f] to-[#b78b43] text-[#17130b] transition hover:brightness-110"><Search className="h-4 w-4" /></button>
+              <button type="submit" aria-label={t.searchButton} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#e4c77f] to-[#b78b43] text-white transition hover:brightness-110"><Search className="h-4 w-4" /></button>
             </form>
           )}
           {isAdmin && <div className="hidden flex-1 text-center text-xs font-bold tracking-[.18em] text-[#c6a15b] md:block">ADMIN CONTROL CENTER</div>}
@@ -151,7 +151,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   {user.avatarUrl ? (
                     <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full object-cover" />
                   ) : (
-                    <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#e4c77f] to-[#b78b43] text-sm font-black text-[#17130b]">{avatarInitial}</span>
+                    <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#e4c77f] to-[#b78b43] text-sm font-black text-white">{avatarInitial}</span>
                   )}
                   <span className="hidden max-w-[120px] truncate md:inline">{displayName}</span>
                   <ChevronDown className={`h-3.5 w-3.5 transition ${accountMenuOpen ? 'rotate-180' : ''}`} />
@@ -186,7 +186,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </div>
             ) : (
               <>
-                <Link href="/account" className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-4 py-2.5 text-xs font-black text-[#17130b] transition hover:brightness-110 sm:inline-flex">{t.login}</Link>
+                <Link href="/account" className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-4 py-2.5 text-xs font-black text-white transition hover:brightness-110 sm:inline-flex">{t.login}</Link>
                 <Link href="/account" aria-label={t.account} className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2.5 text-[11px] font-semibold text-[#d6c9ad] transition hover:border-[#c6a15b]/40"><UserRound className="h-4 w-4 text-[#c6a15b]" /><span className="hidden xl:inline">{t.account}</span></Link>
               </>
             )}
@@ -202,7 +202,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div className="border-t border-white/[.04] px-4 py-2.5 md:hidden">
               <form onSubmit={submitSearch} className="flex items-center gap-2 rounded-full border border-[#c6a15b]/25 bg-white/[.035] py-1 pe-1 ps-4">
                 <input value={search} onChange={event => setSearch(event.target.value)} placeholder={t.search} aria-label={t.search} className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-[#94876e]" />
-                <button type="submit" aria-label={t.searchButton} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#e4c77f] to-[#b78b43] text-[#17130b]"><Search className="h-4 w-4" /></button>
+                <button type="submit" aria-label={t.searchButton} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#e4c77f] to-[#b78b43] text-white"><Search className="h-4 w-4" /></button>
               </form>
             </div>
             <nav aria-label={t.home} className="hidden border-t border-white/[.04] lg:block">
@@ -212,7 +212,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   return (
                     <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`relative inline-flex items-center gap-2 px-4 py-3 text-[13px] font-bold transition ${active ? 'text-[#f1d28c]' : 'text-[#cfc4ac] hover:text-[#f4e9d1]'}`}>
                       <Icon className="h-4 w-4" />{label}
-                      {href === '/offers' && <span className="rounded-full bg-[#b78b43] px-1.5 py-0.5 text-[8px] font-black text-[#17130b]">{isRTL ? 'جديد' : 'NEW'}</span>}
+                      {href === '/offers' && <span className="rounded-full bg-[#b78b43] px-1.5 py-0.5 text-[8px] font-black text-white">{isRTL ? 'جديد' : 'NEW'}</span>}
                       {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-gradient-to-l from-[#e4c77f] to-[#7c5cff]" />}
                     </Link>
                   );
@@ -286,7 +286,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 {user ? (
                   <button onClick={() => { setIsMobileMenuOpen(false); void signOut(); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-start text-sm font-bold text-red-300 hover:bg-red-400/10"><LogOut className="h-4 w-4" />{t.logout}</button>
                 ) : !sessionLoading && (
-                  <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-3 py-3.5 text-sm font-black text-[#17130b]"><UserRound className="h-4 w-4" />{t.login}</Link>
+                  <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#e4c77f] to-[#b78b43] px-3 py-3.5 text-sm font-black text-white"><UserRound className="h-4 w-4" />{t.login}</Link>
                 )}
                 <button onClick={cycleLanguage} className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-start text-sm font-bold text-[#e8dcc0] hover:bg-white/[.04]"><Globe2 className="h-4 w-4 text-[#d7b86f]" />{languageLabels[language]}</button>
               </nav>

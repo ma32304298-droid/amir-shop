@@ -434,3 +434,137 @@
 @media (prefers-reduced-motion: reduce) {
   .huly-beam-core, .huly-horizon { animation:none; }
 }
+
+/* ===== Luxury layer 5: Huly palette round 2 (2026-12-22) =====
+   Owner: site colors like huly.io — deep blue-black, electric blue/cyan
+   glow, violet, 3D gradients/depth; gold only as a light identity accent.
+   Original CSS, no Huly assets. Transform/opacity/background only. */
+:root, .dark {
+  --background: 224 48% 4%;
+  --foreground: 213 40% 96%;
+  --border: 222 36% 18%;
+  --input: 222 36% 18%;
+  --ring: 204 100% 62%;
+  --card: 224 42% 7%;
+  --card-foreground: 213 40% 96%;
+  --card-border: 222 36% 18%;
+  --popover: 224 42% 7%;
+  --popover-foreground: 213 40% 96%;
+  --popover-border: 222 36% 18%;
+  --primary: 217 100% 64%;
+  --primary-foreground: 0 0% 100%;
+  --primary-border: 217 100% 52%;
+  --secondary: 190 100% 62%;
+  --secondary-foreground: 224 60% 8%;
+  --secondary-border: 190 90% 48%;
+  --muted: 224 34% 12%;
+  --muted-foreground: 214 28% 72%;
+  --muted-border: 222 32% 22%;
+  --accent: 258 60% 22%;
+  --accent-foreground: 213 40% 96%;
+  --accent-border: 258 70% 42%;
+  --sidebar: 224 46% 6%;
+  --sidebar-foreground: 213 40% 96%;
+  --sidebar-border: 222 36% 18%;
+  --sidebar-primary: 217 100% 64%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 224 34% 13%;
+  --sidebar-accent-foreground: 213 40% 96%;
+  --sidebar-ring: 204 100% 62%;
+}
+body { background:
+  radial-gradient(60% 40% at 85% -5%, rgba(37,99,255,.14), transparent 60%),
+  radial-gradient(50% 36% at 8% 0%, rgba(124,92,255,.12), transparent 60%),
+  #04060d; }
+.marketplace-gold { background:
+  radial-gradient(ellipse at 85% -10%, rgba(37,99,255,.16), transparent 48%),
+  radial-gradient(ellipse at 10% 0%, rgba(34,211,238,.08), transparent 44%),
+  radial-gradient(ellipse at 50% 110%, rgba(124,92,255,.10), transparent 55%),
+  #04060d; }
+.marketplace-hero-glow { background:
+  radial-gradient(ellipse at 76% 48%, rgba(56,150,255,.16), transparent 36%),
+  radial-gradient(ellipse at 18% 84%, rgba(124,92,255,.14), transparent 42%),
+  linear-gradient(110deg, #04060d, #070d1f 50%, #04060d); }
+:focus-visible { outline-color: rgba(96,190,255,.9); }
+/* Aurora: blue/cyan/violet slow drift (3D gradient depth) */
+.hero-aurora { background:
+  radial-gradient(38% 32% at 22% 30%, rgba(56,150,255,.30), transparent 70%),
+  radial-gradient(34% 30% at 78% 22%, rgba(124,92,255,.32), transparent 70%),
+  radial-gradient(30% 26% at 60% 82%, rgba(34,211,238,.20), transparent 70%); }
+.hero-holo-ring { background: conic-gradient(from 0deg, transparent 0 18%,
+  rgba(56,150,255,.6) 26%, rgba(124,92,255,.6) 40%, transparent 52% 68%,
+  rgba(34,211,238,.45) 78%, transparent 90%); }
+.hero-sparkles { background-image:
+  radial-gradient(1.5px 1.5px at 18px 24px, rgba(160,210,255,.95), transparent 60%),
+  radial-gradient(1px 1px at 96px 78px, rgba(255,255,255,.8), transparent 60%),
+  radial-gradient(1.2px 1.2px at 168px 40px, rgba(167,139,250,.85), transparent 60%),
+  radial-gradient(1px 1px at 64px 150px, rgba(94,234,212,.7), transparent 60%); }
+/* Headline gradient: electric blue -> cyan -> violet, gold glint only */
+.lux-gold-text { background-image: linear-gradient(100deg,#3b82f6,#7dd3fc 30%,#e0f2fe 48%,#a78bfa 68%,#2563eb 88%,#e3c176); }
+/* Cards: layered 3D depth, colored shadows, glowing gradient rim */
+.holo-card { box-shadow: 0 24px 55px rgba(0,0,0,.55), 0 8px 28px rgba(37,99,255,.16), inset 0 1px 0 rgba(160,210,255,.14); }
+.holo-card::before { background: conic-gradient(from var(--holo-angle,0deg),
+  rgba(56,150,255,0), rgba(56,150,255,.85), rgba(124,92,255,.75),
+  rgba(34,211,238,.55), rgba(227,193,118,.35), rgba(56,150,255,0) 72%); opacity:.7; }
+.holo-card .holo-sheen { background: linear-gradient(115deg, transparent 42%,
+  rgba(160,210,255,.16) 48%, rgba(167,139,250,.20) 52%,
+  rgba(94,234,212,.12) 56%, transparent 62%); }
+.holo-card::after { background: radial-gradient(340px circle at calc(var(--glare-x,50)*1%) calc(var(--glare-y,50)*1%),
+  rgba(160,210,255,.22), rgba(124,92,255,.12) 45%, transparent 70%); }
+.t-card::after { background: radial-gradient(420px circle at calc(var(--glare-x)*1%) calc(var(--glare-y)*1%),
+  rgba(96,180,255,.18), rgba(124,92,255,.09) 42%, transparent 68%); }
+.holo-foil { background: linear-gradient(115deg, transparent 30%, rgba(56,150,255,.22) 42%, rgba(167,139,250,.26) 50%, rgba(94,234,212,.22) 58%, transparent 70%); }
+.lux-beam::before { background: conic-gradient(from var(--holo-angle,0deg), transparent 0 78%, rgba(125,211,252,.95) 88%, rgba(124,92,255,.85) 94%, transparent 100%); }
+.lux-grid { background-image:
+  linear-gradient(rgba(96,160,255,.06) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(96,160,255,.06) 1px, transparent 1px); }
+.lux-chip:hover { border-color: rgba(96,180,255,.8); background: rgba(37,99,255,.16); }
+.t-shimmer::after { background: linear-gradient(100deg, transparent 30%, rgba(125,211,252,.10) 50%, transparent 70%); }
+.particle { background:#7dd3fc; box-shadow:0 0 10px #38bdf8, 0 0 20px #7c5cff; }
+/* Blue light pillar + horizon (Huly beam, our blue) */
+.huly-hero { background:
+  radial-gradient(90% 70% at 72% 0%, rgba(37,99,255,.26), transparent 55%),
+  radial-gradient(60% 50% at 15% 100%, rgba(124,92,255,.16), transparent 60%),
+  #04060d; }
+.huly-beam-core { background: linear-gradient(180deg, transparent, rgba(224,242,254,.98) 16%, #38bdf8 48%, #2563eb 74%, rgba(124,92,255,.95));
+  box-shadow: 0 0 18px 4px rgba(56,189,248,.8), 0 0 60px 16px rgba(37,99,255,.5), 0 0 120px 34px rgba(124,92,255,.28); }
+.huly-beam-halo { background: linear-gradient(180deg, transparent, rgba(37,99,255,.26) 35%, rgba(56,189,248,.18) 78%, transparent); }
+.huly-horizon { background: radial-gradient(ellipse at center, rgba(224,242,254,.6), rgba(56,189,248,.34) 28%, rgba(37,99,255,.26) 52%, rgba(124,92,255,.18) 68%, transparent 74%); }
+.huly-tile { border-color: rgba(125,211,252,.5); box-shadow: 0 34px 80px rgba(0,0,0,.7), 0 0 52px rgba(37,99,255,.4), 0 0 90px rgba(124,92,255,.22); }
+.huly-glow-line { background: linear-gradient(90deg, transparent, rgba(56,189,248,.85), rgba(124,92,255,.75), transparent); box-shadow: 0 0 18px rgba(56,189,248,.5); }
+/* 3D depth helpers: floating glow orbs + perspective floor reflection */
+.depth-orb { position:absolute; border-radius:50%; pointer-events:none; filter:blur(2px);
+  background: radial-gradient(circle at 32% 30%, rgba(224,242,254,.9), rgba(56,150,255,.55) 42%, rgba(37,99,255,.12) 72%, transparent 78%);
+  box-shadow: 0 0 34px rgba(56,150,255,.55); animation: depth-orb-float 7s ease-in-out infinite alternate; }
+@keyframes depth-orb-float { from{ transform:translateY(0) scale(1);} to{ transform:translateY(-14px) scale(1.06);} }
+@media (hover:hover) and (min-width:1024px) {
+  .holo-card { transform-style: preserve-3d; }
+  .holo-card > * { transform: translateZ(0); }
+}
+@media (max-width:640px) {
+  .huly-beam-halo { opacity:.6; }
+  .hero-aurora { opacity:.8; }
+}
+.fx-paused .depth-orb { animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce) {
+  .depth-orb { animation:none; }
+}
+
+/* CSS 3D cube: six glowing glass faces, slow rotation, all viewports */
+.cube3d-wrap { position:absolute; z-index:2; left:44%; top:12%; width:64px; height:64px; perspective:520px; pointer-events:none; }
+.cube3d { position:relative; width:100%; height:100%; transform-style:preserve-3d; animation:cube3d-spin 16s linear infinite; }
+.cube-face { position:absolute; inset:0; border:1px solid rgba(125,211,252,.75); border-radius:10px;
+  background:linear-gradient(135deg, rgba(56,189,248,.30), rgba(124,92,255,.22) 60%, rgba(34,211,238,.14));
+  box-shadow:inset 0 0 24px rgba(56,189,248,.45), 0 0 26px rgba(37,99,255,.35); }
+.cube-face.f1{transform:translateZ(32px)} .cube-face.f2{transform:rotateY(180deg) translateZ(32px)}
+.cube-face.f3{transform:rotateY(90deg) translateZ(32px)} .cube-face.f4{transform:rotateY(-90deg) translateZ(32px)}
+.cube-face.f5{transform:rotateX(90deg) translateZ(32px)} .cube-face.f6{transform:rotateX(-90deg) translateZ(32px)}
+@keyframes cube3d-spin { from{transform:rotateX(-18deg) rotateY(0)} to{transform:rotateX(-18deg) rotateY(360deg)} }
+@media (max-width:640px){ .cube3d-wrap{ left:70%; top:7%; width:44px; height:44px; } .cube-face.f1{transform:translateZ(22px)} .cube-face.f2{transform:rotateY(180deg) translateZ(22px)} .cube-face.f3{transform:rotateY(90deg) translateZ(22px)} .cube-face.f4{transform:rotateY(-90deg) translateZ(22px)} .cube-face.f5{transform:rotateX(90deg) translateZ(22px)} .cube-face.f6{transform:rotateX(-90deg) translateZ(22px)} }
+.fx-paused .cube3d{ animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce){ .cube3d{ animation:none; transform:rotateX(-18deg) rotateY(32deg);} }
+.glow-sphere-3d { left:2%; top:4%; width:min(300px,44vw); height:min(300px,44vw); }
+@media (max-width:640px){
+  .glow-sphere-3d { left:-6%; top:1%; width:150px; height:150px; opacity:.9; }
+  .cube3d-wrap { left:6%; top:64%; }
+}

@@ -56,14 +56,14 @@ void main(){
   vec2 warp = vec2(fbm(q*2.2+t), fbm(q*2.2-t+5.2));
   float n = fbm(q*2.6 + warp*1.6 + t*0.7);
   float glow = smoothstep(.45,.95,n);
-  vec3 deep = vec3(.016,.010,.045);
-  vec3 violet = vec3(.30,.16,.72);
-  vec3 gold = vec3(.85,.62,.28);
+  vec3 deep = vec3(.004,.012,.045);
+  vec3 violet = vec3(.28,.16,.78);
+  vec3 gold = vec3(.10,.55,1.0);
   vec3 col = deep + violet*glow*.55 + gold*pow(glow,3.0)*.55;
   vec2 m = u_mouse; m.x *= u_res.x/u_res.y;
   col += gold * .18 * exp(-6.0*length(q-m));
   float stars = step(.9985, hash(floor(gl_FragCoord.xy/2.0)));
-  col += vec3(1.,.92,.75)*stars*(.35+.35*sin(u_time*2.0+hash(floor(gl_FragCoord.xy))*40.));
+  col += vec3(.75,.9,1.)*stars*(.35+.35*sin(u_time*2.0+hash(floor(gl_FragCoord.xy))*40.));
   float vig = smoothstep(1.25,.35,length(uv-vec2(.5,.45)));
   gl_FragColor = vec4(col*vig, .82);
 }`;
@@ -331,4 +331,124 @@ export function ShowcaseCarousel() {
       </div>
     </div>
   );
+}
+
+/**
+ * Real 3D glowing point-sphere + orbit rings (original canvas code,
+ * perspective projection with depth-sorted points). Chosen over
+ * Three.js/R3F (~135-320KB gz) for a single decorative object: this is
+ * a few KB, lazy/idle-mounted, 30fps, pauses off-screen/hidden.
+ * Capability gate: on by default for good phones (owner: 128GB+,
+ * good processors); off only for reduced-motion, Save-Data, 2G, or
+ * very low memory. Point count scales with deviceMemory/cores.
+ * CSS .depth-orb fallback remains underneath when canvas is off.
+ */
+export function GlowSphere3D() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    if (!heavyFxAllowed()) return;
+    const idle = window.setTimeout(() => setActive(true), 500);
+    return () => window.clearTimeout(idle);
+  }, []);
+  useEffect(() => {
+    if (!active) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const strong = (nav.deviceMemory ?? 4) >= 4 && (navigator.hardwareConcurrency ?? 4) >= 4;
+    const N = strong ? 700 : 380;
+    const pts = Array.from({ length: N }, (_, i) => {
+      const y = 1 - (i / (N - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const th = i * 2.399963; // golden angle
+      return { x: Math.cos(th) * r, y, z: Math.sin(th) * r };
+    });
+    let raf = 0, visible = true, last = 0;
+    let mx = 0, my = 0, tx = 0, ty = 0;
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(2, rect.width * dpr);
+      canvas.height = Math.max(2, rect.height * dpr);
+    };
+    resize();
+    const ro = new ResizeObserver(resize); ro.observe(canvas);
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.02 });
+    io.observe(canvas);
+    const onPointer = (e: PointerEvent) => {
+      const r = canvas.parentElement?.getBoundingClientRect();
+      if (!r) return;
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 0.9;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 0.6;
+    };
+    canvas.parentElement?.addEventListener('pointermove', onPointer, { passive: true });
+    const t0 = performance.now();
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      if (!visible || document.hidden || now - last < 33) return;
+      last = now;
+      mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
+      const t = (now - t0) / 1000;
+      const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2;
+      const R = Math.min(W, H) * 0.34;
+      ctx.clearRect(0, 0, W, H);
+      const ay = t * 0.35 + mx, ax = 0.42 + my + Math.sin(t * 0.4) * 0.08;
+      const cyA = Math.cos(ay), syA = Math.sin(ay), cxA = Math.cos(ax), sxA = Math.sin(ax);
+      const proj = pts.map((p) => {
+        const x1 = p.x * cyA + p.z * syA;
+        const z1 = -p.x * syA + p.z * cyA;
+        const y2 = p.y * cxA - z1 * sxA;
+        const z2 = p.y * sxA + z1 * cxA;
+        const s = 2.6 / (2.6 + z2);
+        return { sx: cx + x1 * R * s, sy: cy + y2 * R * s, z: z2, s };
+      }).sort((a, b) => b.z - a.z);
+      for (const q of proj) {
+        const depth = (1 - (q.z + 1) / 2);
+        const size = (0.8 + depth * 2.1) * (W / 300);
+        ctx.beginPath();
+        ctx.arc(q.sx, q.sy, Math.max(0.6, size), 0, Math.PI * 2);
+        ctx.fillStyle = depth > 0.72
+          ? `rgba(186,230,253,${0.35 + depth * 0.6})`
+          : depth > 0.45
+            ? `rgba(56,189,248,${0.25 + depth * 0.55})`
+            : `rgba(124,92,255,${0.18 + depth * 0.4})`;
+        ctx.fill();
+      }
+      // Orbit rings in 3D (tilted ellipses rotating with the sphere)
+      for (const [tilt, col, rad] of [[0.9, 'rgba(56,189,248,', 1.45], [-0.5, 'rgba(167,139,250,', 1.62]] as const) {
+        ctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const a = (i / 90) * Math.PI * 2 + t * 0.25;
+          const x1 = Math.cos(a) * rad, z1 = Math.sin(a) * rad;
+          const y2 = -z1 * Math.sin(tilt) * 0.42, z2 = z1 * Math.cos(tilt);
+          const s = 2.6 / (2.6 + z2 * 0.55);
+          const px = cx + x1 * R * s, py = cy + y2 * R * s;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = `${col}0.55)`;
+        ctx.lineWidth = Math.max(1, W / 260);
+        ctx.shadowColor = `${col}0.8)`;
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      // Core glow
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.15);
+      g.addColorStop(0, 'rgba(125,211,252,0.20)');
+      g.addColorStop(0.55, 'rgba(37,99,255,0.10)');
+      g.addColorStop(1, 'rgba(37,99,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.15, 0, Math.PI * 2); ctx.fill();
+    };
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
+      canvas.parentElement?.removeEventListener('pointermove', onPointer);
+    };
+  }, [active]);
+  if (!active) return null;
+  return <canvas ref={canvasRef} data-testid="glow-sphere-3d" aria-hidden="true"
+    className="glow-sphere-3d pointer-events-none absolute z-[2] mix-blend-screen" />;
 }

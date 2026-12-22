@@ -10,6 +10,7 @@ import { initHomeMotion } from '@/lib/motion-fx';
 
 // Heavy luxury layer loads lazily after the page is interactive.
 const HeroShader = lazy(() => import('@/components/heavy-fx').then(m => ({ default: m.HeroShader })));
+const GlowSphere3D = lazy(() => import('@/components/heavy-fx').then(m => ({ default: m.GlowSphere3D })));
 const ShowcaseCarousel = lazy(() => import('@/components/heavy-fx').then(m => ({ default: m.ShowcaseCarousel })));
 
 function asset(path: string) {
@@ -75,25 +76,26 @@ export default function Home() {
     <div ref={rootRef} className="marketplace-gold t-page-enter min-w-0 flex-1 overflow-hidden">
       {/* ===== Hero ===== */}
       <section className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6">
-        <div data-huly-hero className="huly-hero relative isolate overflow-hidden rounded-[1.6rem] border border-[#c6a15b]/30 shadow-[0_30px_90px_rgba(0,0,0,.6),0_0_60px_rgba(124,92,255,.12)]">
+        <div data-huly-hero className="huly-hero relative isolate overflow-hidden rounded-[1.6rem] border border-[#38bdf8]/30 shadow-[0_30px_90px_rgba(0,0,0,.65),0_0_70px_rgba(37,99,255,.22)]">
           <img data-gsap="hero-art" src={asset('art/hero.svg')} alt="" aria-hidden="true" fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover object-[18%_center] sm:object-center" />
           <div className="lux-grid absolute inset-0" aria-hidden="true" />
           <div className="hero-aurora" aria-hidden="true" />
           {idle && <Suspense fallback={null}><HeroShader /></Suspense>}
+          {idle && <Suspense fallback={null}><GlowSphere3D /></Suspense>}
           <div className="hero-sparkles" aria-hidden="true" />
           <div className="hero-holo-ring" aria-hidden="true" />
-          <div className="huly-beam" data-huly-beam aria-hidden="true"><span className="huly-beam-core" /><span className="huly-beam-halo" /><span className="huly-horizon" /></div>
-          <div className="huly-stage" data-huly-stage aria-hidden="true">
+          <div className="cube3d-wrap" aria-hidden="true"><div className="cube3d"><span className="cube-face f1"/><span className="cube-face f2"/><span className="cube-face f3"/><span className="cube-face f4"/><span className="cube-face f5"/><span className="cube-face f6"/></div></div><div className="huly-beam" data-huly-beam aria-hidden="true"><span className="huly-beam-core" /><span className="huly-beam-halo" /><span className="huly-horizon" /></div>
+          <span className="depth-orb z-[1]" style={{width:14,height:14,left:"46%",top:"18%"}} aria-hidden="true" /><span className="depth-orb z-[1]" style={{width:9,height:9,left:"58%",top:"62%",animationDelay:"-2s"}} aria-hidden="true" /><span className="depth-orb z-[1]" style={{width:20,height:20,left:"30%",top:"74%",animationDelay:"-4s",opacity:.8}} aria-hidden="true" /><div className="huly-stage" data-huly-stage aria-hidden="true">
             <img src={asset('official/pubg-mobile.webp')} alt="" loading="lazy" decoding="async" className="huly-tile huly-tile-main" />
             <img src={asset('official/free-fire.webp')} alt="" loading="lazy" decoding="async" className="huly-tile huly-tile-side" />
             <img src={asset('official/netflix.webp')} alt="" loading="lazy" decoding="async" className="huly-tile huly-tile-top" />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-l from-[#07050f]/92 via-[#0a0618]/55 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07050f]/85 via-transparent to-[#07050f]/25" />
+          <div className="absolute inset-0 bg-gradient-to-l from-[#04060d]/92 via-[#060a1c]/55 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#04060d]/85 via-transparent to-[#04060d]/25" />
           <div className="relative flex min-h-[430px] flex-col justify-center px-6 py-12 sm:min-h-[560px] lg:min-h-[640px] sm:px-10 lg:px-14">
             <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65 }} className="max-w-[620px]">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#d4b56e]/40 bg-black/50 px-4 py-1.5 text-[11px] font-bold text-[#ecd28f] backdrop-blur">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#38bdf8]/40 bg-black/50 px-4 py-1.5 text-[11px] font-bold text-[#bae6fd] backdrop-blur">
                 <Sparkles className="h-3.5 w-3.5" />متجرك الموثوق في موريتانيا
               </span>
               <h1 className="mt-5 text-[2.35rem] font-black leading-[1.25] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,.8)] sm:text-5xl lg:text-[3.6rem]">
@@ -106,21 +108,21 @@ export default function Home() {
                 اختر قسمك من الأسفل، وسجّل دخولك لعرض الباقات والأسعار بالأوقية والطلب بدفع محلي سهل.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/games" className="lux-shine inline-flex items-center justify-center gap-2 t-btn rounded-xl bg-gradient-to-r from-[#f0d48c] to-[#b78b43] px-9 py-4 text-sm font-black text-[#17130b] shadow-[0_14px_44px_rgba(198,161,91,.45)] transition hover:-translate-y-0.5 hover:brightness-110">
+                <Link href="/games" className="lux-shine inline-flex items-center justify-center gap-2 t-btn rounded-xl bg-gradient-to-r from-[#38bdf8] via-[#2563eb] to-[#7c5cff] px-9 py-4 text-sm font-black text-white shadow-[0_14px_44px_rgba(37,99,255,.55)] transition hover:-translate-y-0.5 hover:brightness-110">
                   تسوّق الآن<ArrowLeft className="h-4 w-4" />
                 </Link>
-                <Link href="/offers" className="inline-flex items-center justify-center gap-2 t-btn rounded-xl border border-white/25 bg-black/45 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:border-[#d9b96e]/70">
-                  <PlayCircle className="h-4 w-4 text-[#e6ca83]" />استكشف العروض
+                <Link href="/offers" className="inline-flex items-center justify-center gap-2 t-btn rounded-xl border border-white/25 bg-black/45 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:border-[#38bdf8]/70">
+                  <PlayCircle className="h-4 w-4 text-[#7dd3fc]" />استكشف العروض
                 </Link>
               </div>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[11px] font-semibold text-white/75">
-                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[#e6ca83]" />دفع آمن ومراجعة دقيقة</span>
-                <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#e6ca83]" />تتبع واضح للطلب</span>
-                <span className="inline-flex items-center gap-2"><BadgePercent className="h-4 w-4 text-[#e6ca83]" />أسعار بالأوقية MRU</span>
+                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[#7dd3fc]" />دفع آمن ومراجعة دقيقة</span>
+                <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#7dd3fc]" />تتبع واضح للطلب</span>
+                <span className="inline-flex items-center gap-2"><BadgePercent className="h-4 w-4 text-[#7dd3fc]" />أسعار بالأوقية MRU</span>
               </div>
             </motion.div>
             <div data-gsap="hero-badge" className="pointer-events-none absolute bottom-6 end-6 hidden items-center gap-2 rounded-2xl border border-violet-300/30 bg-[#120a2a]/80 px-4 py-3 shadow-[0_0_34px_rgba(124,92,255,.4)] backdrop-blur lg:flex" aria-hidden="true">
-              <Zap className="h-5 w-5 text-[#e9cd85]" />
+              <Zap className="h-5 w-5 text-[#7dd3fc]" />
               <span className="text-[11px] font-black leading-5 text-white">{storeConfig.features.autoTopup.enabled ? 'شحن آلي فوري' : 'الشحن الآلي'}<span className="block text-[10px] font-semibold text-violet-200/80">{storeConfig.features.autoTopup.enabled ? 'متاح الآن' : 'ستتوفر قريباً'}</span></span>
             </div>
           </div>
@@ -131,11 +133,11 @@ export default function Home() {
       {/* ===== Luxury showcase carousel (Embla, auto-play on screen) ===== */}
       <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="عرض مميز">
         {idle ? (
-          <Suspense fallback={<div className="aspect-[16/8] rounded-[1.6rem] border border-[#c6a15b]/20 bg-[#0d0c10]" aria-hidden="true" />}>
+          <Suspense fallback={<div className="aspect-[16/8] rounded-[1.6rem] border border-[#38bdf8]/20 bg-[#05070f]" aria-hidden="true" />}>
             <ShowcaseCarousel />
           </Suspense>
         ) : (
-          <div className="aspect-[16/8] rounded-[1.6rem] border border-[#c6a15b]/20 bg-[#0d0c10]" aria-hidden="true" />
+          <div className="aspect-[16/8] rounded-[1.6rem] border border-[#38bdf8]/20 bg-[#05070f]" aria-hidden="true" />
         )}
       </section>
 
@@ -173,14 +175,14 @@ export default function Home() {
         <div className="mt-7 grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 xl:grid-cols-3">
           {sections.map(({ href, title, desc, image, icon: Icon, cta }, index) => (
             <article key={href} data-gsap="section-card"
-              className={`t-card holo-card group relative overflow-hidden rounded-3xl border border-[#c6a15b]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#d7b86f]/60 hover:shadow-[0_24px_55px_rgba(124,92,255,.25)] ${index === 0 ? 'min-[520px]:col-span-2 xl:col-span-1' : ''}`}>
+              className={`t-card holo-card group relative overflow-hidden rounded-3xl border border-[#38bdf8]/25 shadow-[0_18px_45px_rgba(0,0,0,.45)] transition hover:-translate-y-1 hover:border-[#7dd3fc]/70 hover:shadow-[0_28px_60px_rgba(37,99,255,.35)] ${index === 0 ? 'min-[520px]:col-span-2 xl:col-span-1' : ''}`}>
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img src={asset(image)} alt="" aria-hidden="true" loading="eager" decoding="async" className="lux-kenburns h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/94 via-black/45 to-transparent" />
                 <div className="holo-foil" aria-hidden="true" />
                 <div className="holo-sheen" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 p-5">
-                  <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#c6a15b]/35 bg-black/55 text-[#e6ca83] backdrop-blur"><Icon className="h-5 w-5" /></span>
+                  <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#c6a15b]/35 bg-black/55 text-[#7dd3fc] backdrop-blur"><Icon className="h-5 w-5" /></span>
                   <h3 className="text-lg font-black text-white drop-shadow">{title}</h3>
                   <p className="mt-1 text-[11px] leading-5 text-white/70">{desc}</p>
                   <Link href={href} aria-label={cta}
@@ -203,7 +205,7 @@ export default function Home() {
             { n: '٢', t: 'ادفع محلياً وارفع الإثبات', d: 'بنكيلي أو مصرفي أو السداد أو Binance، وارفع صورة إثبات التحويل في طلبك.' },
             { n: '٣', t: 'تابع واستلم', d: 'نتحقق من الدفع وننفّذ الشحن، وتابع حالة طلبك خطوة بخطوة من صفحة التتبع.' },
           ].map((step) => (
-            <div key={step.n} className="holo-card relative overflow-hidden rounded-3xl border border-[#c6a15b]/20 bg-gradient-to-br from-[#14101f] to-[#0d0c10] p-5">
+            <div key={step.n} className="holo-card relative overflow-hidden rounded-3xl border border-[#38bdf8]/20 bg-gradient-to-br from-[#0a1226] to-[#05070f] p-5">
               <span className="step-num text-4xl font-black">{step.n}</span>
               <h3 className="mt-2 text-sm font-black text-white">{step.t}</h3>
               <p className="mt-1 text-[11px] leading-6 text-[#a99b7e]">{step.d}</p>
@@ -215,8 +217,8 @@ export default function Home() {
       {/* ===== Feature strip ===== */}
       <section className="mx-auto grid max-w-[1400px] grid-cols-1 gap-3 px-4 pb-14 sm:grid-cols-2 sm:px-6 xl:grid-cols-4" aria-label="مزايا المتجر">
         {features.map(({ icon: Icon, title, desc }) => (
-          <div key={title} data-gsap="feature" className="t-card flex items-center gap-4 rounded-2xl border border-[#c6a15b]/18 bg-gradient-to-br from-[#14101f] to-[#0d0c10] px-5 py-4 shadow-[0_12px_34px_rgba(0,0,0,.3)]">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#c6a15b]/30 bg-[#c6a15b]/[.09] text-[#e6ca83] shadow-[0_0_30px_rgba(198,161,91,.35)]"><Icon className="h-6 w-6" /></span>
+          <div key={title} data-gsap="feature" className="t-card flex items-center gap-4 rounded-2xl border border-[#38bdf8]/18 bg-gradient-to-br from-[#0a1226] to-[#05070f] px-5 py-4 shadow-[0_12px_34px_rgba(0,0,0,.3)]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#c6a15b]/30 bg-[#c6a15b]/[.09] text-[#7dd3fc] shadow-[0_0_30px_rgba(198,161,91,.35)]"><Icon className="h-6 w-6" /></span>
             <span className="min-w-0">
               <span className="block text-sm font-black text-[#f3e9d7]">{title}</span>
               <span className="mt-0.5 block text-[11px] leading-5 text-[#a99b7e]">{desc}</span>

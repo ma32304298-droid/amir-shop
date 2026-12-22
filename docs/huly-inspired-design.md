@@ -62,3 +62,40 @@ pixelpoint.io/case-studies/huly, bolt.new Huly beam analysis.
 - Screenshots inspected: `qa-shots/huly-home-desktop-1440.png`,
   `qa-shots/huly-home-phone-390.png`. First pass had the beam crossing
   the headline; moved and re-shot before delivery.
+
+## Round 2: Huly palette + 3D depth (2026-12-22)
+
+Owner: "make my site colors like that site, with glows, luxury motion,
+3D color gradients and 3D things like luxury sites". Applied as CSS
+luxury layer 5 in `src/index.css`: deep blue-black background
+(#04060d), electric blue primary, cyan secondary, violet accent;
+gold kept only as a small glint (headline gradient tail, step numbers).
+Blue light pillar/horizon, blue aurora/sparkles/holo ring, layered
+colored card shadows + inset top light, glowing conic gradient rims,
+floating depth orbs in the hero, stronger desktop card tilt
+(10deg, perspective 800, hover + no-preference only). Reduced-motion
+disables orb/beam/aurora animation; phone keeps static light with
+dimmer halo. No Huly assets copied.
+
+## Library research + real 3D (2026-12-22, owner: "بدي اشيا 3D",
+## latest libraries, phones 128GB+ with good processors)
+
+Checked Dec 2026 sources: three 0.187.0 (MIT), @react-three/fiber
+9.8.2 (MIT), drei 10.7.9 (MIT) — minimal scene ~135KB gz vanilla
+Three, ~320KB gz with R3F+React; GSAP 3.15.1 (free "no charge"
+license, already in project at ^3.15.1), Motion 15 (MIT; project has
+framer-motion), Lenis 1.3.32 (MIT, <5KB, smooth scroll — not added:
+scroll hijack risk in RTL store), Rive runtime MIT (editor paid
+tiers; needs designer asset — not added), Spline (hosted/proprietary
+runtime — rejected), Aceternity/Magic UI patterns (already
+re-implemented originally in layers 2-5), Embla 8.6 (MIT, in project).
+
+Choice: no new heavy dependency. Real 3D via original canvas
+perspective projection (`GlowSphere3D` in heavy-fx.tsx): 700-point
+glowing sphere (380 on weaker devices) with depth sorting, two 3D
+orbit rings, pointer parallax, lazy/idle mount, 30fps, pauses
+off-screen/hidden. Plus CSS 3D glass cube (6 faces, preserve-3d),
+tilted official-art stage, GSAP 10deg card tilt. Capability gate:
+ON by default on good phones; off only for reduced-motion,
+Save-Data, 2G, deviceMemory<2. CSS orbs/beam remain as fallback.
+WebGL nebula shader recolored blue/cyan/violet.
