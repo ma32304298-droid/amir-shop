@@ -17,8 +17,7 @@ assert.match(app, /<Route path="\/catalog\/:id\/order" component={CatalogOrderFo
 assert.match(catalog, /\.eq\('active', true\)/);
 assert.match(catalog, /\.not\('source_verified_at', 'is', null\)/);
 assert.match(catalog, /Number\(product\.price_mru\).*MRU/);
-assert.match(checkout, /paymentMethods\.length === 0/);
-assert.match(checkout, /لا توجد وسيلة دفع مجهزة بحساب استقبال فعلي/);
+assert.match(checkout, /<PaymentMethodPicker methods={paymentMethods}/);
 assert.match(checkout, /catalog_product_id: product\.id/);
 assert.match(checkout, /\.select\('id,total_amount,currency'\)/);
 assert.match(checkout, /amount,/);

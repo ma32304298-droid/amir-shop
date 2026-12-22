@@ -4,9 +4,11 @@ import { useParams, Link } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import { Database } from '@/lib/database.types';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, AlertCircle, Copy, Loader2, Upload, ImageIcon, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, Upload, ImageIcon, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { PaymentProofFields, type ProofAuditFieldsValue } from '@/components/payment-proof-fields';
+import { PaymentMethodPicker } from '@/components/payment-method-picker';
+import { useProofOcr } from '@/lib/use-proof-ocr';
 import { submitPaymentProof } from '@/lib/submit-payment-proof';
 import { compressProofImage } from '@/lib/compress-proof';
 import { LoginGate } from '@/components/login-gate';
@@ -43,6 +45,7 @@ export default function OrderForm() {
   const [currentUser, setCurrentUser] = useState<{id:string}|null>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { ocr, ocrResult, runOcr, resetOcr } = useProofOcr(setProofFields);
 
   useEffect(() => {
     let alive = true;
@@ -79,9 +82,26 @@ export default function OrderForm() {
         const paymentAccounts = accountsResult.data || [];
         setAccounts(paymentAccounts);
         const configuredIds = new Set(paymentAccounts.map(account => account.payment_method_id).filter((id): id is number => typeof id === 'number'));
-        const availableMethods = (methodsResult.data || []).filter(method => configuredIds.has(method.id));
-        setPaymentMethods(availableMethods);
-        if (availableMethods.length) setPaymentMethodId(String(availableMethods[0].id));
+        const allMethods = methodsResult.data || [];
+        setPaymentMethods(allMethods);
+        const firstAvailable = allMethods.find(method => configuredIds.has(method.id));
+        if (firstAvailable) setPaymentMethodId(String(firstAvailable.id));
+        // Prefill from account settings: WhatsApp, preferred payment rail,
+        // and the default saved player ID (customer can change all).
+        const [{ data: profile }, { data: savedIds }] = await Promise.all([
+          supabase.from('profiles').select('whatsapp, phone, preferred_payment_method').eq('user_id', userResult.data.user.id).maybeSingle(),
+          supabase.from('saved_game_ids' as never).select('player_id').eq('user_id', userResult.data.user.id).eq('is_default', true).maybeSingle(),
+        ]);
+        if (!alive) return;
+        const pref = profile as { whatsapp?: string | null; phone?: string | null; preferred_payment_method?: string | null } | null;
+        if (pref?.whatsapp || pref?.phone) setWhatsapp(pref.whatsapp || pref.phone || '');
+        if (pref?.preferred_payment_method) {
+          const { detectBank } = await import('@/lib/payment-audit');
+          const preferred = allMethods.find(method => detectBank(`${method.code} ${method.name}`) === pref.preferred_payment_method && configuredIds.has(method.id));
+          if (preferred) setPaymentMethodId(String(preferred.id));
+        }
+        const saved = savedIds as { player_id?: string } | null;
+        if (saved?.player_id) setUserId(saved.player_id);
         setGame(gameResult.data);
         setPkg(packageResult.data);
       } catch (error) {
@@ -161,6 +181,7 @@ export default function OrderForm() {
           proofPath: filePath,
           proofFile,
           fields: proofFields,
+          ocr: ocrResult,
         });
       }
       setProofUploaded(true);
@@ -182,6 +203,7 @@ export default function OrderForm() {
     const reader = new FileReader();
     reader.onload = (e) => setProofPreview(e.target?.result as string);
     reader.readAsDataURL(file);
+    runOcr(file);
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -245,7 +267,7 @@ export default function OrderForm() {
               <h2 className="text-2xl font-bold mb-8 text-white">{t('order.title')}</h2>
               {!currentUser && <div className="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm">يجب تسجيل الدخول أولًا لإتمام الطلب. <Link href="/account" className="underline font-bold">تسجيل الدخول أو إنشاء حساب</Link></div>}
               {(pkg.currency !== 'MRU' || typeof pkg.price !== 'number' || pkg.price <= 0) && <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">هذه الباقة لا تحتوي سعرًا معتمدًا بالأوقية الجديدة، لذلك لن نستقبل طلبًا بسعر غير واضح.</div>}
-              {paymentMethods.length === 0 && <div role="status" className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-6 text-amber-100">الدفع غير متاح مؤقتًا: لم يضف المتجر حساب استقبال مفعّلًا بعد. لن يتم إنشاء طلب أو طلب تحويل منك حتى تجهيز وسيلة الدفع.</div>}
+
               <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="userId" className="text-sm font-medium text-white/80">{t('order.playerId')} *</label>
@@ -289,15 +311,7 @@ export default function OrderForm() {
                   <p>تأكد من صحة معرّف اللاعب قبل الإرسال. لا يمكن استرجاع الطلب إذا تم شحنه إلى معرّف خاطئ.</p>
                 </div>
 
-                {/* Payment method selector */}
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-white/80">طريقة الدفع *</label>
-                  <select value={paymentMethodId} onChange={e=>setPaymentMethodId(e.target.value)} required className="w-full rounded-xl bg-background border border-white/10 px-4 py-3 text-white">
-                    {paymentMethods.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
-                  </select>
-                  {accounts.filter(a=>a.payment_method_id===Number(paymentMethodId)).map((a,i)=><div key={i} className="p-3 rounded-xl bg-secondary/10 border border-secondary/20 text-sm text-secondary"><p className="font-semibold">{a.account_name}</p>{a.account_number && <div className="mt-1 flex items-center gap-2"><p dir="ltr" className="font-mono text-base font-bold tracking-wide">{a.account_number}</p><button type="button" aria-label="نسخ رقم الحساب" onClick={() => { void navigator.clipboard?.writeText(a.account_number ?? '').then(() => toast.success('تم نسخ رقم الحساب')).catch(() => toast.error('تعذر النسخ، انسخه يدوياً')); }} className="inline-flex items-center gap-1 rounded-lg border border-secondary/30 px-2 py-1 text-[11px] font-bold hover:bg-secondary/10"><Copy className="h-3.5 w-3.5" />نسخ</button></div>}{a.qr_image && <a href={a.qr_image} target="_blank" rel="noreferrer" aria-label="تكبير رمز QR الدفع"><img src={a.qr_image} alt="QR الدفع" loading="lazy" className="mt-2 max-h-36 object-contain"/></a>}</div>)}
-                </div>
-                <PaymentProofFields value={proofFields} onChange={setProofFields} methodName={paymentMethods.find(m => m.id === Number(paymentMethodId))?.name ?? null} expectedAmount={typeof pkg.price === 'number' ? pkg.price : null} />
+                <PaymentMethodPicker methods={paymentMethods} accounts={accounts} value={paymentMethodId} onChange={setPaymentMethodId} />
                 {/* ── Payment proof upload ── */}
                 <div className="flex flex-col gap-2 mt-2">
                   <label className="text-sm font-medium text-white/80">
@@ -335,7 +349,7 @@ export default function OrderForm() {
                         />
                         <button
                           type="button"
-                          onClick={(e) => { e.stopPropagation(); setProofFile(null); setProofPreview(null); }}
+                          onClick={(e) => { e.stopPropagation(); setProofFile(null); setProofPreview(null); resetOcr(); }}
                           className="absolute top-6 right-6 w-7 h-7 rounded-full bg-red-500/80 text-white flex items-center justify-center hover:bg-red-500 transition-colors"
                         >
                           <X className="w-4 h-4" />
@@ -354,6 +368,7 @@ export default function OrderForm() {
                   </div>
                 </div>
 
+                <PaymentProofFields value={proofFields} onChange={setProofFields} methodName={paymentMethods.find(m => m.id === Number(paymentMethodId))?.name ?? null} expectedAmount={typeof pkg.price === 'number' ? pkg.price : null} ocr={ocr} />
                 <button
                   type="submit"
                   disabled={submitting || !proofFile || !currentUser || pkg.currency !== 'MRU' || !paymentMethodId || !accounts.some(a=>a.payment_method_id===Number(paymentMethodId))}

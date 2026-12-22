@@ -49,7 +49,7 @@ function arabicOAuthError(raw: string): string {
   return 'تعذر تسجيل الدخول الاجتماعي. حاول مرة أخرى أو استخدم البريد وكلمة المرور.';
 }
 
-type Mode = 'login' | 'signup' | 'reset';
+type Mode = 'login' | 'signup' | 'reset' | 'otp';
 
 function arabicAuthError(message: string): string {
   const m = message.toLowerCase();
@@ -70,6 +70,9 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [socialBusy, setSocialBusy] = useState<SocialProvider | null>(null);
+  const [otpSentTo, setOtpSentTo] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState('');
+  const [resendIn, setResendIn] = useState(0);
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [recoveryMode, setRecoveryMode] = useState(() => new URLSearchParams(window.location.search).get('recovery') === '1');
   const [, setLocation] = useLocation();
@@ -111,6 +114,85 @@ export default function AccountPage() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const timer = window.setTimeout(() => setResendIn(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendIn]);
+
+  const sendOtp = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      toast.error('أدخل بريدًا إلكترونيًا صحيحًا.');
+      return;
+    }
+    if (turnstileEnabled && !(await verifyTurnstile(captchaToken))) {
+      toast.error('أكمل التحقق من أنك لست روبوتاً ثم حاول مرة أخرى.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const next = safeNext(new URLSearchParams(window.location.search).get('next'));
+      const { error } = await supabase.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: `${window.location.origin}/account?oauth=1${next ? `&next=${encodeURIComponent(next)}` : ''}`,
+          ...(captchaToken ? { captchaToken } : {}),
+        },
+      });
+      if (error) throw error;
+      setOtpSentTo(cleanEmail);
+      setOtpCode('');
+      setResendIn(60);
+      toast.success('أرسلنا رمز التحقق إلى بريدك. أدخله هنا، أو اضغط رابط الدخول في الرسالة.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message.toLowerCase() : '';
+      toast.error(message.includes('rate limit') || message.includes('too many') || message.includes('security purposes')
+        ? 'تم إرسال رسائل كثيرة. انتظر قليلاً ثم اطلب رمزاً جديداً.'
+        : 'تعذر إرسال رمز التحقق. تحقق من البريد وحاول مرة أخرى.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyOtp = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!otpSentTo) return;
+    if (!/^\d{6}$/.test(otpCode.trim())) {
+      toast.error('أدخل رمز التحقق المكوّن من 6 أرقام كما وصلك في البريد.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: otpSentTo,
+        token: otpCode.trim(),
+        type: 'email',
+      });
+      if (error) throw error;
+      const user = data.user;
+      if (user) {
+        const displayName = (user.user_metadata?.full_name || user.user_metadata?.name || '') as string;
+        await supabase.from('profiles').upsert(
+          { user_id: user.id, ...(displayName ? { display_name: displayName } : {}) },
+          { onConflict: 'user_id', ignoreDuplicates: true },
+        );
+      }
+      toast.success('تم التحقق وتسجيل الدخول بنجاح. مرحبًا بك في أمير شوب.');
+      setLocation(safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/orders');
+    } catch (error) {
+      const message = error instanceof Error ? error.message.toLowerCase() : '';
+      toast.error(message.includes('expired')
+        ? 'انتهت صلاحية الرمز. اطلب رمزاً جديداً.'
+        : message.includes('rate limit') || message.includes('too many')
+          ? 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.'
+          : 'رمز التحقق غير صحيح. تأكد من الأرقام وحاول مرة أخرى.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -256,8 +338,8 @@ export default function AccountPage() {
     );
   }
 
-  const title = recoveryMode ? 'تعيين كلمة مرور جديدة' : mode === 'reset' ? 'استعادة كلمة المرور' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
-  const description = recoveryMode ? 'اختر كلمة مرور جديدة لحسابك.' : mode === 'reset' ? 'سنرسل رابط استعادة إلى بريدك الإلكتروني.' : mode === 'login' ? 'مرحبًا بعودتك. أدخل بريدك وكلمة المرور لمتابعة طلباتك.' : 'أنشئ حسابًا جديدًا لمتابعة طلباتك وحماية بياناتها.';
+  const title = recoveryMode ? 'تعيين كلمة مرور جديدة' : mode === 'reset' ? 'استعادة كلمة المرور' : mode === 'otp' ? 'الدخول برمز البريد' : mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
+  const description = recoveryMode ? 'اختر كلمة مرور جديدة لحسابك.' : mode === 'reset' ? 'سنرسل رابط استعادة إلى بريدك الإلكتروني.' : mode === 'otp' ? 'سنرسل رمز تحقق من 6 أرقام إلى بريدك، دون حاجة لكلمة مرور.' : mode === 'login' ? 'مرحبًا بعودتك. أدخل بريدك وكلمة المرور لمتابعة طلباتك.' : 'أنشئ حسابًا جديدًا لمتابعة طلباتك وحماية بياناتها.';
 
   return (
     <div dir="rtl" className="flex-1 w-full max-w-md mx-auto px-4 py-12">
@@ -269,13 +351,51 @@ export default function AccountPage() {
           <p className="mt-2 text-sm text-muted-foreground">{description}</p>
         </div>
 
-        {!recoveryMode && mode !== 'reset' && (
+        {!recoveryMode && mode !== 'reset' && mode !== 'otp' && (
           <div role="tablist" aria-label="تسجيل الدخول أو إنشاء حساب" className="mb-6 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-background p-1.5">
             <button type="button" role="tab" aria-selected={mode === 'login'} onClick={() => setMode('login')} className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-black transition ${mode === 'login' ? 'bg-gradient-to-l from-[#c6a15b] to-[#b78b43] text-[#17130b] shadow-lg' : 'text-muted-foreground hover:bg-white/5 hover:text-[#f4ead6]'}`}><LogIn className="h-4 w-4" /> تسجيل الدخول</button>
             <button type="button" role="tab" aria-selected={mode === 'signup'} onClick={() => setMode('signup')} className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-black transition ${mode === 'signup' ? 'bg-gradient-to-l from-[#c6a15b] to-[#b78b43] text-[#17130b] shadow-lg' : 'text-muted-foreground hover:bg-white/5 hover:text-[#f4ead6]'}`}><UserPlus className="h-4 w-4" /> إنشاء حساب جديد</button>
           </div>
         )}
 
+        {mode === 'otp' && !recoveryMode ? (
+          <div className="space-y-4">
+            {!otpSentTo ? (
+              <form onSubmit={event => { event.preventDefault(); void sendOtp(); }} className="space-y-4">
+                <label className="block text-sm font-medium text-white/80">البريد الإلكتروني
+                  <span className="relative mt-2 block"><Mail className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="w-full rounded-xl border border-white/10 bg-background py-3 pr-10 pl-4 text-left text-white outline-none focus:border-sky-400/60" dir="ltr" placeholder="name@example.com" /></span>
+                </label>
+                <TurnstileWidget onToken={setCaptchaToken} />
+                <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-500 to-blue-600 py-3.5 font-black text-white shadow-lg transition hover:brightness-110 disabled:opacity-60">
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                  {busy ? 'جارٍ إرسال الرمز...' : 'إرسال رمز التحقق إلى بريدي'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={verifyOtp} className="space-y-4">
+                <p className="rounded-xl border border-sky-400/25 bg-sky-400/10 px-4 py-3 text-sm leading-6 text-sky-100">
+                  أرسلنا رمز التحقق إلى <span dir="ltr" className="font-bold">{otpSentTo}</span>. أدخل الرمز المكوّن من 6 أرقام، وصلاحيته 10 دقائق.
+                </p>
+                <label className="block text-sm font-medium text-white/80">رمز التحقق
+                  <input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otpCode}
+                    onChange={event => setOtpCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className="mt-2 w-full rounded-xl border border-white/10 bg-background py-3.5 text-center font-mono text-2xl font-black tracking-[.5em] text-white outline-none focus:border-sky-400/60" dir="ltr" placeholder="------" aria-label="رمز التحقق من 6 أرقام" />
+                </label>
+                <button type="submit" disabled={busy || otpCode.length !== 6} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-sky-500 to-blue-600 py-3.5 font-black text-white shadow-lg transition hover:brightness-110 disabled:opacity-60">
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                  {busy ? 'جارٍ التحقق...' : 'تحقق وسجّل الدخول'}
+                </button>
+                <div className="flex items-center justify-between text-sm">
+                  <button type="button" disabled={busy || resendIn > 0} onClick={() => void sendOtp()} className="font-bold text-sky-300 hover:text-sky-200 disabled:opacity-50">
+                    {resendIn > 0 ? `إعادة الإرسال بعد ${resendIn} ثانية` : 'إعادة إرسال الرمز'}
+                  </button>
+                  <button type="button" onClick={() => { setOtpSentTo(null); setOtpCode(''); }} className="text-muted-foreground hover:text-white">تغيير البريد</button>
+                </div>
+              </form>
+            )}
+            <button type="button" onClick={() => setMode('login')} className="w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">العودة لتسجيل الدخول بكلمة المرور</button>
+          </div>
+        ) : (
         <form onSubmit={submit} className="space-y-4">
           {!recoveryMode && mode === 'signup' && (
             <label className="block text-sm font-medium text-white/80">الاسم الكامل
@@ -304,7 +424,9 @@ export default function AccountPage() {
           </button>
         </form>
 
-        {!recoveryMode && mode !== 'reset' && (
+        )}
+
+        {!recoveryMode && mode !== 'reset' && mode !== 'otp' && (
           <div className="mt-6">
             <div className="mb-4 flex items-center gap-3 text-xs text-muted-foreground">
               <span className="h-px flex-1 bg-white/10" /> أو تابع عبر <span className="h-px flex-1 bg-white/10" />
@@ -334,6 +456,7 @@ export default function AccountPage() {
           </div>
         )}
 
+        {!recoveryMode && mode === 'login' && <button type="button" onClick={() => { setMode('otp'); setOtpSentTo(null); }} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-sky-400/35 bg-sky-400/10 py-3 text-sm font-black text-sky-200 transition hover:bg-sky-400/15"><Mail className="h-4 w-4" /> الدخول برمز تحقق يصل إلى بريدي</button>}
         {!recoveryMode && mode === 'login' && <button type="button" onClick={() => setMode('reset')} className="mt-4 w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">نسيت كلمة المرور؟</button>}
         {!recoveryMode && mode === 'reset' && <button type="button" onClick={() => setMode('login')} className="mt-4 w-full text-center text-sm text-[#d7b86f] hover:text-[#e0c27b]">العودة لتسجيل الدخول</button>}
         {!recoveryMode && mode === 'login' && <p className="mt-5 text-center text-sm text-muted-foreground">ليس لديك حساب؟ <button type="button" onClick={() => setMode('signup')} className="font-bold text-[#d7b86f] hover:text-[#e0c27b]">أنشئ حسابًا جديدًا</button></p>}

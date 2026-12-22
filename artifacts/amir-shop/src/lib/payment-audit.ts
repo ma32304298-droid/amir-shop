@@ -59,21 +59,46 @@ export type ExtractedProof = {
  * notification). Best-effort extraction; missing fields stay null and
  * become audit flags instead of guesses.
  */
-export function parseProofText(text: string): ExtractedProof {
+/** Normalize OCR digits (Arabic-Indic + common OCR confusions inside numbers). */
+function normalizeOcrDigits(text: string): string {
+  return text.replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
+}
+
+/** Normalize a date found in OCR text to ISO yyyy-mm-dd, or null. */
+export function normalizeProofDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const text = normalizeOcrDigits(raw).trim();
+  let year = 0; let month = 0; let day = 0;
+  const iso = text.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  const dmy = text.match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+  if (iso) { year = +iso[1]; month = +iso[2]; day = +iso[3]; }
+  else if (dmy) { day = +dmy[1]; month = +dmy[2]; year = +dmy[3]; }
+  else return null;
+  if (month > 12 && day <= 12) { const swap = month; month = day; day = swap; }
+  if (year < 2020 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function parseProofText(rawText: string): ExtractedProof {
+  const text = normalizeOcrDigits(rawText);
   const bank = detectBank(text);
 
   const amountMatch =
-    text.match(/(?:المبلغ|amount|montant|total|قيمة|تم تحويل|حولت|استلمت)[^\d٠-٩]{0,24}([\d٠-٩][\d٠-٩٬,\s.]*)/i) ||
-    text.match(/([\d٠-٩][\d٠-٩٬,\s.]*)\s*(?:MRU|أوقية|اوقية|ouguiya|UM\b)/i);
+    text.match(/(?:المبلغ|amount|montant|total|قيمة|تم تحويل|حولت|استلمت|دفعت|payé|recu|reçu)[^\d]{0,24}([\d][\d٬,\s.]*)/i) ||
+    text.match(/([\d][\d٬,\s.]*)\s*(?:MRU|أوقية|اوقية|ouguiya|UM\b)/i) ||
+    text.match(/(?:MRU|UM)\s*([\d][\d٬,\s.]*)/i);
   const amount = parseAmount(amountMatch?.[1]);
 
   const referenceMatch =
-    text.match(/(?:المرجع|رقم العملية|رقم التحويل|reference|ref\.?|transaction(?:\s*id)?|txid|id)[^\w]{0,12}([A-Za-z0-9][A-Za-z0-9-]{4,})/i) ||
-    text.match(/\b([A-Z]{2,}[-]?\d{6,})\b/);
+    text.match(/(?:المرجع|رقم العملية|رقم التحويل|رقم المعاملة|reference|ref\.?|transaction(?:\s*id)?|txid|opération|operation)[^\w]{0,16}([A-Za-z0-9][A-Za-z0-9-]{4,})/i) ||
+    text.match(/\b([A-Z]{2,}[-]?\d{6,})\b/) ||
+    text.match(/\b(\d{10,})\b/);
   const reference = referenceMatch ? normalizeReference(referenceMatch[1]) : null;
 
-  const dateMatch = text.match(/(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})/);
-  const date = dateMatch ? dateMatch[1] : null;
+  const dateMatch = text.match(/(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})/);
+  const date = normalizeProofDate(dateMatch?.[1]);
 
   return { bank, amount, reference, date };
 }
@@ -95,10 +120,14 @@ export type AuditFlag =
   | 'reference_missing'
   | 'duplicate_file'
   | 'duplicate_reference'
+  | 'duplicate_image'
   | 'bank_mismatch'
   | 'bank_unknown'
   | 'date_missing'
-  | 'date_in_future';
+  | 'date_in_future'
+  | 'date_old'
+  | 'ocr_low_confidence'
+  | 'image_edited_suspect';
 
 export const FLAG_LABELS: Record<AuditFlag, string> = {
   amount_mismatch: 'المبلغ لا يطابق إجمالي الطلب',
@@ -106,10 +135,14 @@ export const FLAG_LABELS: Record<AuditFlag, string> = {
   reference_missing: 'الرقم المرجعي غير مذكور',
   duplicate_file: 'نفس صورة الإثبات مستخدمة في طلب آخر',
   duplicate_reference: 'نفس الرقم المرجعي مستخدم في طلب آخر',
+  duplicate_image: 'صورة إثبات شبه مطابقة لصورة في طلب آخر',
   bank_mismatch: 'البنك لا يطابق وسيلة الدفع المختارة',
   bank_unknown: 'لم يتم التعرف على البنك',
   date_missing: 'تاريخ التحويل غير مذكور',
   date_in_future: 'تاريخ التحويل في المستقبل',
+  date_old: 'تاريخ التحويل قديم (أكثر من 7 أيام)',
+  ocr_low_confidence: 'استخراج OCR بثقة منخفضة — راجع الصورة يدوياً',
+  image_edited_suspect: 'الصورة تحمل أثر برنامج تحرير — راجعها يدوياً',
 };
 
 export type AuditInput = {
@@ -119,6 +152,16 @@ export type AuditInput = {
   transferDate: string | null;
   methodName: string | null;
   fileHash: string | null;
+  /** Bank detected by OCR from the image itself, if any. */
+  ocrBank?: BankKey | null;
+  /** Mean OCR confidence 0–100, if OCR ran. */
+  ocrConfidence?: number | null;
+  /** EXIF Software tag suggested the image passed through an editor. */
+  editedSuspect?: boolean;
+  /** Server duplicate check (other orders) results. */
+  duplicateFile?: boolean;
+  duplicateReference?: boolean;
+  duplicateImage?: boolean;
   /** Hashes/references already seen on OTHER orders. */
   knownFileHashes?: ReadonlySet<string>;
   knownReferences?: ReadonlySet<string>;
@@ -140,26 +183,96 @@ export function auditProof(input: AuditInput): AuditResult {
 
   const reference = normalizeReference(input.reference);
   if (!reference) flags.push('reference_missing');
-  else if (input.knownReferences?.has(reference)) flags.push('duplicate_reference');
+  else if (input.duplicateReference || input.knownReferences?.has(reference)) flags.push('duplicate_reference');
 
-  if (input.fileHash && input.knownFileHashes?.has(input.fileHash)) flags.push('duplicate_file');
+  if (input.duplicateFile || (input.fileHash && input.knownFileHashes?.has(input.fileHash))) flags.push('duplicate_file');
+  if (input.duplicateImage) flags.push('duplicate_image');
   if (bank === 'unknown') flags.push('bank_unknown');
+  if (input.ocrBank && input.ocrBank !== 'unknown' && bank !== 'unknown' && input.ocrBank !== bank) flags.push('bank_mismatch');
+  if (typeof input.ocrConfidence === 'number' && input.ocrConfidence < 55) flags.push('ocr_low_confidence');
+  if (input.editedSuspect) flags.push('image_edited_suspect');
 
   if (!input.transferDate) flags.push('date_missing');
   else {
     const parsed = new Date(input.transferDate);
-    if (!Number.isNaN(parsed.getTime()) && parsed.getTime() > Date.now() + 24 * 3600 * 1000) {
-      flags.push('date_in_future');
+    if (!Number.isNaN(parsed.getTime())) {
+      if (parsed.getTime() > Date.now() + 24 * 3600 * 1000) flags.push('date_in_future');
+      else if (parsed.getTime() < Date.now() - 7 * 24 * 3600 * 1000) flags.push('date_old');
     }
   }
 
   const weights: Record<AuditFlag, number> = {
     amount_mismatch: 45, duplicate_file: 45, duplicate_reference: 40,
-    bank_mismatch: 25, amount_missing: 20, reference_missing: 15,
-    bank_unknown: 10, date_in_future: 15, date_missing: 5,
+    duplicate_image: 40, bank_mismatch: 25, amount_missing: 20,
+    reference_missing: 15, bank_unknown: 10, date_in_future: 15,
+    date_old: 15, date_missing: 5, ocr_low_confidence: 10,
+    image_edited_suspect: 20,
   };
   const score = Math.max(0, 100 - flags.reduce((sum, flag) => sum + weights[flag], 0));
   return { flags, score, bank };
+}
+
+/**
+ * 64-bit difference hash (dHash) of an image, computed locally on a 9×8
+ * grayscale downscale. Near-identical screenshots (recompressed/cropped
+ * slightly) collide within a small Hamming distance, unlike SHA-256.
+ * Returns 16 hex chars, or null when canvas is unavailable.
+ */
+export async function perceptualHash(file: File): Promise<string | null> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = 9; canvas.height = 8;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(bitmap, 0, 0, 9, 8);
+    bitmap.close();
+    const { data } = ctx.getImageData(0, 0, 9, 8);
+    const gray: number[] = [];
+    for (let i = 0; i < data.length; i += 4) {
+      gray.push(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+    }
+    let bits = '';
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        bits += gray[row * 9 + col] > gray[row * 9 + col + 1] ? '1' : '0';
+      }
+    }
+    let hex = '';
+    for (let i = 0; i < 64; i += 4) hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+    return hex;
+  } catch {
+    return null;
+  }
+}
+
+/** Hamming distance between two 16-hex dHashes (0 = identical look). */
+export function hashDistance(a: string, b: string): number {
+  if (a.length !== b.length) return 64;
+  let distance = 0;
+  for (let i = 0; i < a.length; i++) {
+    let xor = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (xor) { distance += xor & 1; xor >>= 1; }
+  }
+  return distance;
+}
+
+const EDITOR_SOFTWARE = /photoshop|gimp|snapseed|picsart|canva|lightroom|pixlr|photopea|affinity|paint\.net/i;
+
+/**
+ * Minimal JPEG EXIF scan for a Software tag naming an image editor.
+ * Screenshots normally carry no EXIF at all, so absence proves nothing;
+ * presence of an editor tag is only a review flag, never a rejection.
+ */
+export async function editedSuspect(file: File): Promise<boolean> {
+  try {
+    if (file.type !== 'image/jpeg') return false;
+    const head = new Uint8Array(await file.slice(0, 128 * 1024).arrayBuffer());
+    const text = new TextDecoder('latin1').decode(head);
+    return EDITOR_SOFTWARE.test(text);
+  } catch {
+    return false;
+  }
 }
 
 /**

@@ -205,6 +205,9 @@ test('account settings page saves display name with a local fake session', async
       });
     }
   });
+  await page.route('**/rest/v1/saved_game_ids*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+  );
   await page.route('**/auth/v1/user*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', email: 'member@example.test', user_metadata: { full_name: 'Test Member' } }) }),
   );
@@ -230,7 +233,9 @@ test('account settings page saves display name with a local fake session', async
     await page.goto('/account/settings');
     await expect(page.getByRole('heading', { name: 'إعدادات حسابي' })).toBeVisible();
     await expect(page.getByText('member@example.test')).toBeVisible();
-    await expect(page.getByText(/دخلت عبر Google/)).toBeVisible();
+    await expect(page.getByText(/دخلت عبر Google/)).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'كلمة المرور' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /معرّفات ألعابي المحفوظة/ })).toBeVisible();
     await expect(page.getByRole('switch', { name: 'إشعارات تحديثات الطلب' })).toBeVisible();
     await expect(page.getByRole('button', { name: /تسجيل الخروج من كل الأجهزة/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /طلب حذف حسابي/ })).toBeVisible();

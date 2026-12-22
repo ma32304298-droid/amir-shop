@@ -6,7 +6,7 @@ assert.equal(config.framework,'vite');
 assert.equal(config.installCommand,'pnpm install --frozen-lockfile');
 assert.equal(config.buildCommand,'pnpm run typecheck && pnpm --filter @workspace/amir-shop run build');
 assert.equal(config.outputDirectory,'artifacts/amir-shop/dist/public');
-assert.ok(config.rewrites.some(rule=>rule.source==='/(.*)'&&rule.destination==='/index.html'),'SPA deep-link fallback required');
+assert.ok(config.rewrites.some(rule=>rule.source==='/((?!api/).*)'&&rule.destination==='/index.html'),'SPA deep-link fallback required');
 assert.ok(vite.includes('const port = rawPort ? Number(rawPort) : undefined;'),'Vite must allow static-host builds without PORT');
 assert.ok(vite.includes("process.env.BASE_PATH?.trim() || '/'"),'Vite must default BASE_PATH to domain root');
 assert.ok(vite.includes('port: port ?? 5173')&&vite.includes('port: port ?? 4173'),'local dev and preview ports must retain safe defaults');
