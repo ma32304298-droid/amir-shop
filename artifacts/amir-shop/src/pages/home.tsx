@@ -85,13 +85,13 @@ export default function Home() {
           <div className="hero-holo-ring" aria-hidden="true" />
           <div className="huly-beam" data-huly-beam aria-hidden="true"><span className="huly-beam-core" /><span className="huly-beam-halo" /><span className="huly-horizon" /></div>
           <div className="huly-stage" data-huly-stage aria-hidden="true">
-            <img src={asset('official/pubg-mobile.webp')} alt="" className="huly-tile huly-tile-main" />
-            <img src={asset('official/free-fire.webp')} alt="" className="huly-tile huly-tile-side" />
-            <img src={asset('official/netflix.webp')} alt="" className="huly-tile huly-tile-top" />
+            <img src={asset('official/pubg-mobile.webp')} alt="" loading="lazy" decoding="async" className="huly-tile huly-tile-main" />
+            <img src={asset('official/free-fire.webp')} alt="" loading="lazy" decoding="async" className="huly-tile huly-tile-side" />
+            <img src={asset('official/netflix.webp')} alt="" loading="lazy" decoding="async" className="huly-tile huly-tile-top" />
           </div>
           <div className="absolute inset-0 bg-gradient-to-l from-[#07050f]/92 via-[#0a0618]/55 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#07050f]/85 via-transparent to-[#07050f]/25" />
-          <div className="relative flex min-h-[470px] flex-col justify-center px-6 py-12 sm:min-h-[560px] lg:min-h-[640px] sm:px-10 lg:px-14">
+          <div className="relative flex min-h-[430px] flex-col justify-center px-6 py-12 sm:min-h-[560px] lg:min-h-[640px] sm:px-10 lg:px-14">
             <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65 }} className="max-w-[620px]">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#d4b56e]/40 bg-black/50 px-4 py-1.5 text-[11px] font-bold text-[#ecd28f] backdrop-blur">
                 <Sparkles className="h-3.5 w-3.5" />متجرك الموثوق في موريتانيا
@@ -129,7 +129,7 @@ export default function Home() {
 
 
       {/* ===== Luxury showcase carousel (Embla, auto-play on screen) ===== */}
-      <section data-reveal className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="عرض مميز">
+      <section className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6" aria-label="عرض مميز">
         {idle ? (
           <Suspense fallback={<div className="aspect-[16/8] rounded-[1.6rem] border border-[#c6a15b]/20 bg-[#0d0c10]" aria-hidden="true" />}>
             <ShowcaseCarousel />
@@ -167,7 +167,7 @@ export default function Home() {
       </section>
 
       {/* ===== Sections — each opens only when pressed ===== */}
-      <section data-reveal className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" aria-label="أقسام المتجر">
+      <section className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6" aria-label="أقسام المتجر">
         <h2 className="text-2xl font-black text-[#f6efdf] sm:text-3xl">أقسام المتجر</h2>
         <p className="mt-2 text-xs leading-6 text-[#93866c]">كل شيء في قسمه — اضغط على القسم لفتحه.</p>
         <div className="mt-7 grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 xl:grid-cols-3">

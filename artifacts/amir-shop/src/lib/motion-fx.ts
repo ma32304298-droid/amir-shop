@@ -24,7 +24,8 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
         ok: '(prefers-reduced-motion: no-preference)',
       },
       (context) => {
-        if (context.conditions?.reduce) return; // final state immediately
+        if (context.conditions?.reduce) return;
+        const mmCleanups: Array<() => void> = []; // final state immediately
 
         // Hero artwork: slow cinematic settle (scale only, compositor-friendly)
         gsap.fromTo(
@@ -83,7 +84,7 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
             beamX?.(dx * 26); stageX?.(dx * -16); stageY?.(dy * -10);
           };
           hero.addEventListener('pointermove', onHeroMove, { passive: true });
-          context.add(() => hero.removeEventListener('pointermove', onHeroMove));
+          mmCleanups.push(() => hero.removeEventListener('pointermove', onHeroMove));
         }
         if (beam && 'IntersectionObserver' in window) {
           let ticking = false;
@@ -98,7 +99,7 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
           window.addEventListener('scroll', onScroll, { passive: true });
           // cleanup registered below via context revert of listeners is not
           // automatic; remove on matchMedia revert through a one-shot hook.
-          context.add(() => window.removeEventListener('scroll', onScroll));
+          mmCleanups.push(() => window.removeEventListener('scroll', onScroll));
         }
         // Feature strip: staggered rise when scrolled into view
         const features = gsap.utils.toArray<HTMLElement>('[data-gsap="feature"]');
@@ -117,6 +118,7 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
           );
           io.observe(features[0]);
         }
+        return () => mmCleanups.forEach((fn) => fn());
       },
       root,
     );
