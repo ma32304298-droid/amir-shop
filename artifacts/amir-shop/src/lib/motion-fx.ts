@@ -76,12 +76,14 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
           const beamX = beam ? gsap.quickTo(beam, 'x', { duration: 0.7, ease: 'power3' }) : undefined;
           const stageX = stage ? gsap.quickTo(stage, 'x', { duration: 0.8, ease: 'power3' }) : undefined;
           const stageY = stage ? gsap.quickTo(stage, 'y', { duration: 0.8, ease: 'power3' }) : undefined;
-          hero.addEventListener('pointermove', (e) => {
+          const onHeroMove = (e: PointerEvent) => {
             const r = hero.getBoundingClientRect();
             const dx = (e.clientX - r.left) / r.width - 0.5;
             const dy = (e.clientY - r.top) / r.height - 0.5;
             beamX?.(dx * 26); stageX?.(dx * -16); stageY?.(dy * -10);
-          }, { passive: true });
+          };
+          hero.addEventListener('pointermove', onHeroMove, { passive: true });
+          context.add(() => hero.removeEventListener('pointermove', onHeroMove));
         }
         if (beam && 'IntersectionObserver' in window) {
           let ticking = false;
