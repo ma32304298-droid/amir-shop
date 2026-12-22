@@ -126,11 +126,12 @@ const channelMeta = {
 
 export function SupportPage() {
   const channels = supportChannels();
-  const { hours } = storeConfig.support;
+  const { hours, note } = storeConfig.support;
   return (
     <PageShell eyebrow="SUPPORT" title="الدعم وخدمة العملاء"
       subtitle="اختر قناة الدعم المناسبة لك. القنوات التي لم تُفعّل بعد تظهر كـ«ستتوفر قريباً».">
       {hours && <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#c6a15b]/25 bg-[#c6a15b]/[.07] px-4 py-2 text-xs font-bold text-[#e0c37e]"><Clock3 className="h-3.5 w-3.5" />{hours}</p>}
+      {note && <p className="mb-6 ms-2 inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[.07] px-4 py-2 text-xs font-bold text-emerald-200"><Sparkles className="h-3.5 w-3.5" />{note}</p>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {channels.map(({ key, href }) => {
           const { label, desc, icon: Icon } = channelMeta[key];

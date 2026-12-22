@@ -69,6 +69,8 @@ export const storeConfig = {
     email: clean(env.VITE_SUPPORT_EMAIL),
     /** Free-text support hours shown only when configured. */
     hours: clean(env.VITE_SUPPORT_HOURS),
+    /** Owner note shown on the support page only when configured. */
+    note: clean(env.VITE_SUPPORT_NOTE),
   },
   /** Delivery/support promises are settings, not fixed claims. */
   promises: {
