@@ -53,6 +53,51 @@ function run(gsap: typeof import('gsap').default, root: HTMLElement): () => void
           );
           sectionIo.observe(sectionCards[0]);
         }
+
+        // Huly-inspired scroll reveals: sections rise with a soft blur-free
+        // settle, once, transform/opacity only.
+        const reveals = gsap.utils.toArray<HTMLElement>('[data-reveal]', root);
+        if (reveals.length && 'IntersectionObserver' in window) {
+          reveals.forEach((el) => {
+            gsap.set(el, { opacity: 0, y: 44 });
+            const io = new IntersectionObserver(([e]) => {
+              if (!e.isIntersecting) return;
+              gsap.to(el, { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out' });
+              io.disconnect();
+            }, { threshold: 0.08 });
+            io.observe(el);
+          });
+        }
+        // Light pillar + tilted stage parallax (desktop pointer + scroll).
+        const beam = root.querySelector<HTMLElement>('[data-huly-beam]');
+        const stage = root.querySelector<HTMLElement>('[data-huly-stage]');
+        const hero = root.querySelector<HTMLElement>('[data-huly-hero]');
+        if (hero && (beam || stage) && window.matchMedia('(hover: hover)').matches) {
+          const beamX = beam ? gsap.quickTo(beam, 'x', { duration: 0.7, ease: 'power3' }) : undefined;
+          const stageX = stage ? gsap.quickTo(stage, 'x', { duration: 0.8, ease: 'power3' }) : undefined;
+          const stageY = stage ? gsap.quickTo(stage, 'y', { duration: 0.8, ease: 'power3' }) : undefined;
+          hero.addEventListener('pointermove', (e) => {
+            const r = hero.getBoundingClientRect();
+            const dx = (e.clientX - r.left) / r.width - 0.5;
+            const dy = (e.clientY - r.top) / r.height - 0.5;
+            beamX?.(dx * 26); stageX?.(dx * -16); stageY?.(dy * -10);
+          }, { passive: true });
+        }
+        if (beam && 'IntersectionObserver' in window) {
+          let ticking = false;
+          const onScroll = () => {
+            if (ticking) return; ticking = true;
+            requestAnimationFrame(() => {
+              const y = Math.min(window.scrollY, 700);
+              gsap.set(beam, { y: y * 0.12, opacity: 1 - y / 1400 });
+              ticking = false;
+            });
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
+          // cleanup registered below via context revert of listeners is not
+          // automatic; remove on matchMedia revert through a one-shot hook.
+          context.add(() => window.removeEventListener('scroll', onScroll));
+        }
         // Feature strip: staggered rise when scrolled into view
         const features = gsap.utils.toArray<HTMLElement>('[data-gsap="feature"]');
         if (features.length && 'IntersectionObserver' in window) {

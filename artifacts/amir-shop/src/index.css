@@ -399,3 +399,38 @@
   .lux-marquee-track, .holo-foil, .holo-float { animation: none; }
   .lux-chip { transition: none; }
 }
+
+/* ===== Luxury layer 4: Huly-inspired light architecture (2026-12-22) =====
+   Studied huly.io technique only: one dominant vertical light pillar,
+   horizon glow where it lands, huge dark stage, tilted product surface,
+   restrained type over cinematic depth. Rebuilt originally in Amir Shop
+   gold/violet + RTL; no Huly assets, copy, logo or code. Transform and
+   opacity only; static light remains as the weak-phone fallback. */
+.huly-hero { background: radial-gradient(90% 70% at 72% 0%, rgba(124,92,255,.20), transparent 55%), #07050f; }
+.huly-beam { position:absolute; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.huly-beam-core, .huly-beam-halo { position:absolute; top:-12%; bottom:16%; left:40%; translate:-50% 0; border-radius:999px; }
+.huly-beam-core { width:3px; background:linear-gradient(180deg, transparent, rgba(255,243,207,.95) 18%, #f0d48c 55%, rgba(167,139,250,.9)); box-shadow:0 0 18px 4px rgba(240,212,140,.75), 0 0 54px 14px rgba(124,92,255,.45); animation:huly-beam-breathe 5s ease-in-out infinite alternate; }
+.huly-beam-halo { width:min(300px,44vw); background:linear-gradient(180deg, transparent, rgba(124,92,255,.20) 35%, rgba(240,212,140,.16) 78%, transparent); filter:blur(22px); }
+.huly-horizon { position:absolute; left:40%; bottom:13%; width:min(760px,92%); height:130px; translate:-50% 50%; border-radius:50%; background:radial-gradient(ellipse at center, rgba(255,243,207,.55), rgba(240,212,140,.28) 28%, rgba(124,92,255,.22) 55%, transparent 72%); filter:blur(10px); animation:huly-horizon-pulse 6s ease-in-out infinite alternate; }
+@keyframes huly-beam-breathe { from{opacity:.72} to{opacity:1} }
+@keyframes huly-horizon-pulse { from{opacity:.65; scale:.96} to{opacity:1; scale:1.04} }
+/* Tilted official-art stage: desktop depth, hidden where it would crowd copy */
+.huly-stage { display:none; }
+@media (min-width:1024px) {
+  .huly-stage { display:block; position:absolute; z-index:1; left:3.5%; bottom:11%; width:400px; height:280px; pointer-events:none; perspective:1100px; }
+  .huly-tile { position:absolute; object-fit:cover; border:1px solid rgba(230,202,131,.45); box-shadow:0 34px 80px rgba(0,0,0,.65), 0 0 44px rgba(124,92,255,.28); }
+  .huly-tile-main { width:340px; height:205px; left:45px; bottom:0; border-radius:20px; transform:rotateX(14deg) rotateY(14deg) rotateZ(-2deg); }
+  .huly-tile-side { width:175px; height:120px; left:0; top:18px; border-radius:16px; transform:rotateX(10deg) rotateY(18deg) rotateZ(-6deg); opacity:.92; }
+  .huly-tile-top { width:150px; height:100px; right:0; top:0; border-radius:16px; transform:rotateX(8deg) rotateY(12deg) rotateZ(5deg); opacity:.9; }
+}
+@media (max-width:640px) {
+  .huly-beam-core,.huly-beam-halo,.huly-horizon { left:90%; }
+  .huly-beam-halo { width:180px; opacity:.75; }
+}
+/* Scroll reveal initial state is applied by GSAP only when motion is allowed,
+   so no-JS / reduced-motion visitors always see final content. */
+.huly-glow-line { height:1px; background:linear-gradient(90deg, transparent, rgba(240,212,140,.8), rgba(124,92,255,.7), transparent); box-shadow:0 0 18px rgba(240,212,140,.45); }
+.fx-paused .huly-beam-core, .fx-paused .huly-horizon { animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce) {
+  .huly-beam-core, .huly-horizon { animation:none; }
+}
